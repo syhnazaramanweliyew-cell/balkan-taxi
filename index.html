@@ -2,159 +2,352 @@
 <html lang="tk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d6b3d">
-<script>try{var t=localStorage.getItem("bt-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><title>Balkan Taxi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<script>try{var t=localStorage.getItem("bt-theme")||"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Balkan Taxi</title>
 <style>
-:root{--g:#0d6b3d;--gd:#08432a;--r:#c8102e;--bg:#f4f6f4;--ink:#17211b;--mut:#66736b;--line:#dfe5e0}
-*{box-sizing:border-box;margin:0}
-body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
-header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:5px solid var(--r);position:sticky;top:0;z-index:5}
-header h1{font-size:20px;flex:1}
-header span{font-size:14px;opacity:.9}
-header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px}
-main{max-width:520px;margin:0 auto;padding:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-h2{font-size:18px;margin-bottom:10px}
-.sec{margin:6px 2px 10px}
-input,select{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin-bottom:10px}
-input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #7ac79f;outline-offset:1px}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:600;text-align:center;text-decoration:none}
-.btn.red{background:var(--r)}
-.btn:disabled{opacity:.6}
-.ghost{display:inline-block;background:#eef3ef;color:var(--gd);border:0;border-radius:12px;padding:11px 14px;font:inherit;text-decoration:none;margin:0 0 10px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tabs button{padding:13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit}
-.tabs .on{background:var(--g);color:#fff;border-color:var(--g)}
-.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.chip{padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit}
-.chip.on{border-color:var(--g);background:#e6f3ec;color:var(--gd);font-weight:600}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.route{margin:6px 0;line-height:1.7}
-.price{font-size:22px;font-weight:700;color:var(--gd)}
-.st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
-.st.searching{background:#fff3cd;color:#7a5b00}.st.accepted{background:#e0f2e9;color:var(--gd)}
-.st.done{background:#e8ebe9;color:#4a554e}.st.cancelled{background:#fde4e8;color:var(--r)}
-.mut{color:var(--mut);font-size:14px}
-.act{display:flex;gap:10px;margin-top:12px}.act>*{flex:1}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
-.stats b{display:block;font-size:26px;color:var(--gd)}
-.hist{padding:10px 0;border-top:1px solid var(--line)}
-.hist:first-of-type{border-top:0}
-#map{width:calc(100% - 32px);max-width:488px;height:250px;margin:16px auto 0;border-radius:16px;border:1px solid var(--line);z-index:1}.rc{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 6px #0005;font-size:20px}.tx{font-size:26px;line-height:30px;text-align:center}#toast{position:fixed;left:16px;right:16px;bottom:20px;padding:14px;border-radius:12px;background:var(--gd);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
-#toast.show{opacity:1}#toast.bad{background:var(--r)}
+:root{
+  --accent:#facc15;--accent-ink:#0b0d11;--accent-glow:rgba(250,204,21,.28);
+  --g:#10b981;--g-soft:rgba(16,185,129,.15);
+  --r:#ef4444;--r-soft:rgba(239,68,68,.15);
+  --b:#3b82f6;--b-soft:rgba(59,130,246,.15);
+  --bg:#f4f6f9;--card:#ffffff;--soft:#edf1f5;--ink:#0f172a;--mut:#64748b;--line:rgba(15,23,42,.08);
+  --glass:rgba(255,255,255,.86);--glass-border:rgba(15,23,42,.08);
+  --shadow:0 8px 30px rgba(0,0,0,.08);
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b0d11;--card:#141820;--soft:#1c222d;--ink:#f8fafc;--mut:#8b95a5;--line:rgba(255,255,255,.07);
+  --glass:rgba(20,24,32,.84);--glass-border:rgba(255,255,255,.1);
+  --shadow:0 12px 36px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{
+  font:14.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:40px;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Floating Top Bar (when logged in) */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:10;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  pointer-events:none;
+}
+header>*{pointer-events:auto}
+body:not(.in) header{position:sticky;background:transparent;padding-bottom:0}
+body:not(.in) #brand-pill{display:none}
+
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;border:1px solid var(--glass-border);
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:var(--ink);display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);transition:transform .12s,background .15s;
+}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:20px;height:20px;stroke-width:2}
+
+.top-pill{
+  height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--glass-border);
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:var(--ink);font-weight:700;font-size:14px;letter-spacing:-.01em;
+  display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);
+}
+.top-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* Online/Offline Toggle Pill */
+.pill{
+  height:44px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--glass-border);
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:var(--ink);font:inherit;font-weight:700;font-size:14px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);transition:border-color .2s;
+}
+.pill.on{border-color:rgba(16,185,129,.45)}
 .pill[hidden]{display:none}
+.sw{width:44px;height:28px;border-radius:999px;background:#475569;position:relative;transition:.25s cubic-bezier(.4,0,.2,1)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.25s cubic-bezier(.4,0,.2,1)}
+.pill.on .sw{background:var(--g)}
+.pill.on .sw::after{left:19px}
+
+/* Fullscreen Map */
+#map{position:fixed;inset:0;z-index:1}
+#map[hidden]{display:none}
+[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(1.05) saturate(.75)}
+[data-theme=dark] .leaflet-container{background:#0b0d11}
+.tx{font-size:26px;line-height:30px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+
+#loc{position:fixed;right:14px;top:calc(44vh - 58px);z-index:4}
+#loc[hidden]{display:none}
+
+/* Bottom Sheet Main */
+main{max-width:480px;margin:0 auto;padding:16px}
 body.in{padding-bottom:0}
-body.in header{background:#1b1f2a}
-#map{position:fixed;inset:0;width:auto;max-width:none;height:auto;margin:0;border:0;border-radius:0}
-body.in main{position:relative;z-index:2;margin-top:46vh;max-width:none;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -8px 28px #0003;min-height:62vh;padding-bottom:40px}
-body.in main>*{max-width:520px;margin-left:auto;margin-right:auto}
-.rc{width:48px;height:48px;border-radius:14px;border:0;background:#1b1f2a;color:#fff;font-size:20px;box-shadow:0 2px 10px #0005}
-.pill{position:fixed;left:12px;top:78px;z-index:4;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:14px;background:#1b1f2a;color:#fff;font:inherit;box-shadow:0 2px 10px #0005}
-.sw{width:44px;height:24px;border-radius:12px;background:#6b7280;position:relative;transition:.2s}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
-.pill.on .sw{background:var(--g)}.pill.on .sw::after{left:22px}
+body.in main{
+  position:relative;z-index:3;margin-top:44vh;max-width:none;min-height:60vh;
+  background:var(--bg);border-radius:28px 28px 0 0;border-top:1px solid var(--line);
+  box-shadow:0 -12px 40px rgba(0,0,0,.35);padding:12px 16px 40px;
+}
+body.in main::before{
+  content:"";display:block;width:42px;height:4px;border-radius:99px;
+  background:var(--mut);opacity:.35;margin:0 auto 14px;
+}
+body.in main>*{max-width:500px;margin-left:auto;margin-right:auto}
+
+/* Cards */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card.offer{border:1.5px solid var(--accent);box-shadow:0 0 0 4px var(--accent-glow),var(--shadow)}
+h2{font-size:16px;font-weight:700;letter-spacing:-.015em;margin-bottom:10px}
+.sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 4px 10px}
+
+/* Auth Hero */
+.hero{text-align:center;padding:24px 0 20px}
+.logo{
+  width:72px;height:72px;margin:0 auto 14px;border-radius:22px;
+  background:linear-gradient(135deg,#facc15,#eab308);color:#0b0d11;
+  display:grid;place-items:center;box-shadow:0 12px 28px var(--accent-glow);
+}
+.logo svg{width:38px;height:38px}
+.hero h2{font-size:24px;font-weight:800;margin:0 0 4px}
+
+/* Inputs & Buttons */
+input,select{
+  width:100%;padding:14px 15px;border:1.5px solid var(--line);border-radius:14px;
+  font:inherit;background:var(--soft);color:var(--ink);margin-bottom:10px;
+  transition:border-color .15s,background .15s;
+}
+input:focus,select:focus{outline:none;border-color:var(--accent);background:var(--card)}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:15px;border:0;border-radius:14px;
+  background:var(--accent);color:var(--accent-ink);
+  font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;
+  box-shadow:0 6px 20px var(--accent-glow);transition:transform .1s,opacity .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55}
+.btn.green{background:var(--g);color:#fff;box-shadow:0 6px 20px rgba(16,185,129,.28)}
+.btn.red{background:var(--r-soft);color:var(--r);box-shadow:none;border:1px solid rgba(239,68,68,.25)}
+.ghost{
+  display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;padding:9px 13px;
+  font:inherit;font-size:13px;font-weight:600;text-decoration:none;margin:0 6px 10px 0;cursor:pointer;
+}
+.ghost:active{transform:scale(.97)}
+
+/* Tabs & Chips */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px}
+.tabs button{padding:11px;border-radius:11px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+.tabs .on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chip{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.chip.on{border-color:var(--accent);background:var(--accent-glow);color:var(--ink)}
+
+/* Stats KPI */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-i{background:var(--soft);border-radius:14px;padding:12px 8px;text-align:center}
+.stat-i b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);margin-bottom:2px}
+.stat-i.hi b{color:var(--g)}
+.stat-i span{font-size:11.5px;color:var(--mut);font-weight:500}
+
+/* Car Plate & Row */
 .car{display:flex;gap:12px;align-items:center}
-.car img{width:92px;height:68px;object-fit:cover;border-radius:12px;background:#eef3ef;flex:none}
-.hero{text-align:center;padding:22px 0 14px}
-.logo{width:72px;height:72px;margin:0 auto 12px;border-radius:22px;background:var(--g);display:grid;place-items:center;font-size:36px;box-shadow:0 8px 20px #0d6b3d55}
-.hero h2{font-size:26px;margin:0 0 4px}
-:root{--card:#fff;--soft:#eef3ef}
-[data-theme=dark]{color-scheme:dark;--bg:#0e1311;--ink:#e8efe9;--mut:#93a39a;--line:#25312b;--card:#17201c;--soft:#223029}
-.card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px #0000000f,0 6px 18px #0000000a}
-input,select,.chip,.tabs button{background:var(--card);color:var(--ink)}
-.ghost{background:var(--soft);color:var(--ink)}
-.btn{box-shadow:0 2px 8px #0d6b3d44;transition:transform .08s}.btn.red{box-shadow:0 2px 8px #c8102e44}
-.btn:active,.chip:active,.mi:active{transform:scale(.98)}
-[data-theme=dark] .price,[data-theme=dark] .stats b{color:#6fd3a0}
-[data-theme=dark] .chip.on{background:#1d3a2b;color:#d6efe2;border-color:var(--g)}
-[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
-[data-theme=dark] .leaflet-container{background:#1b1f2a}
-#who,#out{display:none}
-header button{font-size:18px;padding:8px 12px}
-#ov{position:fixed;inset:0;background:#0008;z-index:20}#ov[hidden]{display:none}
-#drw{position:fixed;top:0;bottom:0;left:0;width:min(82vw,320px);background:var(--card);color:var(--ink);z-index:21;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column;padding:22px 14px;box-shadow:6px 0 28px #0006}
-#drw.open{transform:none}
-.dh{display:flex;gap:12px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
-.av{width:48px;height:48px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
-#nav{flex:1}
-.mi{display:flex;gap:12px;align-items:center;width:100%;padding:14px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;margin-bottom:2px}
-.mi.on{background:var(--soft);font-weight:600}
-#toast{z-index:30}
-body{font-size:14.5px}
-h2{font-size:16px}
-header h1{font-size:17px}
-.price{font-size:19px}
-.stats b{font-size:22px}
-.hero h2{font-size:22px}
-.mut{font-size:13px}
-.st{font-size:12px}
-.st.arrived{background:#dbeafe;color:#1e40af}.st.started{background:#e0f2e9;color:var(--gd)}
-.steps{display:flex;gap:4px;margin:10px 0}
-.steps span{flex:1;text-align:center;font-size:11px;padding-top:7px;border-top:4px solid var(--line);color:var(--mut)}
-.steps .on{border-color:var(--g);color:var(--ink);font-weight:600}
-.hint{background:#fff3cd;color:#7a5b00;border-radius:12px;padding:10px;margin-bottom:10px}
-[data-theme=dark] .hint{background:#3a3217;color:#f3dd8a}
-.est{background:var(--soft);border-radius:12px;padding:10px;margin-bottom:10px}
+.car img{width:76px;height:56px;object-fit:cover;border-radius:12px;background:var(--soft);flex:none}
+.plate{
+  display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;
+  background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;
+  font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* Route Visual */
+.route-box{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;background:var(--soft);border-radius:14px}
+.r-row{display:flex;align-items:flex-start;gap:10px;font-size:14px}
+.r-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.r-dot.a{background:var(--g);box-shadow:0 0 0 3px var(--g-soft)}
+.r-dot.b{background:var(--accent);border-radius:3px;box-shadow:0 0 0 3px var(--accent-glow)}
+.r-lbl{font-size:11px;color:var(--mut);display:block;line-height:1.1;margin-bottom:2px}
+
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.price{font-size:20px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:13px}
+.act{display:flex;gap:10px;margin-top:12px}.act>*{flex:1}
+
+/* Status Badges */
+.st{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.st.pending,.st.offered,.st.searching{background:var(--accent-glow);color:var(--accent)}
+[data-theme=light] .st.pending,[data-theme=light] .st.offered,[data-theme=light] .st.searching{color:#854d0e}
+.st.accepted,.st.started{background:var(--g-soft);color:var(--g)}
+.st.arrived{background:var(--b-soft);color:var(--b)}
+.st.done{background:var(--soft);color:var(--mut)}
+.st.cancelled{background:var(--r-soft);color:var(--r)}
+
+.steps{display:flex;gap:5px;margin:12px 0}
+.steps span{flex:1;text-align:center;font-size:11px;padding-top:7px;border-top:3px solid var(--line);color:var(--mut);font-weight:500}
+.steps .on{border-color:var(--accent);color:var(--ink);font-weight:700}
+
+.hint{background:var(--accent-glow);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;font-weight:600}
+.est{background:var(--g-soft);color:var(--g);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+.hist{padding:12px 0;border-top:1px solid var(--line)}
+.hist:first-of-type{border-top:0;padding-top:4px}
+
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
-.tile b{font-size:18px}
-.bars{display:flex;gap:6px;align-items:flex-end;margin-top:10px}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
-.col i{display:block;width:100%;background:var(--g);border-radius:6px 6px 0 0}
-.col b{font-size:11px}.col span{font-size:11px;color:var(--mut)}
+.tile{background:var(--soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:3px}
+.tile b{font-size:19px;font-weight:800;color:var(--g)}
+.bars{display:flex;gap:8px;align-items:flex-end;margin-top:14px;height:110px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.col i{display:block;width:100%;background:linear-gradient(180deg,var(--accent),#eab308);border-radius:8px 8px 3px 3px}
+.col b{font-size:11px;font-weight:700}.col span{font-size:11px;color:var(--mut)}
+
+/* Drawer */
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:20}#ov[hidden]{display:none}
+#drw{
+  position:fixed;top:0;bottom:0;left:0;width:min(82vw,310px);
+  background:var(--card);color:var(--ink);z-index:21;
+  transform:translateX(-105%);transition:transform .25s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 14px 20px;
+  border-right:1px solid var(--line);box-shadow:10px 0 40px rgba(0,0,0,.4);
+}
+#drw.open{transform:none}
+.dh{display:flex;gap:12px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.av{width:46px;height:46px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+#nav{flex:1}
+.mi{
+  display:flex;gap:12px;align-items:center;width:100%;padding:13px 12px;
+  border:0;border-radius:13px;background:none;color:var(--ink);
+  font:inherit;font-weight:500;text-align:left;margin-bottom:3px;cursor:pointer;
+}
+.mi.on{background:var(--soft);font-weight:700;color:var(--accent)}
+[data-theme=light] .mi.on{color:#0f172a}
+
+#toast{
+  position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:14px;
+  background:#141820;color:#fff;border:1px solid rgba(255,255,255,.12);
+  font-weight:600;text-align:center;opacity:0;pointer-events:none;
+  transform:translateY(10px);transition:opacity .2s,transform .2s;z-index:30;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+#toast.show{opacity:1;transform:none}
+#toast.bad{background:#991b1b;border-color:rgba(255,255,255,.15)}
 </style>
 </head>
 <body>
-<header><button id="mb" hidden aria-label="Menýu">☰</button><h1>🚕 Balkan Taxi</h1><span id="who"></span><button id="out" hidden></button><button id="tb" aria-label="Gije we gündiz">🌙</button></header>
-<div id="map" hidden></div><button id="loc" class="rc" hidden style="position:fixed;right:12px;top:78px;z-index:4" aria-label="Meniň ýerim">📍</button><button id="tog" class="pill" hidden><span id="tl">Offline</span><span class="sw"></span></button><main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main><footer class="mut" style="text-align:center;font-size:12px;padding:10px;position:relative;z-index:2;background:var(--bg)">Karta © OpenStreetMap</footer>
-<div id="ov" hidden></div><aside id="drw"><div class="dh"><div class="av" id="av"></div><div><b id="dn"></b><div class="mut" id="dp"></div></div></div><nav id="nav"></nav><button class="mi" id="thm"></button><button class="mi" data-a="out">🚪 Çyk</button></aside>
+
+<header>
+  <button id="mb" class="icon-btn" hidden aria-label="Menýu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
+  </button>
+
+  <button id="tog" class="pill" hidden>
+    <span id="tl">Offline</span>
+    <span class="sw"></span>
+  </button>
+
+  <div id="brand-pill" class="top-pill" hidden>
+    <span class="dot"></span><span>Balkan Taxi</span>
+  </div>
+
+  <button id="tb" class="icon-btn" aria-label="Tema"></button>
+</header>
+
+<div id="map" hidden></div>
+<button id="loc" class="icon-btn" hidden aria-label="Meniň ýerim">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+</button>
+
+<main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
+
+<div id="ov" hidden></div>
+<aside id="drw">
+  <div class="dh">
+    <div class="av" id="av"></div>
+    <div><b id="dn"></b><div class="mut" id="dp"></div></div>
+  </div>
+  <nav id="nav"></nav>
+  <button class="mi" id="thm"></button>
+  <button class="mi" data-a="out" style="color:var(--r)">🚪 Hasapdan çyk</button>
+</aside>
 <div id="toast" role="status"></div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 const B="https://www.gstatic.com/firebasejs/10.12.2/";
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(m,bad){const t=$("#toast");t.textContent=m;t.className=bad?"bad show":"show";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",5000)}
+function toast(m,bad){const t=$("#toast");t.textContent=m;t.className=bad?"bad show":"show";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",4500)}
 const digits=p=>{let d=String(p).replace(/\D/g,"");if(d.length===8&&d[0]==="6")d="993"+d;return d};
 const mail=p=>digits(p)+"@balkantaxi.app";
 const ERR={"auth/email-already-in-use":"Bu telefon belgi öň hasaba alnypdyr. «Giriş» bölümine geç.","auth/invalid-credential":"Telefon ýa-da parol ýalňyş.","auth/wrong-password":"Parol ýalňyş.","auth/user-not-found":"Bu telefon bilen hasap ýok. «Hasap aç» bas.","auth/weak-password":"Parol iň az 6 simwol bolmaly.","auth/invalid-email":"Telefon belgi nädogry. Mysal: +993 64 190268","auth/network-request-failed":"Internet ýok ýa-da VPN päsgel berýär.","auth/too-many-requests":"Gaty köp synanyşyk. Birneme garaşyp gaýtadan synap gör.","permission-denied":"Firestore rules rugsat bermeýär. Firebase-de Rules bölümini täzeden Publish et."};
 const msg=e=>ERR[e.code]||"Ýalňyşlyk: "+(e.code||e.message);
-const ST={searching:"Sürüji gözlenýär",accepted:"Sürüji ýolda",arrived:"Sürüji ýetdi",started:"Ýolda",done:"Tamamlandy",cancelled:"Ýatyryldy"};
+const ST={pending:"Dispetçer seredýär",offered:"Sürüjä ugradyldy",searching:"Sürüji gözlenýär",accepted:"Sürüji ýolda",arrived:"Sürüji ýetdi",started:"Ýolda",done:"Tamamlandy",cancelled:"Ýatyryldy"};
+const waiting=o=>["pending","offered","searching"].includes(o.status);
 const withDriver=o=>["accepted","arrived","started"].includes(o.status);
 const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
-const route=o=>`<div class="route"><b>Nireden:</b> ${esc(o.from)}<br><b>Nirä:</b> ${esc(o.to)}</div>${o.km?`<div class="mut">Aralyk: ${esc(o.km)} km</div>`:""}`;
+const cap=s=>String(s||"").replace(/\b\w/g,c=>c.toUpperCase());
+const route=o=>`<div class="route-box">
+  <div class="r-row"><span class="r-dot a"></span><div><span class="r-lbl">Nireden</span><b>${esc(o.from)}</b></div></div>
+  <div class="r-row"><span class="r-dot b"></span><div><span class="r-lbl">Nirä</span><b>${esc(o.to)}</b></div></div>
+  ${o.km?`<div class="mut" style="padding-left:20px">Aralyk: <b>${esc(o.km)} km</b></div>`:""}
+</div>`;
 const mapB=o=>o.toLat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.toLat},${o.toLng}" target="_blank" rel="noopener">🏁 Barjak ýer</a>`:"";
 const mapA=o=>o.lat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" rel="noopener">🗺 Kartada aç</a>`:"";
 
+const SUN=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
+const MOON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const themeLabel=()=>document.documentElement.dataset.theme==="dark"?"☀️ Gündiz režimi":"🌙 Gije režimi";
-function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("bt-theme",t)}catch{}document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#1b1f2a":"#0d6b3d";$("#tb").textContent=t==="dark"?"☀️":"🌙";const l=$("#thm");if(l)l.innerHTML=themeLabel()}
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("bt-theme",t)}catch{}
+  document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#0b0d11":"#f4f6f9";
+  $("#tb").innerHTML=t==="dark"?SUN:MOON;
+  const l=$("#thm");if(l)l.innerHTML=themeLabel();
+}
 const flip=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-applyTheme(document.documentElement.dataset.theme||"light");
+applyTheme(document.documentElement.dataset.theme||"dark");
 $("#tb").onclick=flip;
+
 async function start(){
  const [{initializeApp},A,F,C]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js"),import("./firebase-config.js")]);
  const cfg=C.firebaseConfig;
- if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p>firebase-config.js faýlynda apiKey we appId ýok. Firebase Console → Project settings → Your apps ýerindäki config maglumatyny şol faýla goý.</p></div>`;return}
+ if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p class="mut">firebase-config.js faýlynda apiKey we appId ýok.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,runTransaction,serverTimestamp,increment}=F;
- let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,editCar=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,lastSt={};
+ let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,editCar=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={};
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;editCar=false;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;editCar=false;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
- const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"–";
- const head=()=>{$("#who").textContent=me?me.name:"";$("#mb").hidden=!me;if(!me)drawer(false);document.body.classList.toggle("in",!!me);$("#loc").hidden=!me;$("#tog").hidden=!(me&&me.role==="driver")};
+ const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"5.0";
+ const head=()=>{
+   $("#mb").hidden=!me;
+   if(!me)drawer(false);
+   document.body.classList.toggle("in",!!me);
+   $("#loc").hidden=!me;
+   $("#tog").hidden=!(me&&me.role==="driver");
+   $("#brand-pill").hidden=!(me&&me.role!=="driver");
+ };
 
  function initMap(){
   const m=$("#map");m.hidden=false;
-  if(!window.L){m.innerHTML='<p class="mut" style="padding:90px 16px">Karta ýüklenmedi. Internedi barla.</p>';return}
+  if(!window.L){m.innerHTML='<p class="mut" style="padding:90px 16px">Karta ýüklenmedi.</p>';return}
   if(map){map.invalidateSize();return}
   map=L.map("map",{zoomControl:false,attributionControl:false}).setView([39.5108,54.3669],13);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
   map.on("click",e=>{if(picking)setDest(e.latlng)});
-  const dot=L.circleMarker([39.5108,54.3669],{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1});
+  const dot=L.circleMarker([39.5108,54.3669],{radius:8,color:"#fff",weight:3,fillColor:"#3b82f6",fillOpacity:1});
   let first=true;
   if(!navigator.geolocation)return;
   navigator.geolocation.watchPosition(p=>{
@@ -166,9 +359,9 @@ async function start(){
    if(me&&curAct&&withDriver(curAct)&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
   },()=>toast("Ýer rugsady berilmedi. Brauzerde Location rugsat ber.",true),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  }
- function centerMe(){if(!map||!pos)return;map.setView([pos.lat,pos.lng],16,{animate:false});map.panBy([0,Math.round(innerHeight*.27-31)],{animate:false})}
+ function centerMe(){if(!map||!pos)return;map.setView([pos.lat,pos.lng],16,{animate:false});map.panBy([0,Math.round(innerHeight*.24)],{animate:false})}
  const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
- const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" ýeri gözlenýär…";const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" uzaklykda (~"+Math.max(1,Math.round(d*2))+" min)"};
+ const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" ýeri gözlenýär…";const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" (~"+Math.max(1,Math.round(d*2))+" min)"};
  const icon=e=>L.divIcon({html:e,className:"tx",iconSize:[30,30]});
  function setPins(list,other,flag){
   if(!map)return;
@@ -178,7 +371,7 @@ async function start(){
   if(other){
    pins.push(L.marker(other.p,{icon:icon(other.e)}).addTo(map));
    if(pos){
-    pins.push(L.polyline([other.p,[pos.lat,pos.lng]],{color:"#1a73e8",weight:3,dashArray:"6 8"}).addTo(map));
+    pins.push(L.polyline([other.p,[pos.lat,pos.lng]],{color:"#facc15",weight:4,dashArray:"8 8"}).addTo(map));
     if(!fitted){fitted=true;map.fitBounds([other.p,[pos.lat,pos.lng]],{paddingTopLeft:[40,80],paddingBottomRight:[40,Math.round(innerHeight*.54)+20],maxZoom:17})}
    }
   }else fitted=false;
@@ -199,15 +392,15 @@ async function start(){
  const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)});
  function carForm(){
   const c=me.car||{},ph=pendingPhoto||myPhoto;
-  return `<div class="card"><h2>${me.car?"Maşynym":"Maşyn maglumatyňy doldur"}</h2>${me.car?"":`<p class="mut" style="margin-bottom:10px">Sargyt almak üçin ýolagçy seniň maşynyňy görmeli.</p>`}
-  <form id="cf"><input id="cm" placeholder="Maşynyň ady (mysal: Toyota Camry)" value="${esc(draft.cm??c.model??"")}" required>
+  return `<div class="card"><h2>${me.car?"Maşynym":"Maşyn maglumatyňy doldur"}</h2>${me.car?"":`<p class="mut" style="margin-bottom:12px">Sargyt almak üçin ýolagçy seniň maşynyňy görmeli.</p>`}
+  <form id="cf"><input id="cm" placeholder="Maşynyň ady (mysal: Toyota Corolla)" value="${esc(draft.cm??c.model??"")}" required>
   <input id="cy" type="number" inputmode="numeric" placeholder="Ýyly (mysal: 2015)" value="${esc(draft.cy??c.year??"")}" required>
-  <input id="cn" placeholder="Nomeri (mysal: AG 1234 BK)" value="${esc(draft.cn??c.plate??"")}">
-  <div class="car" style="margin-bottom:12px"><img id="pv" alt="" ${ph?`src="${ph}"`:""}><label class="ghost" style="margin:0">📷 Maşynyň suraty<input id="cp" type="file" accept="image/*" hidden></label></div>
+  <input id="cn" placeholder="Nomeri (mysal: BK 4383 BN)" value="${esc(draft.cn??c.plate??"")}">
+  <div class="car" style="margin-bottom:14px"><img id="pv" alt="" ${ph?`src="${ph}"`:""}><label class="ghost" style="margin:0">📷 Maşynyň suraty<input id="cp" type="file" accept="image/*" hidden></label></div>
   <button class="btn">Ýatda sakla</button></form></div>`;
  }
  async function saveCar(){
-  const car={model:$("#cm").value.trim(),year:Number($("#cy").value),plate:$("#cn").value.trim()};
+  const car={model:$("#cm").value.trim(),year:Number($("#cy").value),plate:$("#cn").value.trim().toUpperCase()};
   if(!car.model||!(car.year>1950))return toast("Maşynyň adyny we ýylyny ýaz.",true);
   try{
    await updateDoc(doc(db,"users",me.id),{car});
@@ -219,7 +412,7 @@ async function start(){
  function drawer(o){$("#drw").classList.toggle("open",o);$("#ov").hidden=!o}
  function fillMenu(){
   $("#av").textContent=((me.name||"?").trim()[0]||"?").toUpperCase();
-  $("#dn").textContent=me.name;$("#dp").textContent=(me.role==="driver"?"Sürüji, ":"Ýolagçy, ")+me.phone;
+  $("#dn").textContent=me.name;$("#dp").textContent=(me.role==="driver"?"Sürüji • ":"Ýolagçy • ")+me.phone;
   $("#nav").innerHTML=(me.role==="driver"?NAVD:NAVP).map(([k,i,t])=>`<button class="mi ${tab===k?"on":""}" data-t="${k}">${i} ${t}</button>`).join("");
   $("#thm").innerHTML=themeLabel();
  }
@@ -244,12 +437,12 @@ async function start(){
   picking=false;dest={lat:ll.lat,lng:ll.lng};
   if(destPin)destPin.remove();
   destPin=L.marker(ll,{icon:icon("🏁")}).addTo(map);
-  if(!pos){renderP();return toast("GPS ýeriň heniz tapylmady. Location rugsadyny barla.",true)}
+  if(!pos){renderP();return toast("GPS ýeriň heniz tapylmady.",true)}
   toast("Aralyk hasaplanýar…");
   const k=await roadKm([pos.lat,pos.lng],[dest.lat,dest.lng]);
   draft.km=k.toFixed(1);draft.pr=String(Math.max(TARIFF.min,Math.round(TARIFF.base+TARIFF.perKm*k)));
   if(!draft.to)draft.to="Kartadan saýlanan nokat";
-  renderP();toast("Aralyk "+draft.km+" km, maslahat baha "+draft.pr+" manat.");
+  renderP();toast("Aralyk "+draft.km+" km, baha "+draft.pr+" manat.");
  }
  function earnCard(){
   const D=864e5,n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),
@@ -257,12 +450,16 @@ async function start(){
    S=a=>rows.filter(r=>r.t>=a).reduce((s,r)=>s+r.p,0),C=a=>rows.filter(r=>r.t>=a).length,
    days=[...Array(7)].map((_,i)=>{const a=d0-(6-i)*D;return{l:["Ýek","Duş","Siş","Çar","Pen","Ann","Şen"][new Date(a).getDay()],v:rows.filter(r=>r.t>=a&&r.t<a+D).reduce((s,r)=>s+r.p,0)}}),
    mx=Math.max(1,...days.map(d=>d.v)),
-   T=(t,a)=>`<div class="tile"><span class="mut">${t}</span><b>${S(a)} manat</b><span class="mut">${C(a)} ýol</span></div>`;
-  return `<div class="card"><h2>Girdeji</h2><div class="tiles">${T("Şu gün",d0)}${T("7 gün",d0-6*D)}${T("Şu aý",m0)}${T("Hemmesi",0)}</div></div><div class="card"><h2>Soňky 7 gün</h2><div class="bars">${days.map(d=>`<div class="col"><b>${d.v||""}</b><i style="height:${Math.round(d.v/mx*80)+2}px"></i><span>${d.l}</span></div>`).join("")}</div></div>`;
+   T=(t,a)=>`<div class="tile"><span class="mut">${t}</span><b>${S(a)} TMT</b><span class="mut">${C(a)} ýol</span></div>`;
+  return `<div class="card"><h2>Girdeji</h2><div class="tiles">${T("Şu gün",d0)}${T("7 gün",d0-6*D)}${T("Şu aý",m0)}${T("Hemmesi",0)}</div></div><div class="card"><h2>Soňky 7 gün</h2><div class="bars">${days.map(d=>`<div class="col"><b>${d.v||""}</b><i style="height:${Math.round(d.v/mx*75)+4}px"></i><span>${d.l}</span></div>`).join("")}</div></div>`;
  }
  function authView(mode="in"){
   const up=mode==="up";
-  app.innerHTML=`<div class="hero"><div class="logo">🚕</div><h2>Balkan Taxi</h2><p class="mut">Balkanabat şäheriniň taksisi</p></div><div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">Giriş</button><button data-a="mode" data-m="up" class="${up?"on":""}">Hasap aç</button></div>
+  app.innerHTML=`<div class="hero">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M9 7V5h6v2"/></svg></div>
+    <h2>Balkan Taxi</h2><p class="mut">Balkan welaýatynyň çalt taksisi</p>
+  </div>
+  <div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">Giriş</button><button data-a="mode" data-m="up" class="${up?"on":""}">Hasap aç</button></div>
   <form id="af">${up?`<input id="nm" placeholder="Adyňyz" autocomplete="name" required><select id="rl"><option value="passenger">Men ýolagçy</option><option value="driver">Men sürüji</option></select>`:""}
   <input id="ph" type="tel" placeholder="Telefon: +993 6x xxxxxx" autocomplete="tel" required>
   <input id="pw" type="password" placeholder="Parol (iň az 6 simwol)" minlength="6" autocomplete="${up?"new-password":"current-password"}" required>
@@ -291,70 +488,84 @@ async function start(){
  }
 
  function histCard(l){
-  return l.length?`<div class="card"><h2>Ýol taryhy</h2>${l.slice(0,30).map(o=>`<div class="hist"><div class="row"><span>${esc(o.from)} → ${esc(o.to)}</span><span class="st ${o.status}">${ST[o.status]}</span></div><div class="row mut"><span>${esc(o.price)} manat</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card"><h2>Ýol taryhy</h2><p class="mut">Heniz ýol ýok.</p></div>`;
+  return l.length?`<div class="card"><h2>Ýol taryhy</h2>${l.slice(0,30).map(o=>`<div class="hist"><div class="row"><b>${esc(o.from)} → ${esc(o.to)}</b><span class="st ${o.status}">${ST[o.status]||o.status}</span></div><div class="row mut" style="margin-top:4px"><span>${esc(o.price)} manat</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card"><h2>Ýol taryhy</h2><p class="mut">Heniz ýol ýok.</p></div>`;
  }
+
  function renderP(){
-  const act=orders.find(o=>o.status==="searching"||withDriver(o)),
+  const act=orders.find(o=>waiting(o)||withDriver(o)),
    rt=orders.find(o=>o.status==="done"&&!o.rating);
   curAct=act||null;
-  if(act){const q=lastSt[act.id];if(q&&q!==act.status)notify(act.status==="searching"?"Sürüji ýatyrdy, täze sürüji gözlenýär.":"🚕 "+ST[act.status]);lastSt[act.id]=act.status}
-  const idx={searching:0,accepted:1,arrived:2,started:3};
+  if(act){const q=lastSt[act.id];if(q&&q!==act.status){if(withDriver(act))notify("🚕 "+ST[act.status]);else if(q==="accepted"&&waiting(act))notify("Sürüji ýatyrdy, täze sürüji gözlenýär.")}lastSt[act.id]=act.status}
+  const idx={pending:0,offered:0,searching:0,accepted:1,arrived:2,started:3};
   let h="";
   if(tab==="hist")h=histCard(orders.filter(o=>o!==act));
   else if(act){
    const line=act.status==="started"?"Ýol dowam edýär…":act.status==="arrived"?"Sürüji seni garaşýar":away("Sürüji",act.dLat,act.dLng);
-   h=`<div class="card"><div class="row"><h2>Sargydyň</h2><span class="st ${act.status}">${ST[act.status]}</span></div>
-   <div class="steps">${["Gözleg","Ýolda","Ýetdi","Ýol"].map((t,i)=>`<span class="${i<=idx[act.status]?"on":""}">${t}</span>`).join("")}</div>${route(act)}<div class="price">${esc(act.price)} manat</div>`;
-   if(withDriver(act))h+=`<div class="car" style="margin-top:12px">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(act.driverCar)}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="mut">${esc(act.driverPlate)}</span><br>`:""}<span class="mut">${esc(act.driverName)}${act.driverRate&&act.driverRate!=="–"?" ★ "+esc(act.driverRate):""}</span></div></div><p style="margin-top:10px"><b>🚕 ${line}</b></p><div class="act"><a class="btn" href="tel:${esc(act.driverPhone)}">📞 Jaň et</a></div>`;
-   else h+=`<p class="mut" style="margin-top:8px">Sürüji kabul edýänçä garaş. Sahypany ýapma.</p>`;
+   h=`<div class="card"><div class="row"><h2>Sargydyň</h2><span class="st ${act.status}">${ST[act.status]||act.status}</span></div>
+   <div class="steps">${["Gözleg","Ýolda","Ýetdi","Ýol"].map((t,i)=>`<span class="${i<=(idx[act.status]??0)?"on":""}">${t}</span>`).join("")}</div>${route(act)}<div class="row"><span class="mut">Baha</span><span class="price">${esc(act.price)} TMT</span></div>`;
+   if(withDriver(act))h+=`<div class="car" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(cap(act.driverCar))}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="plate">${esc(act.driverPlate)}</span><br>`:""}<span class="mut" style="display:inline-block;margin-top:4px">${esc(act.driverName)} ★ ${esc(act.driverRate||"5.0")}</span></div></div><p style="margin-top:10px"><b>🚕 ${line}</b></p><div class="act"><a class="btn green" href="tel:${esc(act.driverPhone)}">📞 Sürüjä jaň et</a></div>`;
+   else h+=`<p class="mut" style="margin-top:10px">Dispetçer size iň ýakyn taksini belleýänçä garaşyň.</p>`;
    if(act.status!=="started")h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">Sargydy ýatyr</button></div>`;
    h+=`</div>`;
   }else if(rt){
-   h=`<div class="card"><h2>Ýol tamamlandy</h2><p class="mut" style="margin-bottom:10px">${esc(rt.driverName)} sürüjini baha ber (5 iň gowusy):</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
+   h=`<div class="card"><h2>Ýol tamamlandy</h2><p class="mut" style="margin-bottom:12px">${esc(rt.driverName)} sürüjini baha ber:</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
   }else{
-   h=`<div class="card"><h2>Taksi çagyr</h2>
-   <input id="fr" placeholder="Nireden? (köçe, jaý)" value="${esc(draft.fr)}"><button class="ghost" data-a="gps">📍 Meniň ýerim</button>
-   <input id="to" placeholder="Nirä?" value="${esc(draft.to)}"><button class="ghost" data-a="pick">🗺 Kartadan saýla</button>
+   h=`<div class="card"><h2>Nirä gidýäris?</h2>
+   <input id="fr" placeholder="Nireden? (köçe, jaý)" value="${esc(draft.fr)}">
+   <input id="to" placeholder="Nirä?" value="${esc(draft.to)}">
+   <div style="margin-bottom:6px"><button class="ghost" data-a="gps">📍 Meniň ýerim</button><button class="ghost" data-a="pick">🗺 Kartadan saýla</button></div>
    ${picking?`<p class="hint">Ýokarky kartada barjak ýeriňi bas.</p>`:""}
-   ${draft.km?`<p class="est">Aralyk: <b>${esc(draft.km)} km</b>. Maslahat baha: <b>${esc(draft.pr)} manat</b></p>`:""}
-   <div class="mut" style="margin-bottom:6px">Bahasy (manat)</div>
-   <div class="chips">${[5,8,10,15,20].map(p=>`<button class="chip ${String(draft.pr)===String(p)?"on":""}" data-a="chip" data-p="${p}">${p}</button>`).join("")}</div>
+   ${draft.km?`<p class="est">Aralyk: <b>${esc(draft.km)} km</b> • Maslahat baha: <b>${esc(draft.pr)} TMT</b></p>`:""}
+   <div class="mut" style="margin-bottom:8px">Bahasy (manat)</div>
+   <div class="chips">${[5,8,10,15,20].map(p=>`<button class="chip ${String(draft.pr)===String(p)?"on":""}" data-a="chip" data-p="${p}">${p} TMT</button>`).join("")}</div>
    <input id="pr" type="number" inputmode="decimal" min="1" placeholder="Ýa-da öz bahaňy ýaz" value="${esc(draft.pr)}">
    <button class="btn" data-a="order">Taksi çagyr</button></div>`;
   }
   app.innerHTML=h;
-  setPins(act&&act.status==="searching"?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"🚕"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
+  setPins(act&&waiting(act)?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"🚕"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
  }
+
  function renderD(){
   mine.forEach(o=>{const q=lastSt[o.id];if(q&&q!==o.status&&o.status==="cancelled")notify("Ýolagçy sargydy ýatyrdy.");lastSt[o.id]=o.status});
-  const act=mine.find(withDriver),done=mine.filter(o=>o.status==="done"),
+  const act=mine.find(withDriver),offer=mine.find(o=>o.status==="offered"),done=mine.filter(o=>o.status==="done"),
    sum=done.reduce((s,o)=>s+Number(o.price||0),0);
   curAct=act||null;
-  const stat=`<div class="card"><div class="stats"><div><b>${avg(me)}</b><span class="mut">reýting</span></div><div><b>${done.length}</b><span class="mut">ýol</span></div><div><b>${sum}</b><span class="mut">manat</span></div></div></div>`;
+  const stat=`<div class="card" style="padding:12px"><div class="stats">
+    <div class="stat-i"><b>★ ${avg(me)}</b><span>Reýting</span></div>
+    <div class="stat-i"><b>${done.length}</b><span>Ýol</span></div>
+    <div class="stat-i hi"><b>${sum}</b><span>Manat</span></div>
+  </div></div>`;
   const NEXT={accepted:["arrived","Men ýetdim"],arrived:["started","Ýol başla"],started:["done","Ýol tamamlandy"]};
   let h="";
-  if(tab==="hist")h=stat+histCard(mine.filter(o=>o!==act));
+  if(tab==="hist")h=stat+histCard(mine.filter(o=>o!==act&&o!==offer));
   else if(tab==="earn")h=earnCard();
   else if(tab==="car"||!me.car)h=carForm();
   else{
-   h=stat+`<div class="card"><div class="car">${myPhoto?`<img src="${myPhoto}" alt="">`:""}<div style="flex:1"><b>${esc(me.car.model)}</b>, ${esc(me.car.year)}<br><span class="mut">${esc(me.car.plate||"")}</span></div><button class="ghost" style="margin:0" data-a="editcar">Üýtget</button></div></div>`;
+   h=stat+`<div class="card"><div class="car">${myPhoto?`<img src="${myPhoto}" alt="">`:""}<div style="flex:1"><b>${esc(cap(me.car.model))}</b> <span class="mut">• ${esc(me.car.year)}</span><br>${me.car.plate?`<span class="plate">${esc(me.car.plate)}</span>`:""}</div><button class="ghost" style="margin:0" data-a="editcar">Üýtget</button></div></div>`;
    if(act){
     const [ns,nl]=NEXT[act.status],line=act.status==="started"?"Ýol dowam edýär…":away("Ýolagçy",act.pLat??act.lat,act.pLng??act.lng);
-    h+=`<div class="card"><div class="row"><h2>Häzirki ýol</h2><span class="st ${act.status}">${ST[act.status]}</span></div><div class="price">${esc(act.price)} manat</div><p><b>${esc(act.passengerName)}</b></p>${route(act)}<p style="margin:6px 0 10px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
-    <div class="act"><a class="btn" href="tel:${esc(act.passengerPhone)}">📞 Jaň et</a></div>
+    h+=`<div class="card offer"><div class="row"><h2>Häzirki ýol</h2><span class="st ${act.status}">${ST[act.status]}</span></div>
+    <div class="row" style="margin-bottom:4px"><b>👤 ${esc(act.passengerName)}</b><span class="price">${esc(act.price)} TMT</span></div>
+    ${route(act)}<p style="margin:8px 0 10px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
+    <div class="act"><a class="btn green" href="tel:${esc(act.passengerPhone)}">📞 Jaň et</a></div>
     <div class="act"><button class="btn" ${ns==="done"?'data-a="done"':'data-a="stage" data-s="'+ns+'"'} data-id="${act.id}">${nl}</button></div>
     ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">Sargydy yzyna ber</button></div>`:""}</div>`;
+   }else if(offer){
+    h+=`<div class="card offer"><div class="row"><h2>🚕 Dispetçerden sargyt!</h2><span class="price">${esc(offer.price)} TMT</span></div>
+    <p><b>👤 ${esc(offer.passengerName)}</b></p>${route(offer)}${mapA(offer)}${mapB(offer)}
+    <div class="act"><button class="btn green" data-a="acceptOffer" data-id="${offer.id}">✅ Kabul et</button><button class="btn red" data-a="rejectOffer" data-id="${offer.id}">❌ Ret et</button></div></div>`;
    }else if(!online){
-    h+=`<div class="card"><p class="mut">Offline. Sargyt almak üçin ýokardaky düwmäni Online et.</p></div>`;
+    h+=`<div class="card" style="text-align:center;padding:24px 16px"><p class="mut">Häzir <b>Offline</b>. Sargyt almak üçin ýokardaky düwmäni <b>Online</b> ediň.</p></div>`;
    }else{
-    h+=`<h2 class="sec">Açyk sargytlar</h2>`;
-    h+=open.length?open.map(o=>`<div class="card"><div class="row"><b>${esc(o.passengerName)}</b><span class="price">${esc(o.price)} manat</span></div>${route(o)}${mapA(o)}${mapB(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">Kabul et</button></div></div>`).join(""):`<div class="card"><p class="mut">Häzir sargyt ýok. Täze sargyt gelende şu ýerde özi peýda bolar.</p></div>`;
+    h+=`<div class="sec">Açyk sargytlar</div>`;
+    h+=open.length?open.map(o=>`<div class="card"><div class="row"><b>👤 ${esc(o.passengerName)}</b><span class="price">${esc(o.price)} TMT</span></div>${route(o)}${mapA(o)}${mapB(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">Kabul et</button></div></div>`).join(""):`<div class="card" style="text-align:center;padding:24px 16px"><p class="mut">Häzir sargyt ýok. Dispetçer size sargyt ugradanda şu ýerde peýda bolar.</p></div>`;
    }
   }
   app.innerHTML=h;
-  const pp=act?[act.pLat??act.lat,act.pLng??act.lng]:null;
-  setPins(act||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
+  const pp=act?[act.pLat??act.lat,act.pLng??act.lng]:(offer?[offer.lat,offer.lng]:null);
+  setPins(act||offer||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,(act||offer)&&(act||offer).toLat!=null?[(act||offer).toLat,(act||offer).toLng]:null);
  }
+
  async function enter(u){
   stop();
   if(regTask){try{await regTask}catch{}regTask=null}
@@ -364,15 +575,15 @@ async function start(){
    me={id:u.uid,...s.data()};
    if(me.role==="driver"){const p=await getDoc(doc(db,"photos",u.uid)).catch(()=>null);myPhoto=p&&p.exists()?p.data().data:""}
   }catch(e){
-   app.innerHTML=`<div class="card"><h2>Maglumat okalmady</h2><p>${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Täzeden synap gör</button></div></div>`;return;
+   app.innerHTML=`<div class="card"><h2>Maglumat okalmady</h2><p class="mut">${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Täzeden synap gör</button></div></div>`;return;
   }
   tab="home";head();initMap();
   if(me.role==="driver"){
    online=false;$("#tog").className="pill";$("#tl").textContent="Offline";
    updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});
    subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){me={id:me.id,...s.data()};renderD()}},fail));
-   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{const n=list(s);if(seenInit&&online&&!curAct&&n.some(o=>!seen.has(o.id)))notify("🚕 Täze sargyt!");n.forEach(o=>seen.add(o.id));seenInit=true;open=n;renderD()},fail));
-   subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{mine=list(s);renderD()},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{const n=list(s);if(seenInit&&online&&!curAct&&n.some(o=>!seen.has(o.id)))notify("🚕 Täze açyk sargyt!");n.forEach(o=>seen.add(o.id));seenInit=true;open=n;renderD()},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{const n=list(s);const offs=n.filter(o=>o.status==="offered");if(seenOffersInit&&!curAct&&offs.some(o=>!seenOffers.has(o.id)))notify("🚕 Dispetçerden size ýörite sargyt geldi!");offs.forEach(o=>seenOffers.add(o.id));seenOffersInit=true;mine=n;renderD()},fail));
    renderD();
   }else{
    subs.push(onSnapshot(query(collection(db,"orders"),where("passengerId","==",me.id)),s=>{orders=list(s);renderP()},fail));
@@ -381,6 +592,7 @@ async function start(){
   }
  }
  const upd=(id,data)=>updateDoc(doc(db,"orders",id),data).catch(fail);
+ const driverPayload=()=>({status:"accepted",driverId:me.id,driverName:me.name,driverPhone:me.phone,driverCar:me.car.model,driverYear:me.car.year,driverPlate:me.car.plate||"",driverPhoto:myPhoto||"",driverRate:avg(me),acceptedAt:serverTimestamp()});
  const ACT={
   mode:d=>authView(d.m),pick:()=>{picking=true;scrollTo(0,0);toast("Kartada barjak ýeriňi bas.");renderP()},stage:d=>upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()}),editcar:()=>{tab="car";renderD()},
   retry:()=>enter(auth.currentUser),
@@ -394,17 +606,24 @@ async function start(){
   order:async()=>{
    const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
    if(!fr||!to||!(pr>0))return toast("Nireden, nirä we bahany ýaz.",true);
-   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:draft.km?Number(draft.km):null,toLat:dest?dest.lat:null,toLng:dest?dest.lng:null,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"searching",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null}}catch(e){fail(e)}
+   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:draft.km?Number(draft.km):null,toLat:dest?dest.lat:null,toLng:dest?dest.lng:null,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"pending",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null};toast("Sargyt dispetçere iberildi!")}catch(e){fail(e)}
   },
   cancel:d=>upd(d.id,{status:"cancelled"}),
   accept:async d=>{if(!me.car)return toast("Ilki maşyn maglumatyňy doldur.",true);
    try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
     if(!s.exists()||s.data().status!=="searching")throw{code:"taken"};
-    t.update(r,{status:"accepted",driverId:me.id,driverName:me.name,driverPhone:me.phone,driverCar:me.car.model,driverYear:me.car.year,driverPlate:me.car.plate||"",driverPhoto:myPhoto||"",driverRate:avg(me),acceptedAt:serverTimestamp()})})}
+    t.update(r,driverPayload())})}
    catch(e){toast(e.code==="taken"?"Bu sargyt eýýäm alyndy.":msg(e),true)}
   },
+  acceptOffer:async d=>{if(!me.car)return toast("Ilki maşyn maglumatyňy doldur.",true);
+   try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
+    if(!s.exists()||s.data().status!=="offered"||s.data().driverId!==me.id)throw{code:"taken"};
+    t.update(r,driverPayload())})}
+   catch(e){toast(e.code==="taken"?"Bu sargyt başga sürüjä geçirildi ýa-da ýatyryldy.":msg(e),true)}
+  },
+  rejectOffer:d=>upd(d.id,{status:"pending",driverId:null,offeredDriverName:null,rejectedNote:me.name+" ret etdi"}),
   done:d=>upd(d.id,{status:"done",completedAt:serverTimestamp()}),
-  release:d=>upd(d.id,{status:"searching",driverId:null,driverName:null,driverPhone:null,driverCar:null,driverPhoto:null,dLat:null,dLng:null,pLat:null,pLng:null}),
+  release:d=>upd(d.id,{status:"pending",driverId:null,driverName:null,driverPhone:null,driverCar:null,driverPhoto:null,dLat:null,dLng:null,pLat:null,pLng:null,rejectedNote:me.name+" yzyna berdi"}),
   rate:async d=>{
    const n=Number(d.n),o=orders.find(x=>x.id===d.id);
    try{await updateDoc(doc(db,"orders",d.id),{rating:n});
@@ -413,7 +632,6 @@ async function start(){
   }
  };
  app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset)});
- $("#out").addEventListener("click",()=>ACT.out());
  app.addEventListener("input",e=>{if(["fr","to","pr","cm","cy","cn"].includes(e.target.id))draft[e.target.id]=e.target.value});
  app.addEventListener("submit",e=>{if(e.target.id==="cf"){e.preventDefault();saveCar()}});
  app.addEventListener("change",async e=>{if(e.target.id==="cp"&&e.target.files[0]){try{pendingPhoto=await shrink(e.target.files[0]);$("#pv").src=pendingPhoto}catch{toast("Surat okalmady.",true)}}});
@@ -422,7 +640,7 @@ async function start(){
  A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();$("#map").hidden=true;authView()}});
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-start().catch(e=>{app.innerHTML=`<div class="card"><h2>Programma açylmady</h2><p>${esc(e.message||e)}</p><p class="mut" style="margin-top:8px">firebase-config.js faýly index.html bilen bir bukjada bolmaly.</p></div>`});
+start().catch(e=>{app.innerHTML=`<div class="card"><h2>Programma açylmady</h2><p class="mut">${esc(e.message||e)}</p></div>`});
 </script>
 </body>
 </html>
