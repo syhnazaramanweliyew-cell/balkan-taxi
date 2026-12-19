@@ -209,6 +209,20 @@ body.ride-min #hud{bottom:96px;top:auto}
 .earn-pop .ep-ic{font-size:42px;line-height:1;margin-bottom:8px}
 .earn-pop .ep-amt{font-size:32px;font-weight:800;color:var(--g);margin:6px 0;font-variant-numeric:tabular-nums}
 .earn-pop .ep-sub{font-size:12.5px;color:var(--mut);margin-bottom:14px}
+#map-dl{
+  position:fixed;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:11;
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);border-radius:999px;padding:6px 14px;
+  font-size:11.5px;font-weight:700;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.28);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+#map-dl .md-bar{width:64px;height:5px;border-radius:99px;background:var(--soft);overflow:hidden}
+#map-dl .md-fill{height:100%;background:var(--g);width:0%;transition:width .25s}
+.off-box{margin:6px 0;padding:10px;background:var(--soft);border-radius:12px}
+.off-box .ob-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;margin-bottom:6px}
+.off-box .ob-bar{height:5px;border-radius:99px;background:var(--card);overflow:hidden;margin-bottom:7px}
+.off-box .ob-fill{height:100%;background:var(--g);width:0%;transition:width .2s}
+.off-box button{width:100%;padding:8px;border:0;border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line)}
 .btn{
   display:flex;align-items:center;justify-content:center;gap:6px;
   width:100%;padding:12px 14px;border:0;border-radius:12px;
@@ -346,6 +360,10 @@ body.ride-min #hud{bottom:96px;top:auto}
 
   <button id="tb" class="icon-btn" aria-label="Tema"></button>
 </header>
+<div id="map-dl" hidden>
+  <span id="md-txt">🗺 Karta ýüklenýär… 0%</span>
+  <div class="md-bar"><div class="md-fill" id="md-fill"></div></div>
+</div>
 
 <div id="map" hidden></div>
 <button id="loc" class="icon-btn" hidden aria-label="Meniň ýerim">
@@ -379,6 +397,7 @@ body.ride-min #hud{bottom:96px;top:auto}
   </div>
   <nav id="nav"></nav>
   <div id="car-picker" hidden></div>
+  <div id="off-map-box"></div>
   <div class="lang-box">
     <button id="lang-tk" data-lang="tk">🇹🇲 Türkmen</button>
     <button id="lang-ru" data-lang="ru">🇷🇺 Русский</button>
@@ -428,7 +447,7 @@ const D={
   needFields:"Nireden, nirä we bahany ýaz.",needCar:"Ilki maşyn maglumatyňy doldur.",noGps:"GPS ýeri heniz tapylmady.",
   noteLbl:"💬 Sürüjä goşmaça hat (SMS)",notePh:"Mysal: ýüküm kän, un-tüwi aldym, 2 adam bar…",clientNote:"💬 Müşderiniň haty",
   noteChips:["🧳 Ýüküm kän","👥 2 adam","👥 3-4 adam","❄️ Kondisioner"],
-  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",hideCard:"🔽 Gizle",showCard:"⬆️ Aç",tapToOpen:"Salgyny görmek üçin basyň",earnedTitle:"Ýol tamamlandy!",earnedToday:"Şu günki jemi gazanjyň",okBtn:"✅ Bolýar",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
+  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",hideCard:"🔽 Gizle",showCard:"⬆️ Aç",tapToOpen:"Salgyny görmek üçin basyň",earnedTitle:"Ýol tamamlandy!",earnedToday:"Şu günki jemi gazanjyň",okBtn:"✅ Bolýar",offMap:"🗺 Offline karta",offReady:"Taýýar",offTiles:"bölek saklandy",offBtn:"📥 Türkmenistan kartasyny ýükle",offDl:"🗺 Karta ýüklenýär…",offDone:"✅ Offline karta taýýar!",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
  },
  ru:{
   subtitle:"Быстрое такси Балканского велаята",login:"Вход",signup:"Регистрация",
@@ -460,7 +479,7 @@ const D={
   needFields:"Укажите откуда, куда и цену.",needCar:"Сначала заполните данные машины.",noGps:"GPS ещё не определён.",
   noteLbl:"💬 Сообщение водителю (SMS)",notePh:"Напр.: много груза, мешки с мукой/рисом, 2 человека…",clientNote:"💬 Сообщение клиента",
   noteChips:["🧳 Много груза","👥 2 человека","👥 3-4 человека","❄️ Кондиционер"],
-  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",hideCard:"🔽 Скрыть",showCard:"⬆️ Открыть",tapToOpen:"Нажмите, чтобы открыть адрес",earnedTitle:"Поездка завершена!",earnedToday:"Всего за сегодня",okBtn:"✅ Готово",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
+  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",hideCard:"🔽 Скрыть",showCard:"⬆️ Открыть",tapToOpen:"Нажмите, чтобы открыть адрес",earnedTitle:"Поездка завершена!",earnedToday:"Всего за сегодня",okBtn:"✅ Готово",offMap:"🗺 Офлайн карта",offReady:"Готово",offTiles:"фрагм. сохранено",offBtn:"📥 Скачать карту Туркменистана",offDl:"🗺 Загрузка карты…",offDone:"✅ Офлайн карта готова!",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
  }
 };
 const T=k=>D[lang][k]||D.tk[k]||k;
@@ -499,6 +518,70 @@ const flip=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light
 applyTheme(document.documentElement.dataset.theme||"dark");
 $("#tb").onclick=flip;
 
+const TILE_CACHE="bt-tiles-v1";
+let dlRunning=false,dlPct=0,savedTiles=0;
+function lon2x(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z))}
+function lat2y(lat,z){const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z))}
+function boxTiles(minLat,maxLat,minLng,maxLng,zMin,zMax){
+ const out=[];
+ for(let z=zMin;z<=zMax;z++){
+  const x1=lon2x(minLng,z),x2=lon2x(maxLng,z),y1=lat2y(maxLat,z),y2=lat2y(minLat,z);
+  for(let x=x1;x<=x2;x++)for(let y=y1;y<=y2;y++)out.push(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`);
+ }
+ return out;
+}
+async function countSavedTiles(){
+ try{const c=await caches.open(TILE_CACHE);const k=await c.keys();savedTiles=k.length}catch{}
+ const el=$("#ob-cnt");if(el)el.textContent=savedTiles+" "+T("offTiles");
+}
+async function downloadOfflineMap(centerPos=null,deep=false){
+ if(dlRunning||!navigator.onLine||!("caches" in window))return;
+ dlRunning=true;dlPct=0;
+ const pill=$("#map-dl"),ptxt=$("#md-txt"),pfill=$("#md-fill");
+ if(pill)pill.hidden=false;
+ // 1. Full Turkmenistan overview (z6-z8)
+ // 2. Balkan welaýaty key areas: Gumdag, Balkanabat, Türkmenbaşy, Gyýanly (z11-z13)
+ // 3. Extra detail around user's current city / GPS (z13-z15)
+ const urls=new Set([
+  ...boxTiles(35.1,42.8,52.4,66.7,6,8),
+  ...boxTiles(39.15,39.58,54.25,54.68,11,13),
+  ...boxTiles(39.95,40.10,52.90,53.10,11,13),
+  ...boxTiles(37.88,38.00,58.30,58.46,11,12)
+ ]);
+ const cLat=centerPos?centerPos.lat:39.206;
+ const cLng=centerPos?centerPos.lng:54.590;
+ const span=deep?0.06:0.035;
+ boxTiles(cLat-span,cLat+span,cLng-span,cLng+span,13,deep?15:14).forEach(u=>urls.add(u));
+ const list=[...urls];
+ try{
+  const cache=await caches.open(TILE_CACHE);
+  let done=0;
+  const step=4;
+  for(let i=0;i<list.length;i+=step){
+   const batch=list.slice(i,i+step);
+   await Promise.all(batch.map(async u=>{
+    try{
+     const hit=await cache.match(u);
+     if(!hit){
+      const res=await fetch(u,{mode:"no-cors"});
+      if(res)await cache.put(u,res);
+     }
+    }catch{}
+    done++;
+   }));
+   dlPct=Math.round((done/list.length)*100);
+   if(ptxt)ptxt.textContent=`${T("offDl")} ${dlPct}%`;
+   if(pfill)pfill.style.width=dlPct+"%";
+   const ofill=$("#ob-fill");if(ofill)ofill.style.width=dlPct+"%";
+   await new Promise(r=>setTimeout(r,120));
+  }
+  try{localStorage.setItem("bt-map-cached","1")}catch{}
+  await countSavedTiles();
+  toast(T("offDone"));
+ }catch{}
+ dlRunning=false;
+ if(pill)pill.hidden=true;
+}
 async function start(){
  const [{initializeApp},A,F,C]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js"),import("./firebase-config.js")]);
  const cfg=C.firebaseConfig;
@@ -536,7 +619,9 @@ async function start(){
   if(!window.L){m.innerHTML='<p class="mut" style="padding:90px 16px">Karta ýüklenmedi.</p>';return}
   if(map){map.invalidateSize();return}
   map=L.map("map",{zoomControl:false,attributionControl:false}).setView([39.5108,54.3669],13);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,keepBuffer:4}).addTo(map);
+  countSavedTiles();
+  if(!localStorage.getItem("bt-map-cached"))setTimeout(()=>downloadOfflineMap(pos,false),1800);
   map.on("click",e=>{if(picking)map.panTo(e.latlng,{animate:true})});
   let first=true;
   if(!navigator.geolocation)return;
@@ -726,6 +811,11 @@ async function start(){
   }else{
    cp.hidden=true;cp.innerHTML="";
   }
+  const ob=$("#off-map-box");
+  if(ob){
+   ob.innerHTML=`<div class="off-box"><div class="ob-top"><span>${T("offMap")}</span><span class="mut" id="ob-cnt">${savedTiles} ${T("offTiles")}</span></div><div class="ob-bar"><div class="ob-fill" id="ob-fill" style="width:${dlRunning?dlPct:(savedTiles>20?100:0)}%"></div></div><button type="button" data-dlmap="1">${T("offBtn")}</button></div>`;
+   countSavedTiles();
+  }
   $("#lang-tk").classList.toggle("on",lang==="tk");
   $("#lang-ru").classList.toggle("on",lang==="ru");
   $("#thm").innerHTML=themeLabel();
@@ -736,7 +826,10 @@ async function start(){
  $("#ov").onclick=()=>drawer(false);
  $("#drw").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.carc){
+  if(b.dataset.dlmap){
+   drawer(false);
+   downloadOfflineMap(pos,true);
+  }else if(b.dataset.carc){
    myCarColor=b.dataset.carc;
    try{localStorage.setItem("bt-car-color",myCarColor)}catch{}
    updateMyMarker();
