@@ -108,6 +108,11 @@ body.in:not(.sheet-open) main{display:none}
   padding:14px;margin-bottom:10px;box-shadow:var(--shadow);
 }
 .card.offer{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-glow),var(--shadow)}
+.timer-wrap{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.timer-bar{flex:1;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--r),var(--accent),var(--g));width:100%;transition:width .95s linear}
+.timer-num{font-size:13px;font-weight:800;color:var(--accent);min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.car-pin{display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
 h2{font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
 .sec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 4px 8px}
 
@@ -397,9 +402,9 @@ async function start(){
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p class="mut">firebase-config.js faýlynda apiKey we appId ýok.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,deleteDoc,runTransaction,serverTimestamp,increment}=F;
- let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={};
+ let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={},offerTimer=null,offerTimerId=null,offerLeft=15;
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
@@ -447,13 +452,27 @@ async function start(){
  const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
  const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" "+T("searchingLoc");const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" (~"+Math.max(1,Math.round(d*2))+" min)"};
  const icon=e=>L.divIcon({html:e,className:"tx",iconSize:[28,28]});
+ const carIcon=()=>L.divIcon({
+  html:`<div class="car-pin"><svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+   <rect x="6" y="4" width="24" height="28" rx="8" fill="#facc15" stroke="#0b0d11" stroke-width="2.2"/>
+   <rect x="9" y="9" width="18" height="7" rx="2.5" fill="#1e293b"/>
+   <rect x="9" y="21" width="18" height="5" rx="2" fill="#1e293b"/>
+   <rect x="11" y="2" width="4" height="3" rx="1" fill="#fef08a"/>
+   <rect x="21" y="2" width="4" height="3" rx="1" fill="#fef08a"/>
+   <rect x="10" y="30" width="4" height="2.5" rx="1" fill="#ef4444"/>
+   <rect x="22" y="30" width="4" height="2.5" rx="1" fill="#ef4444"/>
+   <rect x="13" y="16.5" width="10" height="4" rx="1.5" fill="#0b0d11"/>
+   <text x="18" y="19.8" text-anchor="middle" fill="#facc15" font-size="3.4" font-weight="800" font-family="sans-serif">TAXI</text>
+  </svg></div>`,
+  className:"",iconSize:[32,32],iconAnchor:[16,16]
+ });
  function setPins(list,other,flag){
   if(!map)return;
   pins.forEach(x=>x.remove());pins=[];
   list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" TMT</b>"))});
   if(flag)pins.push(L.marker(flag,{icon:icon("🏁")}).addTo(map));
   if(other){
-   pins.push(L.marker(other.p,{icon:icon(other.e)}).addTo(map));
+   pins.push(L.marker(other.p,{icon:other.e==="CAR"?carIcon():icon(other.e)}).addTo(map));
    if(pos){
     pins.push(L.polyline([other.p,[pos.lat,pos.lng]],{color:"#facc15",weight:4,dashArray:"8 8"}).addTo(map));
     if(!fitted){fitted=true;map.fitBounds([other.p,[pos.lat,pos.lng]],{paddingTopLeft:[40,80],paddingBottomRight:[40,Math.round(innerHeight*.52)+20],maxZoom:17})}
@@ -463,7 +482,7 @@ async function start(){
  function drawCars(){
   carPins.forEach(x=>x.remove());carPins=[];
   if(!map||!me||me.role==="driver")return;
-  cars.filter(c=>Date.now()-c.ts<45000).forEach(c=>carPins.push(L.marker([c.lat,c.lng],{icon:icon("🚕")}).addTo(map)));
+  cars.filter(c=>Date.now()-c.ts<45000).forEach(c=>carPins.push(L.marker([c.lat,c.lng],{icon:carIcon()}).addTo(map)));
  }
  setInterval(drawCars,15000);
  function toggleOnline(){
@@ -527,7 +546,14 @@ async function start(){
  let actx;
  document.addEventListener("click",()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}},{once:true});
  function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.start(t);o.stop(t+.5)}catch{}}
- function notify(m){toast(m);beep();setTimeout(beep,600);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch{}}
+ function notify(m){
+  toast(m);
+  beep();
+  setTimeout(beep,350);
+  setTimeout(beep,750);
+  setTimeout(beep,1150);
+  try{navigator.vibrate&&navigator.vibrate([300,120,300,120,400])}catch{}
+ }
  async function roadKm(a,b){
   try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false`,{signal:AbortSignal.timeout(6000)});const j=await r.json();if(j.routes&&j.routes[0])return j.routes[0].distance/1000}catch{}
   return km(a,b)*1.35;
@@ -626,7 +652,7 @@ async function start(){
    <button class="btn" data-a="order">${T("callTaxi")}</button></div>`;
   }
   app.innerHTML=h;
-  setPins(act&&waiting(act)?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"🚕"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
+  setPins(act&&waiting(act)?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"CAR"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
  }
 
  function renderD(){
@@ -657,7 +683,9 @@ async function start(){
     <div class="act"><button class="btn" ${ns==="done"?'data-a="done"':'data-a="stage" data-s="'+ns+'"'} data-id="${act.id}">${nl}</button></div>
     ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">${T("releaseOrder")}</button></div>`:""}</div>`;
    }else if(offer){
+    const pct=Math.max(0,Math.min(100,Math.round((offerLeft/15)*100)));
     h=`<div class="card offer"><div class="row"><h2>${T("dispOffer")}</h2><span class="price">${esc(offer.price)} TMT</span></div>
+    <div class="timer-wrap"><div class="timer-bar"><div class="timer-fill" id="tf" style="width:${pct}%"></div></div><span class="timer-num" id="tn">${offerLeft}s</span></div>
     <p><b>👤 ${esc(offer.passengerName)}</b></p>${route(offer)}${mapA(offer)}${mapB(offer)}
     <div class="act"><button class="btn green" data-a="acceptOffer" data-id="${offer.id}">${T("accept")}</button><button class="btn red" data-a="rejectOffer" data-id="${offer.id}">${T("reject")}</button></div></div>`;
    }else if(online&&open.length){
@@ -668,6 +696,25 @@ async function start(){
   }
   setSheet(showSheet);
   app.innerHTML=h;
+  if(offer){
+   if(offerTimerId!==offer.id){
+    if(offerTimer)clearInterval(offerTimer);
+    offerTimerId=offer.id;
+    offerLeft=15;
+    offerTimer=setInterval(()=>{
+     offerLeft--;
+     const tn=$("#tn"),tf=$("#tf");
+     if(tn)tn.textContent=Math.max(0,offerLeft)+"s";
+     if(tf)tf.style.width=Math.max(0,Math.round((offerLeft/15)*100))+"%";
+     if(offerLeft<=0){
+      clearInterval(offerTimer);offerTimer=null;offerTimerId=null;
+      upd(offer.id,{status:"pending",driverId:null,offeredDriverName:null,rejectedNote:me.name+" (15s wagt doldy)"});
+     }
+    },1000);
+   }
+  }else if(offerTimer){
+   clearInterval(offerTimer);offerTimer=null;offerTimerId=null;
+  }
   const pp=act?[act.pLat??act.lat,act.pLng??act.lng]:(offer?[offer.lat,offer.lng]:null);
   setPins(act||offer||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,(act||offer)&&(act||offer).toLat!=null?[(act||offer).toLat,(act||offer).toLng]:null);
  }
