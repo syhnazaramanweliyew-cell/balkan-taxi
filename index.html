@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <title>Balkan Taxi</title>
 <style>
 :root{
@@ -78,11 +78,20 @@ body:not(.in) header{position:sticky;background:transparent;padding-bottom:0}
 .pill.on .sw{background:var(--g)}
 .pill.on .sw::after{left:18px}
 
-/* Fullscreen Map */
-#map{position:fixed;inset:0;z-index:1}
-[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(1.05) saturate(.75)}
-[data-theme=dark] .leaflet-container{background:#0b0d11}
-.tx{font-size:24px;line-height:28px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+/* Fullscreen 3D Vector Map (MapLibre GL) */
+#map{position:fixed;inset:0;z-index:1;background:#12151c}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important}
+.maplibregl-popup-content{
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;padding:8px 11px;font:12px/1.4 "Inter",sans-serif;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.maplibregl-popup-tip{border-top-color:var(--card)!important}
+.tx{font-size:24px;line-height:28px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));cursor:pointer}
+.me-dot{
+  width:18px;height:18px;border-radius:50%;background:#3b82f6;
+  border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.32),0 3px 8px rgba(0,0,0,.5);
+}
 
 #loc{position:fixed;right:12px;bottom:24px;z-index:4;transition:bottom .2s}
 #btn3d{position:fixed;right:12px;bottom:72px;z-index:4;font-weight:800;font-size:12px;letter-spacing:.03em;transition:bottom .2s}
@@ -90,28 +99,24 @@ body:not(.in) header{position:sticky;background:transparent;padding-bottom:0}
 body.sheet-open #btn3d{bottom:auto;top:calc(46vh - 100px)}
 body.picking #btn3d{bottom:203px;top:auto}
 body.ride-min #btn3d{bottom:144px;top:auto}
-#map{transition:transform .4s cubic-bezier(.4,0,.2,1);transform-origin:50% 62%}
-body.mode-3d #map{transform:perspective(950px) rotateX(40deg) scale(1.24)}
 .poi-lbl{
   display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
-  background:rgba(15,23,42,.86);color:#fff;border:1px solid rgba(255,255,255,.18);
-  border-radius:7px;padding:2px 6px;font-size:10.5px;font-weight:700;
-  box-shadow:0 3px 8px rgba(0,0,0,.4);pointer-events:auto;
+  background:rgba(15,23,42,.88);color:#fff;border:1px solid rgba(255,255,255,.2);
+  border-radius:8px;padding:2px 7px;font-size:10.5px;font-weight:700;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer;
 }
 .poi-lbl.hosp{background:rgba(220,38,38,.92);border-color:rgba(255,255,255,.35)}
-.poi-lbl.shop{background:rgba(37,99,235,.9);border-color:rgba(255,255,255,.3)}
+.poi-lbl.shop{background:rgba(37,99,235,.92);border-color:rgba(255,255,255,.3)}
 .poi-lbl.qtr{
-  background:rgba(250,204,21,.92);color:#0b0d11;border:1px solid #0b0d11;
-  font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;
-  box-shadow:0 3px 10px rgba(0,0,0,.45);
+  background:rgba(250,204,21,.94);color:#0b0d11;border:1.5px solid #0b0d11;
+  font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
 }
-.hn-lbl{
-  display:inline-block;background:rgba(255,255,255,.92);color:#0f172a;
-  border:1px solid rgba(15,23,42,.35);border-radius:4px;padding:0 4px;
-  font-size:9.5px;font-weight:800;line-height:1.35;white-space:nowrap;
-  box-shadow:0 2px 4px rgba(0,0,0,.3);
+.poi-lbl.dzm{
+  background:rgba(16,185,129,.94);color:#062319;border:1.5px solid #062319;
+  font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
 }
-[data-theme=dark] .hn-lbl{background:rgba(30,41,59,.92);color:#f8fafc;border-color:rgba(250,204,21,.45)}
 #hud{
   position:fixed;left:12px;bottom:24px;z-index:4;display:flex;gap:6px;
   pointer-events:none;transition:bottom .2s;
@@ -436,7 +441,7 @@ body.ride-min #hud{bottom:96px;top:auto}
 </aside>
 <div id="toast" role="status"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module">
 const B="https://www.gstatic.com/firebasejs/10.12.2/";
 const $=s=>document.querySelector(s),app=$("#app");
@@ -542,7 +547,7 @@ function applyTheme(t){
   $("#tb").innerHTML=t==="dark"?SUN:MOON;
   const l=$("#thm");if(l)l.innerHTML=themeLabel();
 }
-const flip=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+const flip=()=>{const nt=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(nt);if(window._btMapStyle)window._btMapStyle(nt==="dark")};
 applyTheme(document.documentElement.dataset.theme||"dark");
 $("#tb").onclick=flip;
 
@@ -626,7 +631,7 @@ async function start(){
 
  const setSheet=isOpen=>{
    document.body.classList.toggle("sheet-open",!!isOpen);
-   if(map)setTimeout(()=>map.invalidateSize(),60);
+   if(map)setTimeout(()=>map.resize(),60);
  };
 
  const head=()=>{
@@ -642,105 +647,157 @@ async function start(){
    $("#hud-km-l").textContent=T("kmPassed");
  };
 
+ let is3dMode=true,mapReady=false,pendingRoute=null;
+ const mkEl=(htmlStr,cls="")=>{const d=document.createElement("div");if(cls)d.className=cls;d.innerHTML=htmlStr;return d};
+ const addPopup=(m,txt)=>m.setPopup(new maplibregl.Popup({offset:18,closeButton:false}).setHTML(txt));
+
+ function build3DStyle(dark){
+  const bg=dark?"#12151c":"#eef2f6";
+  const land=dark?"#171b24":"#f4f6f9";
+  const park=dark?"#162a1f":"#d4ecd8";
+  const water=dark?"#0e2238":"#a6d0f5";
+  const roadMinor=dark?"#272d3a":"#ffffff";
+  const roadMain=dark?"#353d4f":"#ffffff";
+  const roadCasing=dark?"#0d1016":"#cbd5e1";
+  const roadDash=dark?"#7c879e":"#94a3b8";
+  const bldBase=dark?"#252b38":"#dde3ec";
+  const bldHigh=dark?"#31394a":"#cbd5e1";
+  const txtCol=dark?"#f1f5f9":"#0f172a";
+  const txtHalo=dark?"#0b0d11":"#ffffff";
+  return {
+   version:8,
+   sources:{
+    openmaptiles:{type:"vector",url:"https://tiles.openfreemap.org/planet"}
+   },
+   glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+   light:{anchor:"viewport",color:"#ffffff",intensity:dark?0.45:0.55,position:[1.2,210,35]},
+   layers:[
+    {id:"bg",type:"background",paint:{"background-color":bg}},
+    {id:"landuse",type:"fill",source:"openmaptiles","source-layer":"landuse",paint:{"fill-color":land}},
+    {id:"park",type:"fill",source:"openmaptiles","source-layer":"park",paint:{"fill-color":park,"fill-opacity":0.85}},
+    {id:"landcover-grass",type:"fill",source:"openmaptiles","source-layer":"landcover",filter:["in","class","grass","wood","park"],paint:{"fill-color":park,"fill-opacity":0.7}},
+    {id:"water",type:"fill",source:"openmaptiles","source-layer":"water",paint:{"fill-color":water}},
+    {id:"road-casing",type:"line",source:"openmaptiles","source-layer":"transportation",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":roadCasing,"line-width":["interpolate",["linear"],["zoom"],12,2,16,12,18,22]}},
+    {id:"road-minor",type:"line",source:"openmaptiles","source-layer":"transportation",filter:["in","class","minor","service","track","path"],layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":roadMinor,"line-width":["interpolate",["linear"],["zoom"],13,1.5,16,7,18,14]}},
+    {id:"road-main",type:"line",source:"openmaptiles","source-layer":"transportation",filter:["in","class","primary","secondary","tertiary","trunk","motorway"],layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":roadMain,"line-width":["interpolate",["linear"],["zoom"],11,2.5,15,9,18,18]}},
+    {id:"road-dash",type:"line",source:"openmaptiles","source-layer":"transportation",minzoom:14.5,filter:["in","class","primary","secondary","tertiary","trunk"],paint:{"line-color":roadDash,"line-width":1.2,"line-dasharray":[4,4],"line-opacity":0.75}},
+    {id:"buildings-3d",type:"fill-extrusion",source:"openmaptiles","source-layer":"building",minzoom:13.5,paint:{
+     "fill-extrusion-color":["interpolate",["linear"],["coalesce",["get","render_height"],8],0,bldBase,25,bldHigh],
+     "fill-extrusion-height":["interpolate",["linear"],["zoom"],13.5,0,14.2,["coalesce",["get","render_height"],9]],
+     "fill-extrusion-base":["coalesce",["get","render_min_height"],0],
+     "fill-extrusion-opacity":0.94
+    }},
+    {id:"housenumber",type:"symbol",source:"openmaptiles","source-layer":"housenumber",minzoom:15,layout:{
+     "text-field":["get","housenumber"],
+     "text-font":["Noto Sans Bold"],
+     "text-size":["interpolate",["linear"],["zoom"],15,10,18,13],
+     "text-allow-overlap":false
+    },paint:{"text-color":dark?"#e2e8f0":"#1e293b","text-halo-color":txtHalo,"text-halo-width":1.6}},
+    {id:"road-label",type:"symbol",source:"openmaptiles","source-layer":"transportation_name",minzoom:13,layout:{
+     "symbol-placement":"line",
+     "text-field":["coalesce",["get","name:tk"],["get","name:ru"],["get","name"]],
+     "text-font":["Noto Sans Regular"],
+     "text-size":11
+    },paint:{"text-color":dark?"#94a3b8":"#475569","text-halo-color":txtHalo,"text-halo-width":1.3}},
+    {id:"poi-label",type:"symbol",source:"openmaptiles","source-layer":"poi",minzoom:14,layout:{
+     "text-field":["coalesce",["get","name:tk"],["get","name:ru"],["get","name"]],
+     "text-font":["Noto Sans Bold"],
+     "text-size":11,
+     "text-offset":[0,0.6]
+    },paint:{"text-color":dark?"#93c5fd":"#1d4ed8","text-halo-color":txtHalo,"text-halo-width":1.5}},
+    {id:"place-quarter",type:"symbol",source:"openmaptiles","source-layer":"place",minzoom:11.5,filter:["in","class","quarter","neighbourhood","suburb"],layout:{
+     "text-field":["coalesce",["get","name:tk"],["get","name:ru"],["get","name"]],
+     "text-font":["Noto Sans Bold"],
+     "text-size":["interpolate",["linear"],["zoom"],12,11,15,13.5]
+    },paint:{"text-color":"#facc15","text-halo-color":"#0b0d11","text-halo-width":2}},
+    {id:"place-city",type:"symbol",source:"openmaptiles","source-layer":"place",filter:["in","class","city","town","village"],layout:{
+     "text-field":["coalesce",["get","name:tk"],["get","name:ru"],["get","name"]],
+     "text-font":["Noto Sans Bold"],
+     "text-size":["interpolate",["linear"],["zoom"],6,11,12,16]
+    },paint:{"text-color":txtCol,"text-halo-color":txtHalo,"text-halo-width":2}}
+   ]
+  };
+ }
+
+ function ensureRouteLayers(){
+  if(!map||!mapReady)return;
+  if(!map.getSource("bt-route")){
+   map.addSource("bt-route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+   map.addLayer({id:"bt-route-glow",type:"line",source:"bt-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#000","line-width":9,"line-opacity":0.45}});
+   map.addLayer({id:"bt-route-line",type:"line",source:"bt-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#facc15","line-width":5.5,"line-opacity":0.96}});
+  }
+  if(pendingRoute){
+   const r=pendingRoute;pendingRoute=null;
+   drawRoadRoute(r.a,r.b,r.color,r.dashed,r.fit);
+  }
+ }
+
  function initMap(){
   const m=$("#map");m.hidden=false;
-  if(!window.L){m.innerHTML='<p class="mut" style="padding:90px 16px">Karta ýüklenmedi.</p>';return}
-  if(map){map.invalidateSize();return}
-  map=L.map("map",{zoomControl:false,attributionControl:false}).setView([39.5108,54.3669],13);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,keepBuffer:4}).addTo(map);
-  countSavedTiles();
-  if(!localStorage.getItem("bt-map-cached"))setTimeout(()=>downloadOfflineMap(pos,false),1800);
-  map.on("click",e=>{if(picking)map.panTo(e.latlng,{animate:true})});
+  if(!window.maplibregl){m.innerHTML='<p class="mut" style="padding:90px 16px">3D Karta ýüklenmedi.</p>';return}
+  if(map){map.resize();return}
+  const dark=document.documentElement.dataset.theme==="dark";
+  map=new maplibregl.Map({
+   container:"map",
+   style:build3DStyle(dark),
+   center:[54.3669,39.5108],
+   zoom:15.2,
+   pitch:55,
+   bearing:-12,
+   maxPitch:75,
+   antialias:true
+  });
+  window._btMapStyle=d=>{if(map)map.setStyle(build3DStyle(d))};
+  $("#btn3d").classList.add("on");
+  $("#btn3d").textContent="2D";
 
-  // --- Balkanabat Quarters, Hospitals, Shops, House Numbers & 3D Buildings Layer ---
-  const poiLayer=L.layerGroup().addTo(map);
-  const bld3dLayer=L.layerGroup().addTo(map);
-  let lastPoiKey="",poiTimer=null;
+  map.on("load",()=>{
+   mapReady=true;
+   ensureRouteLayers();
+   addBalkanLandmarks();
+  });
+  map.on("style.load",()=>{
+   mapReady=true;
+   ensureRouteLayers();
+  });
+  map.on("click",e=>{if(picking)map.easeTo({center:[e.lngLat.lng,e.lngLat.lat],duration:250})});
 
-  // Built-in Balkanabat key landmarks (always visible even offline)
+  // Built-in Balkanabat & Düzmergen quarters + key landmarks (always visible even offline)
   const BALKAN_PLACES=[
-   {lat:39.5108,lng:54.3669,t:"qtr",n:"Balkanabat Merkez"},
+   {lat:39.5108,lng:54.3669,t:"qtr",n:"🏘 Balkanabat Merkez"},
    {lat:39.5145,lng:54.3540,t:"hosp",n:"🏥 Welaýat hassahanasy"},
    {lat:39.5065,lng:54.3745,t:"shop",n:"🛒 Gök bazar"},
    {lat:39.5190,lng:54.3620,t:"shop",n:"🛒 Täze bazar"},
-   {lat:39.5030,lng:54.3610,t:"hosp",n:"🏥 Tiz kömek / Bolnisa"}
+   {lat:39.5030,lng:54.3610,t:"hosp",n:"🏥 Tiz kömek / Bolnisa"},
+   {lat:39.5122,lng:54.3645,t:"shop",n:"🏨 Balkansyýahat"},
+   {lat:39.5136,lng:54.3662,t:"qtr",n:"🏛 ZAGS"},
+   {lat:39.5150,lng:54.3635,t:"qtr",n:"📚 Welaýat kitaphanasy"},
+   // Düzmergen quarters
+   {lat:39.4865,lng:54.3420,t:"dzm",n:"🏘 Düzmergen (Merkez)"},
+   {lat:39.4910,lng:54.3360,t:"dzm",n:"🏘 Düzmergen • 1-nji kw"},
+   {lat:39.4890,lng:54.3465,t:"dzm",n:"🏘 Düzmergen • 2-nji kw"},
+   {lat:39.4835,lng:54.3380,t:"dzm",n:"🏘 Düzmergen • 3-nji kw"},
+   {lat:39.4820,lng:54.3475,t:"dzm",n:"🏘 Düzmergen • 4-nji kw"},
+   {lat:39.4785,lng:54.3425,t:"dzm",n:"🏘 Düzmergen • Täze jaýlar"}
   ];
-  const staticPoiLayer=L.layerGroup().addTo(map);
-  BALKAN_PLACES.forEach(p=>{
-   L.marker([p.lat,p.lng],{
-    icon:L.divIcon({html:`<span class="poi-lbl ${p.t}">${esc(p.n)}</span>`,className:"",iconSize:null,iconAnchor:[40,10]}),
-    interactive:true
-   }).addTo(staticPoiLayer).bindPopup(`<b>${esc(p.n)}</b>`);
-  });
-
-  async function loadMapDetails(){
-   if(!map)return;
-   const z=map.getZoom();
-   if(z<14){poiLayer.clearLayers();bld3dLayer.clearLayers();return}
-   const b=map.getBounds();
-   const s=b.getSouth().toFixed(3),w=b.getWest().toFixed(3),n=b.getNorth().toFixed(3),e=b.getEast().toFixed(3);
-   const key=`${z>=16?"hi":"lo"}:${s},${w},${n},${e}`;
-   if(key===lastPoiKey)return;
-   lastPoiKey=key;
-   const is3d=document.body.classList.contains("mode-3d");
-   // Fetch quarters, shops, hospitals, pharmacies, and (at zoom >= 16) house numbers + building outlines
-   let q=`[out:json][timeout:10];(`;
-   q+=`node["place"~"quarter|neighbourhood|suburb"](${s},${w},${n},${e});`;
-   q+=`node["amenity"~"hospital|clinic|pharmacy|doctors|bank|school|fuel|cafe|restaurant"](${s},${w},${n},${e});`;
-   q+=`node["shop"](${s},${w},${n},${e});`;
-   q+=`way["amenity"~"hospital|clinic|pharmacy|school|marketplace"](${s},${w},${n},${e});`;
-   q+=`way["shop"](${s},${w},${n},${e});`;
-   if(z>=16){
-    q+=`node["addr:housenumber"](${s},${w},${n},${e});`;
-    q+=`way["addr:housenumber"](${s},${w},${n},${e});`;
-    if(is3d)q+=`way["building"](${s},${w},${n},${e});`;
-   }
-   q+=`);out center 220;`;
-   try{
-    const res=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(8000)});
-    const j=await res.json();
-    if(!j||!j.elements)return;
-    poiLayer.clearLayers();
-    bld3dLayer.clearLayers();
-    let hnCount=0;
-    for(const el of j.elements){
-     const tags=el.tags||{};
-     const lat=el.lat??el.center?.lat,lng=el.lon??el.center?.lon;
-     if(lat==null||lng==null)continue;
-     if(tags.place&&tags.name){
-      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl qtr">🏘 ${esc(tags.name)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer);
-     }else if(tags.amenity&&/hospital|clinic|pharmacy|doctors/.test(tags.amenity)){
-      const nm=tags.name||(tags.amenity==="pharmacy"?"Dermanhana":"Bolnisa");
-      const ic=tags.amenity==="pharmacy"?"💊":"🏥";
-      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl hosp">${ic} ${esc(nm)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer).bindPopup(`<b>${ic} ${esc(nm)}</b>`);
-     }else if(tags.shop||tags.amenity==="marketplace"){
-      const nm=tags.name||"Magazyn";
-      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl shop">🛒 ${esc(nm)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer).bindPopup(`<b>🛒 ${esc(nm)}</b>`);
-     }else if(tags.amenity&&tags.name){
-      const ic=tags.amenity==="school"?"🏫":(tags.amenity==="bank"?"🏦":(tags.amenity==="fuel"?"⛽":"📍"));
-      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl">${ic} ${esc(tags.name)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer).bindPopup(`<b>${ic} ${esc(tags.name)}</b>`);
-     }else if(tags["addr:housenumber"]&&z>=16&&hnCount<120){
-      hnCount++;
-      const hn=tags["addr:housenumber"];
-      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="hn-lbl">${esc(hn)}</span>`,className:"",iconSize:null,iconAnchor:[10,8]}),interactive:false}).addTo(poiLayer);
-     }
-     // 3D building shadow marker effect when 3D mode is active at zoom >= 16
-     if(is3d&&z>=16&&tags.building){
-      L.circleMarker([lat,lng],{radius:6,color:"#facc15",weight:1.5,fillColor:"#334155",fillOpacity:.55,interactive:false}).addTo(bld3dLayer);
-     }
-    }
-   }catch{}
+  let landmarkMarkers=[];
+  function addBalkanLandmarks(){
+   landmarkMarkers.forEach(x=>x.remove());landmarkMarkers=[];
+   BALKAN_PLACES.forEach(p=>{
+    const el=mkEl(`<span class="poi-lbl ${p.t}">${esc(p.n)}</span>`);
+    const mk=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([p.lng,p.lat]).addTo(map);
+    addPopup(mk,`<b>${esc(p.n)}</b>`);
+    landmarkMarkers.push(mk);
+   });
   }
-  map.on("moveend zoomend",()=>{clearTimeout(poiTimer);poiTimer=setTimeout(loadMapDetails,550)});
-  setTimeout(loadMapDetails,1200);
+
   $("#btn3d").onclick=()=>{
-   const on=document.body.classList.toggle("mode-3d");
-   $("#btn3d").classList.toggle("on",on);
-   $("#btn3d").textContent=on?"2D":"3D";
-   if(on&&map.getZoom()<16)map.setZoom(16);
-   lastPoiKey="";
-   loadMapDetails();
+   is3dMode=!is3dMode;
+   $("#btn3d").classList.toggle("on",is3dMode);
+   $("#btn3d").textContent=is3dMode?"2D":"3D";
+   map.easeTo({pitch:is3dMode?55:0,bearing:is3dMode?-12:0,duration:450});
   };
+
   let first=true;
   if(!navigator.geolocation)return;
   navigator.geolocation.watchPosition(p=>{
@@ -756,7 +813,6 @@ async function start(){
    }
    if(lastGpsPos){
     const step=km([lastGpsPos.lat,lastGpsPos.lng],[np.lat,np.lng]);
-    // Ignore GPS jitter (<8m) and impossible jumps (>500m in 1 tick)
     if(step>=0.008&&step<0.5){
      if(me&&me.role==="driver"&&(online||curAct))tripKm+=step;
     }
@@ -765,7 +821,7 @@ async function start(){
    const hs=$("#hud-spd"),hk=$("#hud-km");
    if(hs)hs.textContent=curSpd;
    if(hk)hk.textContent=tripKm.toFixed(1);
-   if(!myMarker)updateMyMarker();else myMarker.setLatLng([pos.lat,pos.lng]);
+   if(!myMarker)updateMyMarker();else myMarker.setLngLat([pos.lng,pos.lat]);
    if(first){centerMe();first=false}
    if(me&&me.role==="driver"&&online&&!curAct&&t-lastU>10000){lastU=t;updateDoc(doc(db,"users",me.id),{lat:pos.lat,lng:pos.lng,ts:t,online:true,carColor:myCarColor}).catch(()=>{})}
    if(me&&curAct&&withDriver(curAct)&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng,dSpd:curSpd,dKm:Number(tripKm.toFixed(2))}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
@@ -773,12 +829,11 @@ async function start(){
  }
  function centerMe(){
   if(!map||!pos)return;
-  map.setView([pos.lat,pos.lng],16,{animate:false});
-  if(document.body.classList.contains("sheet-open"))map.panBy([0,Math.round(innerHeight*.22)],{animate:false});
+  const padB=document.body.classList.contains("sheet-open")?Math.round(innerHeight*.42):0;
+  map.easeTo({center:[pos.lng,pos.lat],zoom:16.2,pitch:is3dMode?55:0,padding:{bottom:padB,top:60},duration:450});
  }
  const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
  const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" "+T("searchingLoc");const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" (~"+Math.max(1,Math.round(d*2))+" min)"};
- const icon=e=>L.divIcon({html:e,className:"tx",iconSize:[28,28]});
  const CAR_PAL={
   yellow:{body:"#facc15",stroke:"#0b0d11",roof:"#0b0d11",txt:"#facc15"},
   white:{body:"#f8fafc",stroke:"#334155",roof:"#facc15",txt:"#0b0d11"},
@@ -801,42 +856,45 @@ async function start(){
    <circle cx="29.5" cy="22" r="1.4" fill="#94a3b8"/>
   </svg>`;
  };
- const carIcon=(ck="yellow")=>L.divIcon({
-  html:`<div class="car-pin">${carSvg(ck,34)}</div>`,
-  className:"",iconSize:[34,34],iconAnchor:[17,17]
- });
  function updateMyMarker(){
   if(!map||!pos)return;
   if(myMarker){myMarker.remove();myMarker=null}
-  if(me&&me.role==="driver"){
-   myMarker=L.marker([pos.lat,pos.lng],{icon:carIcon(myCarColor),zIndexOffset:600}).addTo(map);
-  }else{
-   myMarker=L.circleMarker([pos.lat,pos.lng],{radius:8,color:"#fff",weight:3,fillColor:"#3b82f6",fillOpacity:1}).addTo(map);
-  }
+  const el=me&&me.role==="driver"?mkEl(carSvg(myCarColor,38),"car-pin"):mkEl("","me-dot");
+  myMarker=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat([pos.lng,pos.lat]).addTo(map);
  }
  async function drawRoadRoute(a,b,color="#facc15",dashed=false,fit=true){
   if(!map||!a||!b)return;
+  if(!mapReady){pendingRoute={a,b,color,dashed,fit};return}
+  ensureRouteLayers();
   const key=a.map(n=>n.toFixed(4)).join(",")+"|"+b.map(n=>n.toFixed(4)).join(",")+"|"+color;
-  if(key===lastRouteKey&&routeLines.length)return;
+  if(key===lastRouteKey)return;
   lastRouteKey=key;
-  routeLines.forEach(x=>x.remove());routeLines=[];
-  let pts=[a,b];
+  let coords=[[a[1],a[0]],[b[1],b[0]]];
   try{
    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:AbortSignal.timeout(5000)});
    const j=await r.json();
    if(j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates){
-    pts=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+    coords=j.routes[0].geometry.coordinates;
    }
   }catch{}
-  const shadow=L.polyline(pts,{color:"#000",weight:8,opacity:.35,lineCap:"round",lineJoin:"round"}).addTo(map);
-  const line=L.polyline(pts,{color,weight:5,opacity:.95,lineCap:"round",lineJoin:"round",dashArray:dashed?"10 10":null}).addTo(map);
-  routeLines.push(shadow,line);
-  if(fit){
-   const padB=document.body.classList.contains("sheet-open")?Math.round(innerHeight*.52)+20:60;
-   map.fitBounds(line.getBounds(),{paddingTopLeft:[36,80],paddingBottomRight:[36,padB],maxZoom:16});
+  const src=map.getSource("bt-route");
+  if(src){
+   src.setData({type:"Feature",geometry:{type:"LineString",coordinates:coords}});
+   map.setPaintProperty("bt-route-line","line-color",color);
+   map.setPaintProperty("bt-route-line","line-dasharray",dashed?[2,2]:[1,0]);
+  }
+  if(fit&&coords.length){
+   const bnd=coords.reduce((bb,c)=>bb.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));
+   const padB=document.body.classList.contains("sheet-open")?Math.round(innerHeight*.52)+20:70;
+   map.fitBounds(bnd,{padding:{top:80,bottom:padB,left:40,right:40},maxZoom:16.5,duration:500});
   }
  }
- function clearRoute(){routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";}
+ function clearRoute(){
+  lastRouteKey="";
+  if(map&&mapReady&&map.getSource("bt-route")){
+   map.getSource("bt-route").setData({type:"FeatureCollection",features:[]});
+  }
+ }
 
  async function geocodeText(txt){
   if(!txt)return null;
@@ -865,11 +923,18 @@ async function start(){
  function setPins(list,other,flag,routeFrom,routeTo){
   if(!map)return;
   pins.forEach(x=>x.remove());pins=[];
-  list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" TMT</b>"))});
-  if(routeFrom)pins.push(L.marker(routeFrom,{icon:icon("🟢")}).addTo(map));
-  if(flag)pins.push(L.marker(flag,{icon:icon("🏁")}).addTo(map));
+  list.forEach(o=>{
+   if(o.lat!=null){
+    const mk=new maplibregl.Marker({element:mkEl("📍","tx")}).setLngLat([o.lng,o.lat]).addTo(map);
+    addPopup(mk,esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" TMT</b>");
+    pins.push(mk);
+   }
+  });
+  if(routeFrom)pins.push(new maplibregl.Marker({element:mkEl("🟢","tx")}).setLngLat([routeFrom[1],routeFrom[0]]).addTo(map));
+  if(flag)pins.push(new maplibregl.Marker({element:mkEl("🏁","tx")}).setLngLat([flag[1],flag[0]]).addTo(map));
   if(other){
-   pins.push(L.marker(other.p,{icon:other.e==="CAR"?carIcon(other.c||"yellow"):icon(other.e)}).addTo(map));
+   const el=other.e==="CAR"?mkEl(carSvg(other.c||"yellow",36),"car-pin"):mkEl(other.e,"tx");
+   pins.push(new maplibregl.Marker({element:el}).setLngLat([other.p[1],other.p[0]]).addTo(map));
   }
   if(routeFrom&&routeTo){
    drawRoadRoute(routeFrom,routeTo,"#facc15",false,true);
@@ -883,7 +948,9 @@ async function start(){
  function drawCars(){
   carPins.forEach(x=>x.remove());carPins=[];
   if(!map||!me||me.role==="driver")return;
-  cars.filter(c=>Date.now()-c.ts<45000).forEach(c=>carPins.push(L.marker([c.lat,c.lng],{icon:carIcon(c.carColor||"yellow")}).addTo(map)));
+  cars.filter(c=>Date.now()-c.ts<45000).forEach(c=>{
+   carPins.push(new maplibregl.Marker({element:mkEl(carSvg(c.carColor||"yellow",34),"car-pin")}).setLngLat([c.lng,c.lat]).addTo(map));
+  });
  }
  setInterval(drawCars,15000);
  function toggleOnline(){
@@ -999,7 +1066,7 @@ async function start(){
   setPickingUI(false);
   dest={lat:ll.lat,lng:ll.lng};
   if(destPin)destPin.remove();
-  destPin=L.marker(ll,{icon:icon("🏁")}).addTo(map);
+  destPin=new maplibregl.Marker({element:mkEl("🏁","tx")}).setLngLat([ll.lng,ll.lat]).addTo(map);
   const addr=await reverseGeocode(dest.lat,dest.lng);
   draft.to=addr||(lang==="ru"?"Точка на карте":"Kartadan saýlanan nokat");
   const stPt=loc||pos;
