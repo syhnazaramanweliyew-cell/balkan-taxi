@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d6b3d">
-<title>Balkan Taxi</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><title>Balkan Taxi</title>
 <style>
 :root{--g:#0d6b3d;--gd:#08432a;--r:#c8102e;--bg:#f4f6f4;--ink:#17211b;--mut:#66736b;--line:#dfe5e0}
 *{box-sizing:border-box;margin:0}
@@ -41,14 +41,15 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .stats b{display:block;font-size:26px;color:var(--gd)}
 .hist{padding:10px 0;border-top:1px solid var(--line)}
 .hist:first-of-type{border-top:0}
-#toast{position:fixed;left:16px;right:16px;bottom:20px;padding:14px;border-radius:12px;background:var(--gd);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#map{width:calc(100% - 32px);max-width:488px;height:250px;margin:16px auto 0;border-radius:16px;border:1px solid var(--line);z-index:1}.rc{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 6px #0005;font-size:20px}.tx{font-size:26px;line-height:30px;text-align:center}#toast{position:fixed;left:16px;right:16px;bottom:20px;padding:14px;border-radius:12px;background:var(--gd);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.show{opacity:1}#toast.bad{background:var(--r)}
 </style>
 </head>
 <body>
 <header><h1>🚕 Balkan Taxi</h1><span id="who"></span><button id="out" data-a="out" hidden>Çyk</button></header>
-<main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
+<div id="map" hidden></div><main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
 <div id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 const B="https://www.gstatic.com/firebasejs/10.12.2/";
 const $=s=>document.querySelector(s),app=$("#app");
@@ -69,6 +70,7 @@ async function start(){
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p>firebase-config.js faýlynda apiKey we appId ýok. Firebase Console → Project settings → Your apps ýerindäki config maglumatyny şol faýla goý.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,runTransaction,serverTimestamp,increment}=F;
+ let map,pos=null,pins=[],curAct=null,lastW=0;
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
  const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
@@ -77,6 +79,31 @@ async function start(){
  const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"–";
  const head=()=>{$("#who").textContent=me?me.name:"";$("#out").hidden=!me};
 
+ function initMap(){
+  const m=$("#map");m.hidden=false;
+  if(!window.L){m.innerHTML='<p class="mut" style="padding:16px">Karta ýüklenmedi. Internedi barla.</p>';return}
+  if(map){map.invalidateSize();return}
+  map=L.map("map",{zoomControl:false}).setView([39.5108,54.3669],13);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+  const dot=L.circleMarker([39.5108,54.3669],{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1});
+  const C=L.control({position:"bottomright"});
+  C.onAdd=()=>{const b=L.DomUtil.create("button","rc");b.textContent="📍";L.DomEvent.disableClickPropagation(b);b.onclick=()=>pos&&map.setView([pos.lat,pos.lng],16);return b};
+  C.addTo(map);
+  let first=true;
+  if(!navigator.geolocation)return;
+  navigator.geolocation.watchPosition(p=>{
+   pos={lat:p.coords.latitude,lng:p.coords.longitude};
+   dot.setLatLng([pos.lat,pos.lng]);if(!map.hasLayer(dot))dot.addTo(map);
+   if(first){map.setView([pos.lat,pos.lng],16);first=false}
+   if(me&&me.role==="driver"&&curAct&&Date.now()-lastW>8000){lastW=Date.now();updateDoc(doc(db,"orders",curAct.id),{dLat:pos.lat,dLng:pos.lng}).catch(()=>{})}
+  },()=>toast("Ýer rugsady berilmedi. Brauzerde Location rugsat ber.",true),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+ }
+ function setPins(list,drv){
+  if(!map)return;
+  pins.forEach(x=>x.remove());pins=[];
+  list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" manat</b>"))});
+  if(drv)pins.push(L.marker(drv,{icon:L.divIcon({html:"🚕",className:"tx",iconSize:[30,30]})}).addTo(map));
+ }
  function authView(mode="in"){
   const up=mode==="up";
   app.innerHTML=`<div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">Giriş</button><button data-a="mode" data-m="up" class="${up?"on":""}">Hasap aç</button></div>
@@ -129,6 +156,7 @@ async function start(){
   }
   if(hist.length)h+=`<div class="card"><h2>Öňki ýollar</h2>${hist.map(o=>`<div class="hist"><div class="row"><span>${esc(o.from)} → ${esc(o.to)}</span><span class="st ${o.status}">${ST[o.status]}</span></div><div class="row mut"><span>${esc(o.price)} manat</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`;
   app.innerHTML=h;
+  setPins(act?[act]:[],act&&act.dLat!=null?[act.dLat,act.dLng]:null);
  }
 
  function renderD(){
@@ -147,6 +175,7 @@ async function start(){
   const hist=done.slice(0,8);
   if(hist.length)h+=`<div class="card"><h2>Öňki ýollar</h2>${hist.map(o=>`<div class="hist"><div class="row"><span>${esc(o.from)} → ${esc(o.to)}</span><b>${esc(o.price)} manat</b></div><div class="mut">${o.rating?stars(o.rating):"Baha ýok"}</div></div>`).join("")}</div>`;
   app.innerHTML=h;
+  curAct=act||null;setPins(act?[act]:open);
  }
 
  async function enter(u){
@@ -159,7 +188,7 @@ async function start(){
   }catch(e){
    app.innerHTML=`<div class="card"><h2>Maglumat okalmady</h2><p>${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Täzeden synap gör</button></div></div>`;return;
   }
-  head();
+  head();initMap();
   if(me.role==="driver"){
    subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){me={id:me.id,...s.data()};renderD()}},fail));
    subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{open=list(s);renderD()},fail));
@@ -177,7 +206,7 @@ async function start(){
   retry:()=>enter(auth.currentUser),
   out:()=>A.signOut(auth),
   chip:d=>{draft.pr=d.p;renderP()},
-  gps:()=>{
+  gps:()=>{if(pos){loc={...pos};if(!draft.fr)draft.fr="Meniň ýerim (GPS)";renderP();return toast("Ýeriň kesgitlendi.")}
    if(!navigator.geolocation)return toast("Brauzer ýeri kesgitläp bilenok.",true);
    toast("Ýeriň gözlenýär…");
    navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};if(!draft.fr)draft.fr="Meniň ýerim (GPS)";renderP();toast("Ýeriň kesgitlendi.")},()=>toast("Ýer rugsady berilmedi.",true),{enableHighAccuracy:true,timeout:15000});
@@ -185,7 +214,7 @@ async function start(){
   order:async()=>{
    const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
    if(!fr||!to||!(pr>0))return toast("Nireden, nirä we bahany ýaz.",true);
-   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,lat:loc?loc.lat:null,lng:loc?loc.lng:null,status:"searching",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null}catch(e){fail(e)}
+   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"searching",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null}catch(e){fail(e)}
   },
   cancel:d=>upd(d.id,{status:"cancelled"}),
   accept:async d=>{
@@ -206,8 +235,9 @@ async function start(){
  app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset)});
  $("#out").addEventListener("click",()=>ACT.out());
  app.addEventListener("input",e=>{if(["fr","to","pr"].includes(e.target.id))draft[e.target.id]=e.target.value});
- A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();authView()}});
+ A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();$("#map").hidden=true;authView()}});
 }
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 start().catch(e=>{app.innerHTML=`<div class="card"><h2>Programma açylmady</h2><p>${esc(e.message||e)}</p><p class="mut" style="margin-top:8px">firebase-config.js faýly index.html bilen bir bukjada bolmaly.</p></div>`});
 </script>
 </body>
