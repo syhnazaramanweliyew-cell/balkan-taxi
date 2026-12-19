@@ -1,248 +1,310 @@
 <!DOCTYPE html>
 <html lang="tk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Balkan Taxi — Dispetçer Paneli</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --accent: #facc15;
-      --accent-dark: #eab308;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --red: #ef4444;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
-
-    /* PIN Giriş Ekrany */
-    #login-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 100;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
-    }
-    .login-box {
-      background: var(--card); border: 1px solid var(--card-border);
-      padding: 28px; border-radius: 18px; width: 100%; max-width: 340px; text-align: center;
-    }
-    .login-box h2 { margin-bottom: 8px; color: var(--accent); }
-    .login-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-    .login-box input {
-      width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--card-border);
-      background: var(--bg); color: var(--text); font-size: 20px; text-align: center; letter-spacing: 6px; margin-bottom: 14px;
-    }
-
-    /* Ýokarky panel */
-    header {
-      background: var(--card); border-bottom: 2px solid var(--accent);
-      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 10;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-    .badge-live {
-      background: rgba(34, 197, 94, 0.15); color: var(--green);
-      font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 600;
-    }
-
-    /* Statistika */
-    .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px;
-    }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 14px; padding: 12px; text-align: center;
-    }
-    .stat-num { font-size: 22px; font-weight: 800; color: var(--accent); }
-    .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    /* Zakaz kartalary */
-    .section-title { padding: 0 16px 10px; font-size: 15px; color: var(--muted); font-weight: 600; }
-    #orders-list { display: flex; flex-direction: column; gap: 14px; padding: 0 16px; }
-
-    .order-card {
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .order-top { display: flex; justify-content: space-between; align-items: center; }
-    .order-status {
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px;
-    }
-    .status-pending { background: rgba(250, 204, 21, 0.15); color: var(--accent); }
-    .status-assigned { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-
-    .route { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
-    .route span { color: var(--muted); font-size: 13px; }
-    .phone-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 15px; }
-
-    .assign-row { display: flex; gap: 8px; margin-top: 6px; }
-    select {
-      flex: 1; padding: 12px; border-radius: 10px; background: var(--bg);
-      color: var(--text); border: 1px solid var(--card-border); font-size: 14px;
-    }
-    button {
-      background: var(--accent); color: #000; border: none; border-radius: 10px;
-      padding: 12px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    button:active { background: var(--accent-dark); transform: scale(0.98); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); padding: 8px 12px; font-size: 12px; }
-    .empty { text-align: center; color: var(--muted); padding: 40px 20px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6b3d">
+<script>try{var t=localStorage.getItem("bt-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="icon" href="icon-192.png">
+<title>Balkan Taxi — Dispetçer (Admin)</title>
+<style>
+:root{--g:#0d6b3d;--gd:#08432a;--r:#c8102e;--y:#eab308;--bg:#f4f6f4;--card:#fff;--soft:#eef3ef;--ink:#17211b;--mut:#66736b;--line:#dfe5e0}
+[data-theme=dark]{color-scheme:dark;--bg:#0e1311;--card:#17201c;--soft:#223029;--ink:#e8efe9;--mut:#93a39a;--line:#25312b}
+*{box-sizing:border-box;margin:0}
+body{font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:60px}
+header{background:#1b1f2a;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--r);position:sticky;top:0;z-index:10}
+header h1{font-size:17px;flex:1}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer}
+.live{background:rgba(34,197,94,.2);color:#4ade80;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+main{max-width:600px;margin:0 auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--g)}
+[data-theme=dark] .stat b{color:#6fd3a0}
+.stat span{font-size:11.5px;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.tabs button{padding:10px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tabs .on{background:var(--g);color:#fff;border-color:var(--g)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #0000000d}
+.card.new{border-left:5px solid var(--y)}
+.card.offered{border-left:5px solid #3b82f6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.price{font-size:19px;font-weight:800;color:var(--g)}
+[data-theme=dark] .price{color:#6fd3a0}
+.st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.st.pending{background:#fff3cd;color:#854d0e}
+.st.offered{background:#dbeafe;color:#1d4ed8}
+.st.searching{background:#fef9c3;color:#713f12}
+.st.accepted,.st.arrived,.st.started{background:#dcfce7;color:#166534}
+.st.done{background:var(--soft);color:var(--mut)}
+.st.cancelled{background:#fee2e2;color:#b91c1c}
+.route{margin:6px 0;line-height:1.6}
+.mut{color:var(--mut);font-size:13px}
+.warn{background:#fff3cd;color:#854d0e;padding:7px 10px;border-radius:10px;font-size:12.5px;margin:8px 0;font-weight:600}
+[data-theme=dark] .warn{background:#3a3217;color:#f3dd8a}
+input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.btn.blue{background:#2563eb}
+.btn.red{background:var(--r)}
+.btn.soft{background:var(--soft);color:var(--ink)}
+.act{display:flex;gap:8px;margin-top:8px}.act>*{flex:1}
+.ghost{display:inline-block;background:var(--soft);color:var(--ink);padding:7px 11px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:600;margin:0 6px 8px 0}
+.drv{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot.on{background:#22c55e}.dot.busy{background:#f59e0b}.dot.off{background:#94a3b8}
+.empty{text-align:center;color:var(--mut);padding:34px 16px}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;padding:13px;border-radius:12px;background:var(--gd);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.show{opacity:1}#toast.bad{background:var(--r)}
+</style>
 </head>
 <body>
+<header>
+  <h1>🚕 Dispetçer Paneli</h1>
+  <span class="live" id="live" hidden>● Göni</span>
+  <button id="tb" aria-label="Tema">🌙</button>
+  <button id="out" hidden>Çyk</button>
+</header>
+<main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
+<div id="toast"></div>
 
-  <!-- PIN Giriş -->
-  <div id="login-screen">
-    <div class="login-box">
-      <h2>🚕 Balkan Taxi</h2>
-      <p>Dispetçer paneline girmek üçin PIN-kody ýazyň</p>
-      <input type="password" id="pin-input" maxlength="6" placeholder="••••" />
-      <button style="width: 100%;" onclick="checkPin()">Girmek</button>
-    </div>
-  </div>
+<script type="module">
+const B="https://www.gstatic.com/firebasejs/10.12.2/";
+const ADMIN_PIN="1234"; // Öz islegine görä PIN-kody üýtgedip bilersiň
 
-  <header>
-    <div class="brand">🚕 Balkan Taxi <span style="font-size:12px; color:var(--muted);">Admin</span></div>
-    <div class="badge-live">● Göni ýaýlym</div>
-  </header>
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m,bad){const t=$("#toast");t.textContent=m;t.className=bad?"bad show":"show";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",4500)}
+const digits=p=>{let d=String(p).replace(/\D/g,"");if(d.length===8&&d[0]==="6")d="993"+d;return d};
+const mail=p=>digits(p)+"@balkantaxi.app";
+const ST={pending:"⏳ Täze zakaz",offered:"📨 Sürüjä ugradyldy",searching:"📢 Hemmesine açyk",accepted:"🚕 Sürüji ýolda",arrived:"📍 Sürüji ýetdi",started:"🛣 Ýolda",done:"✅ Tamamlandy",cancelled:"❌ Ýatyryldy"};
+const ts=o=>o.createdAt?.toMillis?.()??0;
+const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"–";
 
-  <div class="stats">
-    <div class="stat-card">
-      <div class="stat-num" id="stat-pending">0</div>
-      <div class="stat-label">Garaşýan</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="stat-assigned">0</div>
-      <div class="stat-label">Ugradylan</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="stat-drivers">0</div>
-      <div class="stat-label">Boş taksi</div>
-    </div>
-  </div>
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("bt-theme",t)}catch{}$("#tb").textContent=t==="dark"?"☀️":"🌙"}
+applyTheme(document.documentElement.dataset.theme||"dark");
+$("#tb").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 
-  <div class="section-title">Täze we işjeň zakazlar</div>
-  <div id="orders-list">
-    <div class="empty">Zakazlar ýüklenýär...</div>
-  </div>
+let actx;
+document.addEventListener("click",()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}},{once:true});
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.connect(g);g.connect(actx.destination);o.frequency.value=920;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.start(t);o.stop(t+.5)}catch{}}
+function alertNew(){beep();setTimeout(beep,500);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch{}}
 
-  <script>
-    const ADMIN_PIN = "1234"; // Öz isleýän parolyňa üýtget
-    function checkPin() {
-      if (document.getElementById("pin-input").value === ADMIN_PIN) {
-        document.getElementById("login-screen").style.display = "none";
-      } else {
-        alert("PIN-kod nädogry!");
-      }
+async function start(){
+  const [{initializeApp},A,F,C]=await Promise.all([
+    import(B+"firebase-app.js"),
+    import(B+"firebase-auth.js"),
+    import(B+"firebase-firestore.js"),
+    import("./firebase-config.js")
+  ]);
+  const fb=initializeApp(C.firebaseConfig),auth=A.getAuth(fb),db=F.getFirestore(fb);
+  const {collection,doc,onSnapshot,updateDoc,deleteDoc,serverTimestamp,query,where}=F;
+
+  let tab="new",orders=[],drivers=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1";
+
+  const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];drivers=[];seenPending=new Set();seenInit=false};
+
+  function loginView(){
+    $("#live").hidden=true;$("#out").hidden=true;
+    app.innerHTML=`<div class="card" style="margin-top:24px">
+      <h2 style="margin-bottom:6px">Dispetçer girişi</h2>
+      <p class="mut" style="margin-bottom:14px">Balkan Taxi hasabyňyz we Admin PIN-kody bilen giriň.</p>
+      <form id="lf">
+        <input id="ph" type="tel" placeholder="Telefon: +993 6x xxxxxx" required>
+        <input id="pw" type="password" placeholder="Hasap paroly" required>
+        <input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN-kod (1234)" required>
+        <button class="btn" id="go">Dispetçer paneline gir</button>
+      </form>
+    </div>`;
+    $("#lf").onsubmit=async e=>{
+      e.preventDefault();
+      if($("#pin").value.trim()!==ADMIN_PIN)return toast("Admin PIN-kod nädogry!",true);
+      const b=$("#go");b.disabled=true;
+      try{
+        await A.signInWithEmailAndPassword(auth,mail($("#ph").value),$("#pw").value);
+        pinOk=true;sessionStorage.setItem("bt-admin-pin","1");
+        bootPanel();
+      }catch(err){toast("Giriş ýalňyş: "+(err.code||err.message),true)}
+      b.disabled=false;
+    };
+  }
+
+  function busyDriverIds(){
+    return new Set(orders.filter(o=>["offered","accepted","arrived","started"].includes(o.status)&&o.driverId).map(o=>o.driverId));
+  }
+
+  function driverOptionsHtml(order){
+    const busy=busyDriverIds();
+    const sorted=[...drivers].map(d=>{
+      const isBusy=busy.has(d.id);
+      const isOn=d.online===true&&!isBusy;
+      const dist=(order.lat!=null&&d.lat!=null)?km([order.lat,order.lng],[d.lat,d.lng]):null;
+      return {...d,isBusy,isOn,dist};
+    }).sort((a,b)=>{
+      if(a.isOn!==b.isOn)return a.isOn?-1:1;
+      if(a.isBusy!==b.isBusy)return a.isBusy?1:-1;
+      if(a.dist!=null&&b.dist!=null)return a.dist-b.dist;
+      return (a.name||"").localeCompare(b.name||"");
+    });
+
+    if(!sorted.length)return `<option value="">Hasaba alnan sürüji ýok</option>`;
+    return sorted.map(d=>{
+      const ic=d.isOn?"🟢":(d.isBusy?"🟠":"⚪");
+      const car=d.car?`${d.car.model}${d.car.plate?" ("+d.car.plate+")":""}`:"Maşyn ýazylmadyk";
+      const distTxt=d.dist!=null?` • ${d.dist.toFixed(1)} km`:"";
+      const stTxt=d.isBusy?" [Başagaý]":"";
+      return `<option value="${esc(d.id)}">${ic} ${esc(d.name)} — ${esc(car)}${distTxt}${stTxt}</option>`;
+    }).join("");
+  }
+
+  function orderCard(o){
+    const mapLinks=`${o.lat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" rel="noopener">🗺 Nireden</a>`:""}${o.toLat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.toLat},${o.toLng}" target="_blank" rel="noopener">🏁 Nirä</a>`:""}`;
+    let controls="";
+    if(o.status==="pending"||o.status==="searching"){
+      controls=`
+        <select id="sel-${esc(o.id)}">${driverOptionsHtml(o)}</select>
+        <div class="act">
+          <button class="btn" data-a="assign" data-id="${esc(o.id)}">🚕 Saýlan sürüjä ugrat</button>
+          ${o.status==="pending"?`<button class="btn blue" data-a="broadcast" data-id="${esc(o.id)}">📢 Hemmesine aç</button>`:""}
+        </div>`;
+    }else if(o.status==="offered"){
+      controls=`
+        <div class="warn">⏳ Sürüji kabul etmegine garaşylýar: <b>${esc(o.offeredDriverName||"Sürüji")}</b></div>
+        <div class="act">
+          <button class="btn soft" data-a="recall" data-id="${esc(o.id)}">↩️ Yzyna al / Başga sürüjä ber</button>
+        </div>`;
+    }else if(["accepted","arrived","started"].includes(o.status)){
+      controls=`<div class="mut" style="margin-top:6px"><b>Sürüji:</b> ${esc(o.driverName||"")} (${esc(o.driverCar||"")} ${esc(o.driverPlate||"")}) • <a href="tel:${esc(o.driverPhone||"")}" style="color:inherit">${esc(o.driverPhone||"")}</a></div>`;
     }
-  </script>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    return `<div class="card ${o.status==="pending"?"new":(o.status==="offered"?"offered":"")}">
+      <div class="row">
+        <span class="st ${esc(o.status)}">${ST[o.status]||esc(o.status)}</span>
+        <span class="price">${esc(o.price)} manat</span>
+      </div>
+      <div class="row">
+        <b>👤 ${esc(o.passengerName||"Müşderi")}</b>
+        <a class="ghost" style="margin:0" href="tel:${esc(o.passengerPhone||"")}">📞 ${esc(o.passengerPhone||"")}</a>
+      </div>
+      <div class="route"><b>Nireden:</b> ${esc(o.from)}<br><b>Nirä:</b> ${esc(o.to)}${o.km?`<br><span class="mut">Aralyk: ${esc(o.km)} km</span>`:""}</div>
+      ${mapLinks}
+      ${o.rejectedNote?`<div class="warn">⚠️ ${esc(o.rejectedNote)}</div>`:""}
+      ${controls}
+      ${["pending","offered","searching"].includes(o.status)?`<div class="act"><button class="btn red" data-a="cancel" data-id="${esc(o.id)}">Zakazy ýatyr</button></div>`:""}
+    </div>`;
+  }
 
-    // BU ÝERE öz firebase-config.js faýlyňdaky açarlaryňy goý
-    const firebaseConfig = {
-      apiKey: "SENIN_API_KEY",
-      authDomain: "SENIN_PROJECT.firebaseapp.com",
-      projectId: "SENIN_PROJECT_ID",
-      storageBucket: "SENIN_PROJECT.appspot.com",
-      messagingSenderId: "SENIN_SENDER_ID",
-      appId: "SENIN_APP_ID"
-    };
+  function render(){
+    const newList=orders.filter(o=>["pending","offered","searching"].includes(o.status));
+    const actList=orders.filter(o=>["accepted","arrived","started"].includes(o.status));
+    const histList=orders.filter(o=>["done","cancelled"].includes(o.status)).slice(0,40);
+    const busy=busyDriverIds();
+    const freeDrivers=drivers.filter(d=>d.online===true&&!busy.has(d.id));
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let body="";
+    if(tab==="new"){
+      body=newList.length?newList.map(orderCard).join(""):`<div class="card empty">Häzir garaşýan zakaz ýok. Täze zakaz gelende ses bilen duýduryş berler.</div>`;
+    }else if(tab==="act"){
+      body=actList.length?actList.map(orderCard).join(""):`<div class="card empty">Häzir ýolda işjeň zakaz ýok.</div>`;
+    }else if(tab==="drv"){
+      const sortedDrv=[...drivers].sort((a,b)=>(b.online===true)-(a.online===true));
+      body=sortedDrv.length?sortedDrv.map(d=>{
+        const isBusy=busy.has(d.id);
+        const cls=isBusy?"busy":(d.online?"on":"off");
+        const txt=isBusy?"Başagaý (Ýolda)":(d.online?"Online (Boş)":"Offline");
+        return `<div class="card drv">
+          <div>
+            <div><span class="dot ${cls}"></span><b>${esc(d.name)}</b> <span class="mut">★ ${avg(d)}</span></div>
+            <div class="mut">${d.car?`${esc(d.car.model)} (${esc(d.car.year)}) • ${esc(d.car.plate||"")}`:"Maşyn maglumaty ýok"}</div>
+            <div class="mut">${txt}</div>
+          </div>
+          <a class="ghost" style="margin:0" href="tel:${esc(d.phone||"")}">📞 Jaň</a>
+        </div>`;
+      }).join(""):`<div class="card empty">Heniz hasaba alnan sürüji ýok.</div>`;
+    }else{
+      const doneSum=orders.filter(o=>o.status==="done").reduce((s,o)=>s+Number(o.price||0),0);
+      body=`<div class="card"><b>Jemi tamamlanan dolanyşyk:</b> <span class="price">${doneSum} manat</span></div>`+(histList.length?histList.map(orderCard).join(""):`<div class="card empty">Taryh boş.</div>`);
+    }
 
-    let onlineDrivers = [];
+    app.innerHTML=`
+      <div class="stats">
+        <div class="stat"><b>${newList.length}</b><span>Täze</span></div>
+        <div class="stat"><b>${actList.length}</b><span>Ýolda</span></div>
+        <div class="stat"><b>${freeDrivers.length}</b><span>Boş taksi</span></div>
+        <div class="stat"><b>${drivers.length}</b><span>Jemi taksi</span></div>
+      </div>
+      <div class="tabs">
+        <button class="${tab==="new"?"on":""}" data-tab="new">Täze (${newList.length})</button>
+        <button class="${tab==="act"?"on":""}" data-tab="act">Ýolda (${actList.length})</button>
+        <button class="${tab==="drv"?"on":""}" data-tab="drv">Sürüjiler</button>
+        <button class="${tab==="hist"?"on":""}" data-tab="hist">Taryh</button>
+      </div>
+      ${body}`;
+  }
 
-    // 1. Boş (Online) sürüjileri janly yzarlamak
-    onSnapshot(collection(db, "drivers"), (snapshot) => {
-      onlineDrivers = [];
-      snapshot.forEach((d) => {
-        const data = d.data();
-        if (data.online !== false) {
-          onlineDrivers.push({ id: d.id, ...data });
+  function bootPanel(){
+    stop();
+    $("#live").hidden=false;$("#out").hidden=false;
+    subs.push(onSnapshot(collection(db,"orders"),s=>{
+      const n=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
+      const pends=n.filter(o=>o.status==="pending");
+      if(seenInit&&pends.some(o=>!seenPending.has(o.id))){alertNew();toast("🚕 Täze zakaz geldi!")}
+      pends.forEach(o=>seenPending.add(o.id));
+      seenInit=true;
+      orders=n;
+      render();
+    },e=>toast("Zakazlar okalmady: "+(e.code||e.message),true)));
+
+    subs.push(onSnapshot(query(collection(db,"users"),where("role","==","driver")),s=>{
+      drivers=s.docs.map(d=>({id:d.id,...d.data()}));
+      render();
+    },e=>toast("Sürüjiler okalmady: "+(e.code||e.message),true)));
+  }
+
+  app.addEventListener("click",async e=>{
+    const tb=e.target.closest("[data-tab]");
+    if(tb){tab=tb.dataset.tab;render();return}
+    const b=e.target.closest("[data-a]");
+    if(!b)return;
+    const id=b.dataset.id,act=b.dataset.a;
+    try{
+      if(act==="assign"){
+        const sel=$(`#sel-${CSS.escape(id)}`);
+        const drvId=sel?sel.value:"";
+        if(!drvId)return toast("Ilki sürüji saýlaň!",true);
+        const drv=drivers.find(d=>d.id===drvId);
+        await updateDoc(doc(db,"orders",id),{
+          status:"offered",
+          driverId:drvId,
+          offeredDriverName:drv?drv.name:"Sürüji",
+          rejectedNote:null,
+          offeredAt:serverTimestamp()
+        });
+        toast("Zakaz "+(drv?drv.name:"sürüjä")+" ugradyldy!");
+      }else if(act==="broadcast"){
+        await updateDoc(doc(db,"orders",id),{status:"searching",driverId:null,offeredDriverName:null,rejectedNote:null});
+        toast("Zakaz ähli boş sürüjilere açyldy!");
+      }else if(act==="recall"){
+        await updateDoc(doc(db,"orders",id),{status:"pending",driverId:null,offeredDriverName:null});
+        toast("Zakaz dispetçere yzyna alyndy.");
+      }else if(act==="cancel"){
+        if(confirm("Bu zakazy ýatyrmak isleýärsiňizmi?")){
+          await updateDoc(doc(db,"orders",id),{status:"cancelled"});
+          toast("Zakaz ýatyryldy.");
         }
-      });
-      document.getElementById("stat-drivers").textContent = onlineDrivers.length;
-    });
-
-    // 2. Zakazlary janly yzarlamak
-    const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
-      const list = document.getElementById("orders-list");
-      list.innerHTML = "";
-
-      let pendingCount = 0;
-      let assignedCount = 0;
-
-      if (snapshot.empty) {
-        list.innerHTML = '<div class="empty">Häzirlikçe zakaz ýok</div>';
-        return;
       }
+    }catch(err){toast("Ýalňyşlyk: "+(err.code||err.message),true)}
+  });
 
-      snapshot.forEach((docSnap) => {
-        const order = docSnap.data();
-        const id = docSnap.id;
+  $("#out").onclick=async()=>{sessionStorage.removeItem("bt-admin-pin");pinOk=false;stop();await A.signOut(auth);loginView()};
 
-        if (order.status === "pending") pendingCount++;
-        if (order.status === "assigned") assignedCount++;
+  A.onAuthStateChanged(auth,u=>{
+    if(u&&pinOk)bootPanel();
+    else loginView();
+  });
+}
 
-        const driverOptions = onlineDrivers.length
-          ? onlineDrivers.map(dr => `<option value="${dr.id}">${dr.car || 'Taksi'} — ${dr.plate || dr.id}</option>`).join("")
-          : `<option value="">Boş sürüji ýok</option>`;
-
-        const card = document.createElement("div");
-        card.className = "order-card";
-        card.innerHTML = `
-          <div class="order-top">
-            <span class="order-status ${order.status === 'pending' ? 'status-pending' : 'status-assigned'}">
-              ${order.status === 'pending' ? '⏳ Täze zakaz' : '✅ Sürüjä ugradyldy: ' + (order.assignedDriverName || '')}
-            </span>
-            <button class="btn-danger" onclick="cancelOrder('${id}')">Öçür</button>
-          </div>
-          <div class="route">
-            <div><span>Nireden:</span> ${order.from || 'Bellenmedik'}</div>
-            <div><span>Nirä:</span> ${order.to || 'Bellenmedik'}</div>
-          </div>
-          <a class="phone-link" href="tel:${order.phone || ''}">📞 ${order.phone || 'Telefon ýok'}</a>
-          ${order.status === 'pending' ? `
-            <div class="assign-row">
-              <select id="select-${id}">${driverOptions}</select>
-              <button onclick="assignDriver('${id}')">Ugrat</button>
-            </div>
-          ` : ''}
-        `;
-        list.appendChild(card);
-      });
-
-      document.getElementById("stat-pending").textContent = pendingCount;
-      document.getElementById("stat-assigned").textContent = assignedCount;
-    });
-
-    // Belli bir sürüjä ugratmak
-    window.assignDriver = async (orderId) => {
-      const select = document.getElementById(`select-${orderId}`);
-      const driverId = select.value;
-      if (!driverId) return alert("Ilki sürüji saýlaň!");
-      const driverText = select.options[select.selectedIndex].text;
-
-      await updateDoc(doc(db, "orders", orderId), {
-        status: "assigned",
-        assignedDriverId: driverId,
-        assignedDriverName: driverText
-      });
-    };
-
-    window.cancelOrder = async (orderId) => {
-      if (confirm("Bu zakazy öçürmek isleýärsiňizmi?")) {
-        await deleteDoc(doc(db, "orders", orderId));
-      }
-    };
-  </script>
+start().catch(e=>{app.innerHTML=`<div class="card"><h2>Ýalňyşlyk</h2><p>${esc(e.message||e)}</p></div>`});
+</script>
 </body>
 </html>
