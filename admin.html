@@ -46,6 +46,9 @@ main{max-width:600px;margin:0 auto;padding:14px}
 .note b{color:#3b82f6;display:block;font-size:11px;margin-bottom:2px}
 [data-theme=dark] .warn{background:#3a3217;color:#f3dd8a}
 input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
+.pw-wrap{position:relative;margin-bottom:10px}
+.pw-wrap input{margin-bottom:0;padding-right:44px}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;font-size:16px}
 .btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
 .btn.blue{background:#2563eb}
 .btn.red{background:var(--r)}
@@ -173,7 +176,7 @@ async function start(){
         <h2 style="margin-bottom:6px">Dispetçer girişi</h2>
         <p class="mut" style="margin-bottom:14px">Hasabyňyz açyk (+${esc((u.email||"").split("@")[0])}). Diňe Admin PIN-kody ýazyň:</p>
         <form id="lf">
-          <input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN-kod (1234)" required>
+          <div class="pw-wrap"><input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN-kod (1234)" required><button type="button" class="pw-eye" data-eye="pin">👁</button></div>
           <button class="btn" id="go">Dispetçer paneline gir</button>
         </form>
       </div>`;
@@ -190,8 +193,8 @@ async function start(){
       <p class="mut" style="margin-bottom:14px">Balkan Taxi hasabyňyz we Admin PIN-kody bilen giriň.</p>
       <form id="lf">
         <input id="ph" type="tel" placeholder="Telefon: +993 6x xxxxxx" required>
-        <input id="pw" type="password" placeholder="Hasap paroly" required>
-        <input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN-kod (1234)" required>
+        <div class="pw-wrap"><input id="pw" type="password" placeholder="Hasap paroly" required><button type="button" class="pw-eye" data-eye="pw">👁</button></div>
+        <div class="pw-wrap"><input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN-kod (1234)" required><button type="button" class="pw-eye" data-eye="pin">👁</button></div>
         <button class="btn" id="go">Dispetçer paneline gir</button>
       </form>
     </div>`;
@@ -364,6 +367,8 @@ async function start(){
   }
 
   app.addEventListener("click",async e=>{
+    const ey=e.target.closest("[data-eye]");
+    if(ey){const inp=$("#"+ey.dataset.eye);if(inp){const s=inp.type==="password";inp.type=s?"text":"password";ey.textContent=s?"🙈":"👁"}return}
     const tb=e.target.closest("[data-tab]");
     if(tb){tab=tb.dataset.tab;render();return}
     const b=e.target.closest("[data-a]");
