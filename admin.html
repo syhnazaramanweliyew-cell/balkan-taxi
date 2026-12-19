@@ -41,6 +41,8 @@ main{max-width:600px;margin:0 auto;padding:14px}
 .route{margin:6px 0;line-height:1.6}
 .mut{color:var(--mut);font-size:13px}
 .warn{background:#fff3cd;color:#854d0e;padding:7px 10px;border-radius:10px;font-size:12.5px;margin:8px 0;font-weight:600}
+.note{background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.32);color:var(--ink);padding:8px 10px;border-radius:10px;font-size:13px;margin:8px 0}
+.note b{color:#3b82f6;display:block;font-size:11px;margin-bottom:2px}
 [data-theme=dark] .warn{background:#3a3217;color:#f3dd8a}
 input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
 .btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
@@ -187,6 +189,7 @@ async function start(){
         <a class="ghost" style="margin:0" href="tel:${esc(o.passengerPhone||"")}">📞 ${esc(o.passengerPhone||"")}</a>
       </div>
       <div class="route"><b>Nireden:</b> ${esc(o.from)}<br><b>Nirä:</b> ${esc(o.to)}${o.km?`<br><span class="mut">Aralyk: ${esc(o.km)} km</span>`:""}</div>
+      ${o.note?`<div class="note"><b>💬 Müşderiniň haty (SMS):</b>${esc(o.note)}</div>`:""}
       ${mapLinks}
       ${o.rejectedNote?`<div class="warn">⚠️ ${esc(o.rejectedNote)}</div>`:""}
       ${controls}
