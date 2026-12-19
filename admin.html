@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0d6b3d">
 <script>try{var t=localStorage.getItem("bt-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>Balkan Taxi — Dispetçer (Admin)</title>
 <style>
 :root{--g:#0d6b3d;--gd:#08432a;--r:#c8102e;--y:#eab308;--bg:#f4f6f4;--card:#fff;--soft:#eef3ef;--ink:#17211b;--mut:#66736b;--line:#dfe5e0}
@@ -55,6 +56,12 @@ input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radiu
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .dot.on{background:#22c55e}.dot.busy{background:#f59e0b}.dot.off{background:#94a3b8}
 .empty{text-align:center;color:var(--mut);padding:34px 16px}
+#admin-map-wrap{position:relative;margin-bottom:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#admin-map{width:100%;height:260px;z-index:1}
+[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(1.05) saturate(.75)}
+[data-theme=dark] .leaflet-container{background:#0b0d11}
+.car-pin{display:grid;place-items:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.drv-lbl{background:rgba(15,23,42,.88);color:#fff;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;border:1px solid rgba(255,255,255,.15);margin-top:-2px}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;padding:13px;border-radius:12px;background:var(--gd);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.show{opacity:1}#toast.bad{background:var(--r)}
 </style>
@@ -66,7 +73,11 @@ input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radiu
   <button id="tb" aria-label="Tema">🌙</button>
   <button id="out" hidden>Çyk</button>
 </header>
+<div style="max-width:600px;margin:12px auto 0;padding:0 14px" id="map-box" hidden>
+  <div id="admin-map-wrap"><div id="admin-map"></div></div>
+</div>
 <main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="toast"></div>
 
 <script type="module">
@@ -103,11 +114,60 @@ async function start(){
   const {collection,doc,onSnapshot,updateDoc,deleteDoc,serverTimestamp,query,where}=F;
 
   let tab="new",orders=[],drivers=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1";
+  let amap=null,amapPins=[];
+  const CAR_PAL={
+    yellow:{body:"#facc15",stroke:"#0b0d11",roof:"#facc15"},
+    white:{body:"#f8fafc",stroke:"#334155",roof:"#facc15"},
+    silver:{body:"#94a3b8",stroke:"#1e293b",roof:"#facc15"},
+    black:{body:"#1e293b",stroke:"#94a3b8",roof:"#facc15"}
+  };
+  const taxiPin=(ck,name,isBusy)=>{
+    const p=CAR_PAL[ck]||CAR_PAL.yellow;
+    const dot=isBusy?"🟠":"🟢";
+    return L.divIcon({
+      html:`<div class="car-pin"><svg width="34" height="24" viewBox="0 0 40 28" fill="none">
+       <rect x="15" y="2" width="10" height="4" rx="1.5" fill="${p.roof}" stroke="#0b0d11" stroke-width="1"/>
+       <path d="M9 12L13 6h14l4 6h5a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h5z" fill="${p.body}" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+       <path d="M13.5 7.8h6v4.2h-8.5l2.5-4.2zm7.5 0h5.5l2.5 4.2h-8V7.8z" fill="#1e293b"/>
+       <rect x="11" y="14.5" width="3" height="2" fill="#0b0d11"/><rect x="17" y="14.5" width="3" height="2" fill="#0b0d11"/><rect x="23" y="14.5" width="3" height="2" fill="#0b0d11"/>
+       <rect x="14" y="16.5" width="3" height="2" fill="#0b0d11"/><rect x="20" y="16.5" width="3" height="2" fill="#0b0d11"/><rect x="26" y="16.5" width="3" height="2" fill="#0b0d11"/>
+       <circle cx="10.5" cy="22" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+       <circle cx="29.5" cy="22" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+      </svg><span class="drv-lbl">${dot} ${esc(name)}</span></div>`,
+      className:"",iconSize:[80,40],iconAnchor:[40,20]
+    });
+  };
+  function initAdminMap(){
+    $("#map-box").hidden=false;
+    if(!window.L)return;
+    if(amap){amap.invalidateSize();return}
+    amap=L.map("admin-map",{attributionControl:false}).setView([39.5108,54.3669],12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(amap);
+  }
+  function updateAdminMap(){
+    if(!amap)return;
+    amapPins.forEach(x=>x.remove());amapPins=[];
+    const busy=busyDriverIds();
+    drivers.forEach(d=>{
+      if(d.lat!=null&&d.lng!=null&&(d.online===true||busy.has(d.id))){
+        const isBusy=busy.has(d.id);
+        const car=d.car?`${d.car.model} (${d.car.plate||""})`:"";
+        const m=L.marker([d.lat,d.lng],{icon:taxiPin(d.carColor||"yellow",d.name||"Taksi",isBusy)}).addTo(amap);
+        m.bindPopup(`<b>${esc(d.name)}</b><br>${esc(car)}<br>${isBusy?"🟠 Ýolda (Başagaý)":"🟢 Boş (Online)"}`);
+        amapPins.push(m);
+      }
+    });
+    orders.filter(o=>["pending","offered","searching"].includes(o.status)&&o.lat!=null).forEach(o=>{
+      const m=L.marker([o.lat,o.lng],{icon:L.divIcon({html:`<div style="font-size:22px;filter:drop-shadow(0 2px 4px #000)">🙋</div>`,className:"",iconSize:[26,26],iconAnchor:[13,13]})}).addTo(amap);
+      m.bindPopup(`<b>Zakaz: ${esc(o.passengerName)}</b><br>${esc(o.from)} → ${esc(o.to)}<br><b>${esc(o.price)} TMT</b>`);
+      amapPins.push(m);
+    });
+  }
 
   const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];drivers=[];seenPending=new Set();seenInit=false};
 
   function loginView(u){
-    $("#live").hidden=true;$("#out").hidden=true;
+    $("#live").hidden=true;$("#out").hidden=true;$("#map-box").hidden=true;
     if(u){
       app.innerHTML=`<div class="card" style="margin-top:24px">
         <h2 style="margin-bottom:6px">Dispetçer girişi</h2>
@@ -260,11 +320,12 @@ async function start(){
         <button class="${tab==="hist"?"on":""}" data-tab="hist">Taryh</button>
       </div>
       ${body}`;
+    updateAdminMap();
   }
 
   function bootPanel(){
     stop();
-    $("#live").hidden=false;$("#out").hidden=false;
+    $("#live").hidden=false;$("#out").hidden=false;initAdminMap();
     subs.push(onSnapshot(collection(db,"orders"),s=>{
       const n=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
       const pends=n.filter(o=>o.status==="pending");
