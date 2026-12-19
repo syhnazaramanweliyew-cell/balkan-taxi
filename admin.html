@@ -106,8 +106,25 @@ async function start(){
 
   const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];drivers=[];seenPending=new Set();seenInit=false};
 
-  function loginView(){
+  function loginView(u){
     $("#live").hidden=true;$("#out").hidden=true;
+    if(u){
+      app.innerHTML=`<div class="card" style="margin-top:24px">
+        <h2 style="margin-bottom:6px">Dispetçer girişi</h2>
+        <p class="mut" style="margin-bottom:14px">Hasabyňyz açyk (+${esc((u.email||"").split("@")[0])}). Diňe Admin PIN-kody ýazyň:</p>
+        <form id="lf">
+          <input id="pin" type="password" inputmode="numeric" placeholder="Admin PIN-kod (1234)" required>
+          <button class="btn" id="go">Dispetçer paneline gir</button>
+        </form>
+      </div>`;
+      $("#lf").onsubmit=e=>{
+        e.preventDefault();
+        if($("#pin").value.trim()!==ADMIN_PIN)return toast("Admin PIN-kod nädogry! (1234 ýazyň)",true);
+        pinOk=true;sessionStorage.setItem("bt-admin-pin","1");
+        bootPanel();
+      };
+      return;
+    }
     app.innerHTML=`<div class="card" style="margin-top:24px">
       <h2 style="margin-bottom:6px">Dispetçer girişi</h2>
       <p class="mut" style="margin-bottom:14px">Balkan Taxi hasabyňyz we Admin PIN-kody bilen giriň.</p>
@@ -120,7 +137,7 @@ async function start(){
     </div>`;
     $("#lf").onsubmit=async e=>{
       e.preventDefault();
-      if($("#pin").value.trim()!==ADMIN_PIN)return toast("Admin PIN-kod nädogry!",true);
+      if($("#pin").value.trim()!==ADMIN_PIN)return toast("Admin PIN-kod nädogry! (1234 ýazyň)",true);
       const b=$("#go");b.disabled=true;
       try{
         await A.signInWithEmailAndPassword(auth,mail($("#ph").value),$("#pw").value);
@@ -303,7 +320,7 @@ async function start(){
 
   A.onAuthStateChanged(auth,u=>{
     if(u&&pinOk)bootPanel();
-    else loginView();
+    else loginView(u);
   });
 }
 
