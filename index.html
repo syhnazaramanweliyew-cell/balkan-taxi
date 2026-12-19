@@ -285,7 +285,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
     <button id="lang-ru" data-lang="ru">🇷🇺 Русский</button>
   </div>
   <button class="mi" id="thm"></button>
-  <button class="mi" id="logout-btn" data-a="out" style="color:var(--r)"></button>
+  <button class="mi" id="logout-btn" data-a="out"></button>
+  <button class="mi" id="delete-btn" data-a="delacc" style="color:var(--r)"></button>
 </aside>
 <div id="toast" role="status"></div>
 
@@ -301,7 +302,7 @@ const D={
  tk:{
   subtitle:"Balkan welaýatynyň çalt taksisi",login:"Giriş",signup:"Hasap aç",
   namePh:"Adyňyz",roleP:"Men ýolagçy",roleD:"Men sürüji",phonePh:"Telefon: +993 6x xxxxxx",passPh:"Parol (iň az 6 simwol)",
-  driver:"Sürüji",passenger:"Ýolagçy",logout:"🚪 Hasapdan çyk",
+  driver:"Sürüji",passenger:"Ýolagçy",logout:"🚪 Sahypadan çyk",delAcc:"🗑 Sahypany poz",delConfirm:"Hasabyňyzy we ähli maglumatlaryňyzy hemişelik pozmak isleýärsiňizmi?",delDone:"Hasabyňyz üstünlikli pozuldy.",delReauth:"Howpsuzlyk üçin: ilki sahypadan çykyp, täzeden giriň we soň pozup görüň.",
   dayMode:"☀️ Gündiz režimi",nightMode:"🌙 Gije režimi",
   navHomeP:"Taksi çagyr",navHist:"Ýol taryhy",navHomeD:"Karta / Sargyt",navCar:"Maşynym",navEarn:"Girdeji",
   whereTo:"Nirä gidýäris?",fromPh:"Nireden? (köçe, jaý)",toPh:"Nirä?",myLoc:"📍 Meniň ýerim",pickMap:"🗺 Kartadan saýla",
@@ -330,7 +331,7 @@ const D={
  ru:{
   subtitle:"Быстрое такси Балканского велаята",login:"Вход",signup:"Регистрация",
   namePh:"Ваше имя",roleP:"Я пассажир",roleD:"Я водитель",phonePh:"Телефон: +993 6x xxxxxx",passPh:"Пароль (мин. 6 символов)",
-  driver:"Водитель",passenger:"Пассажир",logout:"🚪 Выйти",
+  driver:"Водитель",passenger:"Пассажир",logout:"🚪 Выйти из аккаунта",delAcc:"🗑 Удалить аккаунт",delConfirm:"Вы уверены, что хотите навсегда удалить свой аккаунт?",delDone:"Ваш аккаунт успешно удалён.",delReauth:"Для безопасности: выйдите, войдите заново и попробуйте удалить снова.",
   dayMode:"☀️ Дневная тема",nightMode:"🌙 Ночная тема",
   navHomeP:"Вызвать такси",navHist:"История поездок",navHomeD:"Карта / Заказ",navCar:"Моя машина",navEarn:"Доход",
   whereTo:"Куда едем?",fromPh:"Откуда? (улица, дом)",toPh:"Куда?",myLoc:"📍 Моё место",pickMap:"🗺 На карте",
@@ -395,7 +396,7 @@ async function start(){
  const cfg=C.firebaseConfig;
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p class="mut">firebase-config.js faýlynda apiKey we appId ýok.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
- const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,runTransaction,serverTimestamp,increment}=F;
+ const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,deleteDoc,runTransaction,serverTimestamp,increment}=F;
  let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={};
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
  const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
@@ -504,6 +505,7 @@ async function start(){
   $("#lang-ru").classList.toggle("on",lang==="ru");
   $("#thm").innerHTML=themeLabel();
   $("#logout-btn").textContent=T("logout");
+  $("#delete-btn").textContent=T("delAcc");
  }
  $("#mb").onclick=()=>{if(me){fillMenu();drawer(true)}};
  $("#ov").onclick=()=>drawer(false);
@@ -518,6 +520,7 @@ async function start(){
   else if(b.dataset.t){tab=b.dataset.t;drawer(false);scrollTo(0,0);me.role==="driver"?renderD():renderP()}
   else if(b.id==="thm")flip();
   else if(b.dataset.a==="out"){drawer(false);ACT.out()}
+  else if(b.dataset.a==="delacc"){drawer(false);ACT.delacc()}
  });
 
  const TARIFF={base:5,perKm:2,min:5};
@@ -701,6 +704,23 @@ async function start(){
   mode:d=>authView(d.m),pick:()=>{picking=true;scrollTo(0,0);toast(T("pickHint"));renderP()},stage:d=>upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()}),editcar:()=>{tab="car";renderD()},
   retry:()=>enter(auth.currentUser),
   out:async()=>{if(me&&me.role==="driver")await updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});online=false;A.signOut(auth)},
+  delacc:async()=>{
+   if(!confirm(T("delConfirm")))return;
+   const u=auth.currentUser;
+   if(!u)return;
+   try{
+    if(me&&me.role==="driver"){
+     await deleteDoc(doc(db,"photos",me.id)).catch(()=>{});
+    }
+    await deleteDoc(doc(db,"users",u.uid)).catch(()=>{});
+    await A.deleteUser(u);
+    stop();me=null;head();$("#map").hidden=true;authView();
+    toast(T("delDone"));
+   }catch(e){
+    if(e.code==="auth/requires-recent-login")toast(T("delReauth"),true);
+    else fail(e);
+   }
+  },
   chip:d=>{draft.pr=d.p;renderP()},
   gps:()=>{if(pos){loc={...pos};centerMe();if(!draft.fr)draft.fr=lang==="ru"?"Моё место (GPS)":"Meniň ýerim (GPS)";renderP();return}
    if(!navigator.geolocation)return toast(T("noGps"),true);
