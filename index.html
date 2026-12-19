@@ -85,6 +85,33 @@ body:not(.in) header{position:sticky;background:transparent;padding-bottom:0}
 .tx{font-size:24px;line-height:28px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 
 #loc{position:fixed;right:12px;bottom:24px;z-index:4;transition:bottom .2s}
+#btn3d{position:fixed;right:12px;bottom:72px;z-index:4;font-weight:800;font-size:12px;letter-spacing:.03em;transition:bottom .2s}
+#btn3d.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+body.sheet-open #btn3d{bottom:auto;top:calc(46vh - 100px)}
+body.picking #btn3d{bottom:203px;top:auto}
+body.ride-min #btn3d{bottom:144px;top:auto}
+#map{transition:transform .4s cubic-bezier(.4,0,.2,1);transform-origin:50% 62%}
+body.mode-3d #map{transform:perspective(950px) rotateX(40deg) scale(1.24)}
+.poi-lbl{
+  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  background:rgba(15,23,42,.86);color:#fff;border:1px solid rgba(255,255,255,.18);
+  border-radius:7px;padding:2px 6px;font-size:10.5px;font-weight:700;
+  box-shadow:0 3px 8px rgba(0,0,0,.4);pointer-events:auto;
+}
+.poi-lbl.hosp{background:rgba(220,38,38,.92);border-color:rgba(255,255,255,.35)}
+.poi-lbl.shop{background:rgba(37,99,235,.9);border-color:rgba(255,255,255,.3)}
+.poi-lbl.qtr{
+  background:rgba(250,204,21,.92);color:#0b0d11;border:1px solid #0b0d11;
+  font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+}
+.hn-lbl{
+  display:inline-block;background:rgba(255,255,255,.92);color:#0f172a;
+  border:1px solid rgba(15,23,42,.35);border-radius:4px;padding:0 4px;
+  font-size:9.5px;font-weight:800;line-height:1.35;white-space:nowrap;
+  box-shadow:0 2px 4px rgba(0,0,0,.3);
+}
+[data-theme=dark] .hn-lbl{background:rgba(30,41,59,.92);color:#f8fafc;border-color:rgba(250,204,21,.45)}
 #hud{
   position:fixed;left:12px;bottom:24px;z-index:4;display:flex;gap:6px;
   pointer-events:none;transition:bottom .2s;
@@ -369,6 +396,7 @@ body.ride-min #hud{bottom:96px;top:auto}
 <button id="loc" class="icon-btn" hidden aria-label="Meniň ýerim">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
 </button>
+<button id="btn3d" class="icon-btn" hidden aria-label="3D Karta">3D</button>
 <div id="hud" hidden>
   <div class="hud-box"><b id="hud-spd">0</b><span id="hud-spd-l">km/sag</span></div>
   <div class="hud-box km"><b id="hud-km">0.0</b><span id="hud-km-l">geçen km</span></div>
@@ -605,7 +633,7 @@ async function start(){
    $("#mb").hidden=!me;
    if(!me)drawer(false);
    document.body.classList.toggle("in",!!me);
-   $("#loc").hidden=!me;
+   $("#loc").hidden=!me;$("#btn3d").hidden=!me;
    $("#tog").hidden=!(me&&me.role==="driver");
    $("#brand-pill").hidden=!(me&&me.role!=="driver");
    if(me&&me.role==="driver")$("#tl").textContent=online?T("online"):T("offline");
@@ -623,6 +651,96 @@ async function start(){
   countSavedTiles();
   if(!localStorage.getItem("bt-map-cached"))setTimeout(()=>downloadOfflineMap(pos,false),1800);
   map.on("click",e=>{if(picking)map.panTo(e.latlng,{animate:true})});
+
+  // --- Balkanabat Quarters, Hospitals, Shops, House Numbers & 3D Buildings Layer ---
+  const poiLayer=L.layerGroup().addTo(map);
+  const bld3dLayer=L.layerGroup().addTo(map);
+  let lastPoiKey="",poiTimer=null;
+
+  // Built-in Balkanabat key landmarks (always visible even offline)
+  const BALKAN_PLACES=[
+   {lat:39.5108,lng:54.3669,t:"qtr",n:"Balkanabat Merkez"},
+   {lat:39.5145,lng:54.3540,t:"hosp",n:"🏥 Welaýat hassahanasy"},
+   {lat:39.5065,lng:54.3745,t:"shop",n:"🛒 Gök bazar"},
+   {lat:39.5190,lng:54.3620,t:"shop",n:"🛒 Täze bazar"},
+   {lat:39.5030,lng:54.3610,t:"hosp",n:"🏥 Tiz kömek / Bolnisa"}
+  ];
+  const staticPoiLayer=L.layerGroup().addTo(map);
+  BALKAN_PLACES.forEach(p=>{
+   L.marker([p.lat,p.lng],{
+    icon:L.divIcon({html:`<span class="poi-lbl ${p.t}">${esc(p.n)}</span>`,className:"",iconSize:null,iconAnchor:[40,10]}),
+    interactive:true
+   }).addTo(staticPoiLayer).bindPopup(`<b>${esc(p.n)}</b>`);
+  });
+
+  async function loadMapDetails(){
+   if(!map)return;
+   const z=map.getZoom();
+   if(z<14){poiLayer.clearLayers();bld3dLayer.clearLayers();return}
+   const b=map.getBounds();
+   const s=b.getSouth().toFixed(3),w=b.getWest().toFixed(3),n=b.getNorth().toFixed(3),e=b.getEast().toFixed(3);
+   const key=`${z>=16?"hi":"lo"}:${s},${w},${n},${e}`;
+   if(key===lastPoiKey)return;
+   lastPoiKey=key;
+   const is3d=document.body.classList.contains("mode-3d");
+   // Fetch quarters, shops, hospitals, pharmacies, and (at zoom >= 16) house numbers + building outlines
+   let q=`[out:json][timeout:10];(`;
+   q+=`node["place"~"quarter|neighbourhood|suburb"](${s},${w},${n},${e});`;
+   q+=`node["amenity"~"hospital|clinic|pharmacy|doctors|bank|school|fuel|cafe|restaurant"](${s},${w},${n},${e});`;
+   q+=`node["shop"](${s},${w},${n},${e});`;
+   q+=`way["amenity"~"hospital|clinic|pharmacy|school|marketplace"](${s},${w},${n},${e});`;
+   q+=`way["shop"](${s},${w},${n},${e});`;
+   if(z>=16){
+    q+=`node["addr:housenumber"](${s},${w},${n},${e});`;
+    q+=`way["addr:housenumber"](${s},${w},${n},${e});`;
+    if(is3d)q+=`way["building"](${s},${w},${n},${e});`;
+   }
+   q+=`);out center 220;`;
+   try{
+    const res=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(8000)});
+    const j=await res.json();
+    if(!j||!j.elements)return;
+    poiLayer.clearLayers();
+    bld3dLayer.clearLayers();
+    let hnCount=0;
+    for(const el of j.elements){
+     const tags=el.tags||{};
+     const lat=el.lat??el.center?.lat,lng=el.lon??el.center?.lon;
+     if(lat==null||lng==null)continue;
+     if(tags.place&&tags.name){
+      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl qtr">🏘 ${esc(tags.name)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer);
+     }else if(tags.amenity&&/hospital|clinic|pharmacy|doctors/.test(tags.amenity)){
+      const nm=tags.name||(tags.amenity==="pharmacy"?"Dermanhana":"Bolnisa");
+      const ic=tags.amenity==="pharmacy"?"💊":"🏥";
+      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl hosp">${ic} ${esc(nm)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer).bindPopup(`<b>${ic} ${esc(nm)}</b>`);
+     }else if(tags.shop||tags.amenity==="marketplace"){
+      const nm=tags.name||"Magazyn";
+      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl shop">🛒 ${esc(nm)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer).bindPopup(`<b>🛒 ${esc(nm)}</b>`);
+     }else if(tags.amenity&&tags.name){
+      const ic=tags.amenity==="school"?"🏫":(tags.amenity==="bank"?"🏦":(tags.amenity==="fuel"?"⛽":"📍"));
+      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="poi-lbl">${ic} ${esc(tags.name)}</span>`,className:"",iconSize:null,iconAnchor:[36,10]})}).addTo(poiLayer).bindPopup(`<b>${ic} ${esc(tags.name)}</b>`);
+     }else if(tags["addr:housenumber"]&&z>=16&&hnCount<120){
+      hnCount++;
+      const hn=tags["addr:housenumber"];
+      L.marker([lat,lng],{icon:L.divIcon({html:`<span class="hn-lbl">${esc(hn)}</span>`,className:"",iconSize:null,iconAnchor:[10,8]}),interactive:false}).addTo(poiLayer);
+     }
+     // 3D building shadow marker effect when 3D mode is active at zoom >= 16
+     if(is3d&&z>=16&&tags.building){
+      L.circleMarker([lat,lng],{radius:6,color:"#facc15",weight:1.5,fillColor:"#334155",fillOpacity:.55,interactive:false}).addTo(bld3dLayer);
+     }
+    }
+   }catch{}
+  }
+  map.on("moveend zoomend",()=>{clearTimeout(poiTimer);poiTimer=setTimeout(loadMapDetails,550)});
+  setTimeout(loadMapDetails,1200);
+  $("#btn3d").onclick=()=>{
+   const on=document.body.classList.toggle("mode-3d");
+   $("#btn3d").classList.toggle("on",on);
+   $("#btn3d").textContent=on?"2D":"3D";
+   if(on&&map.getZoom()<16)map.setZoom(16);
+   lastPoiKey="";
+   loadMapDetails();
+  };
   let first=true;
   if(!navigator.geolocation)return;
   navigator.geolocation.watchPosition(p=>{
