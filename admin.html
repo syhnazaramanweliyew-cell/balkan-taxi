@@ -280,7 +280,7 @@ async function start(){
       const car=d.car?`${d.car.model}${d.car.plate?" ("+d.car.plate+")":""}`:"Maşyn ýazylmadyk";
       const distTxt=d.dist!=null?` • ${d.dist.toFixed(1)} km`:"";
       const stTxt=d.isBusy?" [Başagaý]":"";
-      return `<option value="${esc(d.id)}">${ic} ${esc(d.name)} — ${esc(car)}${distTxt}${stTxt}</option>`;
+      return `<option value="${esc(d.id)}" ${d.isBusy?"disabled":""}>${ic} ${esc(d.name)} — ${esc(car)}${distTxt}${stTxt}</option>`;
     }).join("");
   }
 
@@ -456,6 +456,7 @@ async function start(){
         const sel=$(`#sel-${CSS.escape(id)}`);
         const drvId=sel?sel.value:"";
         if(!drvId)return toast("Ilki sürüji saýlaň!",true);
+        if(busyDriverIds().has(drvId))return toast("Bu sürüjide häzir klent bar! Başga boş sürüji saýlaň.",true);
         const drv=drivers.find(d=>d.id===drvId);
         await updateDoc(doc(db,"orders",id),{
           status:"offered",

@@ -184,6 +184,31 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 #pick-bar .pb-title{font-weight:700;font-size:13.5px;margin-bottom:3px;display:flex;align-items:center;gap:6px}
 #pick-bar .pb-sub{font-size:12px;color:var(--mut);margin-bottom:10px}
 body.picking #loc{bottom:155px;top:auto}
+.min-btn{
+  background:var(--soft);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+#ride-mini{
+  position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:11;
+  max-width:460px;margin:0 auto;background:var(--card);border:1.5px solid var(--accent);
+  border-radius:16px;padding:11px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+}
+#ride-mini b{font-size:13.5px;display:block}
+#ride-mini span{font-size:11.5px;color:var(--mut)}
+#ride-mini .rm-btn{
+  background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;
+  padding:8px 12px;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;
+}
+body.ride-min #loc{bottom:96px;top:auto}
+body.ride-min #hud{bottom:96px;top:auto}
+.earn-pop{
+  text-align:center;padding:22px 16px;border:1.5px solid var(--g);
+  box-shadow:0 0 0 3px var(--g-soft),var(--shadow);
+}
+.earn-pop .ep-ic{font-size:42px;line-height:1;margin-bottom:8px}
+.earn-pop .ep-amt{font-size:32px;font-weight:800;color:var(--g);margin:6px 0;font-variant-numeric:tabular-nums}
+.earn-pop .ep-sub{font-size:12.5px;color:var(--mut);margin-bottom:14px}
 .btn{
   display:flex;align-items:center;justify-content:center;gap:6px;
   width:100%;padding:12px 14px;border:0;border-radius:12px;
@@ -339,6 +364,10 @@ body.picking #loc{bottom:155px;top:auto}
     <button type="button" class="btn red" id="pb-no" style="flex:0 0 auto;width:auto;padding:12px 16px">✕</button>
   </div>
 </div>
+<div id="ride-mini" hidden>
+  <div><b id="rm-title">🚕 Häzirki ýol</b><span id="rm-sub">Maglumaty açmak üçin basyň</span></div>
+  <button type="button" class="rm-btn" id="rm-open">⬆️ Aç</button>
+</div>
 
 <main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
 
@@ -399,7 +428,7 @@ const D={
   needFields:"Nireden, nirä we bahany ýaz.",needCar:"Ilki maşyn maglumatyňy doldur.",noGps:"GPS ýeri heniz tapylmady.",
   noteLbl:"💬 Sürüjä goşmaça hat (SMS)",notePh:"Mysal: ýüküm kän, un-tüwi aldym, 2 adam bar…",clientNote:"💬 Müşderiniň haty",
   noteChips:["🧳 Ýüküm kän","👥 2 adam","👥 3-4 adam","❄️ Kondisioner"],
-  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
+  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",hideCard:"🔽 Gizle",showCard:"⬆️ Aç",tapToOpen:"Salgyny görmek üçin basyň",earnedTitle:"Ýol tamamlandy!",earnedToday:"Şu günki jemi gazanjyň",okBtn:"✅ Bolýar",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
  },
  ru:{
   subtitle:"Быстрое такси Балканского велаята",login:"Вход",signup:"Регистрация",
@@ -431,7 +460,7 @@ const D={
   needFields:"Укажите откуда, куда и цену.",needCar:"Сначала заполните данные машины.",noGps:"GPS ещё не определён.",
   noteLbl:"💬 Сообщение водителю (SMS)",notePh:"Напр.: много груза, мешки с мукой/рисом, 2 человека…",clientNote:"💬 Сообщение клиента",
   noteChips:["🧳 Много груза","👥 2 человека","👥 3-4 человека","❄️ Кондиционер"],
-  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
+  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",hideCard:"🔽 Скрыть",showCard:"⬆️ Открыть",tapToOpen:"Нажмите, чтобы открыть адрес",earnedTitle:"Поездка завершена!",earnedToday:"Всего за сегодня",okBtn:"✅ Готово",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
  }
 };
 const T=k=>D[lang][k]||D.tk[k]||k;
@@ -477,8 +506,8 @@ async function start(){
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,deleteDoc,runTransaction,serverTimestamp,increment}=F;
  let map,pos=null,pins=[],routeLines=[],lastRouteKey="",curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={},offerTimer=null,offerTimerId=null,offerLeft=15;
- let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:"",nt:""},loc=null,orders=[],open=[],mine=[],myMarker=null,myCarColor=localStorage.getItem("bt-car-color")||"yellow",curSpd=0,tripKm=0,lastGpsPos=null,lastGpsTs=0,tripOrderId=null;
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};curSpd=0;tripKm=0;lastGpsPos=null;lastGpsTs=0;tripOrderId=null;$("#hud").hidden=true;dest=null;picking=false;document.body.classList.remove("picking");$("#pick-pin").hidden=true;$("#pick-bar").hidden=true;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
+ let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:"",nt:""},loc=null,orders=[],open=[],mine=[],myMarker=null,myCarColor=localStorage.getItem("bt-car-color")||"yellow",curSpd=0,tripKm=0,lastGpsPos=null,lastGpsTs=0,tripOrderId=null,rideHidden=false,lastEarned=null;
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};curSpd=0;tripKm=0;lastGpsPos=null;lastGpsTs=0;tripOrderId=null;rideHidden=false;lastEarned=null;document.body.classList.remove("ride-min");$("#ride-mini").hidden=true;$("#hud").hidden=true;dest=null;picking=false;document.body.classList.remove("picking");$("#pick-pin").hidden=true;$("#pick-bar").hidden=true;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
@@ -884,13 +913,36 @@ async function start(){
   else{
    // Home tab for Driver: ONLY show bottom sheet when there is an active ride, an offer from dispatcher, or open orders while online!
    if(act){
+    lastEarned=null;
     const [ns,nl]=NEXT[act.status],line=act.status==="started"?T("onWay"):away(T("passenger"),act.pLat??act.lat,act.pLng??act.lng);
-    h=`<div class="card offer"><div class="row"><h2>${T("curRide")}</h2><span class="st ${act.status}">${stMap[act.status]}</span></div>
-    <div class="row" style="margin-bottom:4px"><b>👤 ${esc(act.passengerName)}</b><span class="price">${esc(act.price)} TMT</span></div>
-    ${route(act)}${noteBox(act)}<p style="margin:6px 0 8px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
-    <div class="act"><a class="btn green" href="tel:${esc(act.passengerPhone)}">${T("callPass")}</a></div>
-    <div class="act"><button class="btn" ${ns==="done"?'data-a="done"':'data-a="stage" data-s="'+ns+'"'} data-id="${act.id}">${nl}</button></div>
-    ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">${T("releaseOrder")}</button></div>`:""}</div>`;
+    if(rideHidden){
+     showSheet=false;
+     document.body.classList.add("ride-min");
+     $("#ride-mini").hidden=false;
+     $("#rm-title").textContent=`🚕 ${act.passengerName||""} • ${act.price} TMT`;
+     $("#rm-sub").textContent=`${act.from} → ${act.to}`;
+     $("#rm-open").textContent=T("showCard");
+    }else{
+     document.body.classList.remove("ride-min");
+     $("#ride-mini").hidden=true;
+     h=`<div class="card offer"><div class="row"><h2 style="margin:0">${T("curRide")}</h2><div style="display:flex;align-items:center;gap:6px"><span class="st ${act.status}">${stMap[act.status]}</span><button type="button" class="min-btn" data-a="hideRide">${T("hideCard")}</button></div></div>
+     <div class="row" style="margin:8px 0 4px"><b>👤 ${esc(act.passengerName)}</b><span class="price">${esc(act.price)} TMT</span></div>
+     ${route(act)}${noteBox(act)}<p style="margin:6px 0 8px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
+     <div class="act"><a class="btn green" href="tel:${esc(act.passengerPhone)}">${T("callPass")}</a></div>
+     <div class="act"><button class="btn" ${ns==="done"?'data-a="done"':'data-a="stage" data-s="'+ns+'"'} data-id="${act.id}">${nl}</button></div>
+     ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">${T("releaseOrder")}</button></div>`:""}</div>`;
+    }
+   }else if(lastEarned){
+    rideHidden=false;document.body.classList.remove("ride-min");$("#ride-mini").hidden=true;
+    const d0=new Date();d0.setHours(0,0,0,0);
+    const todaySum=done.filter(o=>(o.completedAt?.toMillis?.()??ts(o))>=d0.getTime()).reduce((s,o)=>s+Number(o.price||0),0);
+    h=`<div class="card earn-pop">
+     <div class="ep-ic">🎉</div>
+     <h2>${T("earnedTitle")}</h2>
+     <div class="ep-amt">+${esc(lastEarned.price)} TMT</div>
+     <div class="ep-sub">${esc(lastEarned.from)} → ${esc(lastEarned.to)}<br><b>${T("earnedToday")}: ${todaySum} TMT</b></div>
+     <button class="btn green" data-a="closeEarn">${T("okBtn")}</button>
+    </div>`;
    }else if(offer){
     const pct=Math.max(0,Math.min(100,Math.round((offerLeft/15)*100)));
     h=`<div class="card offer"><div class="row"><h2>${T("dispOffer")}</h2><span class="price">${esc(offer.price)} TMT</span></div>
@@ -903,6 +955,7 @@ async function start(){
     showSheet=false;
    }
   }
+  if(!act||tab!=="home"){document.body.classList.remove("ride-min");$("#ride-mini").hidden=true;}
   setSheet(showSheet);
   app.innerHTML=h;
   if(offer){
@@ -1005,18 +1058,20 @@ async function start(){
   accept:async d=>{if(!me.car)return toast(T("needCar"),true);
    try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
     if(!s.exists()||s.data().status!=="searching")throw{code:"taken"};
-    t.update(r,driverPayload())})}
+    t.update(r,driverPayload())});updateDoc(doc(db,"users",me.id),{busy:true}).catch(()=>{})}
    catch(e){toast(msg(e),true)}
   },
   acceptOffer:async d=>{if(!me.car)return toast(T("needCar"),true);
    try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
     if(!s.exists()||s.data().status!=="offered"||s.data().driverId!==me.id)throw{code:"taken"};
-    t.update(r,driverPayload())})}
+    t.update(r,driverPayload())});updateDoc(doc(db,"users",me.id),{busy:true}).catch(()=>{})}
    catch(e){toast(msg(e),true)}
   },
   rejectOffer:d=>upd(d.id,{status:"pending",driverId:null,offeredDriverName:null,rejectedNote:me.name+" ret etdi"}),
-  done:d=>upd(d.id,{status:"done",completedAt:serverTimestamp()}),
-  release:d=>upd(d.id,{status:"pending",driverId:null,driverName:null,driverPhone:null,driverCar:null,driverPhoto:null,dLat:null,dLng:null,pLat:null,pLng:null,rejectedNote:me.name+" yzyna berdi"}),
+  hideRide:()=>{rideHidden=true;renderD()},
+  closeEarn:()=>{lastEarned=null;renderD()},
+  done:d=>{const o=mine.find(x=>x.id===d.id);if(o)lastEarned={price:o.price,from:o.from,to:o.to};rideHidden=false;upd(d.id,{status:"done",completedAt:serverTimestamp()});if(me&&me.role==="driver")updateDoc(doc(db,"users",me.id),{busy:false}).catch(()=>{})},
+  release:d=>{rideHidden=false;upd(d.id,{status:"pending",driverId:null,driverName:null,driverPhone:null,driverCar:null,driverPhoto:null,dLat:null,dLng:null,pLat:null,pLng:null,rejectedNote:me.name+" yzyna berdi"});if(me&&me.role==="driver")updateDoc(doc(db,"users",me.id),{busy:false}).catch(()=>{})},
   rate:async d=>{
    const n=Number(d.n),o=orders.find(x=>x.id===d.id);
    try{await updateDoc(doc(db,"orders",d.id),{rating:n});
@@ -1032,6 +1087,7 @@ async function start(){
  $("#loc").onclick=centerMe;
  $("#pb-ok").onclick=()=>{if(map)setDest(map.getCenter())};
  $("#pb-no").onclick=()=>{setPickingUI(false);renderP()};
+ $("#ride-mini").onclick=()=>{rideHidden=false;renderD()};
  A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();$("#map").hidden=true;authView()}});
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
