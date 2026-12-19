@@ -22,6 +22,11 @@ main{max-width:600px;margin:0 auto;padding:14px}
 .auto-bar.on{border-color:#22c55e;background:rgba(34,197,94,.1)}
 .auto-btn{padding:8px 14px;border:0;border-radius:10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;background:var(--soft);color:var(--ink);white-space:nowrap}
 .auto-bar.on .auto-btn{background:#22c55e;color:#fff}
+.bc-box{background:var(--card);border:1.5px solid #3b82f6;border-radius:16px;padding:13px;margin-bottom:12px}
+.bc-box textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px;resize:none}
+.bc-targets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.bc-targets button{padding:8px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.bc-targets button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:18px;color:var(--g)}
@@ -77,6 +82,7 @@ input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radiu
 <header>
   <h1>🚕 Dispetçer Paneli</h1>
   <span class="live" id="live" hidden>● Göni</span>
+  <button id="bc-tog" hidden>📢 SMS</button>
   <button id="tb" aria-label="Tema">🌙</button>
   <button id="out" hidden>Çyk</button>
 </header>
@@ -118,9 +124,9 @@ async function start(){
     import("./firebase-config.js")
   ]);
   const fb=initializeApp(C.firebaseConfig),auth=A.getAuth(fb),db=F.getFirestore(fb);
-  const {collection,doc,onSnapshot,updateDoc,deleteDoc,serverTimestamp,query,where}=F;
+  const {collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,serverTimestamp,query,where}=F;
 
-  let tab="new",orders=[],drivers=[],clients=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1",autoDispatch=localStorage.getItem("bt-auto-disp")==="1",assigningIds=new Set();
+  let tab="new",orders=[],drivers=[],clients=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1",autoDispatch=localStorage.getItem("bt-auto-disp")==="1",assigningIds=new Set(),bcOpen=false,bcTarget="drivers",bcText="";
   let amap=null,amapPins=[];
   const CAR_PAL={
     yellow:{body:"#facc15",stroke:"#0b0d11",roof:"#facc15"},
@@ -174,7 +180,7 @@ async function start(){
   const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];drivers=[];clients=[];seenPending=new Set();seenInit=false};
 
   function loginView(u){
-    $("#live").hidden=true;$("#out").hidden=true;$("#map-box").hidden=true;
+    $("#live").hidden=true;$("#out").hidden=true;$("#bc-tog").hidden=true;$("#map-box").hidden=true;
     if(u){
       app.innerHTML=`<div class="card" style="margin-top:24px">
         <h2 style="margin-bottom:6px">Dispetçer girişi</h2>
@@ -369,7 +375,19 @@ async function start(){
       body=`<div class="card"><b>Jemi tamamlanan dolanyşyk:</b> <span class="price">${doneSum} manat</span></div>`+(histList.length?histList.map(orderCard).join(""):`<div class="card empty">Taryh boş.</div>`);
     }
 
+    const bcHtml=bcOpen?`<div class="bc-box">
+        <div class="row" style="margin-bottom:8px"><b>📢 Ähli ulanyjylara habar (SMS)</b><button type="button" class="ghost" style="margin:0;border:0;cursor:pointer" data-a="closeBc">✕</button></div>
+        <div class="bc-targets">
+          <button type="button" class="${bcTarget==="drivers"?"on":""}" data-a="bcT" data-v="drivers">🚕 Sürüjilere</button>
+          <button type="button" class="${bcTarget==="passengers"?"on":""}" data-a="bcT" data-v="passengers">👤 Klentlere</button>
+          <button type="button" class="${bcTarget==="all"?"on":""}" data-a="bcT" data-v="all">📢 Hemmesine</button>
+        </div>
+        <textarea id="bc-txt" rows="3" placeholder="Habarňyzy ýazyň (mysal: Şu gün howa ýagyşly, seresap sürüň!)">${esc(bcText)}</textarea>
+        <button type="button" class="btn blue" data-a="sendBc">📨 Habary ugrat</button>
+      </div>`:"";
+
     app.innerHTML=`
+      ${bcHtml}
       <div class="auto-bar ${autoDispatch?"on":""}">
         <div>
           <b>🤖 Awto-paýlaýyş ${autoDispatch?"(AÇYK)":"(ÝAPYK)"}</b>
@@ -397,7 +415,7 @@ async function start(){
 
   function bootPanel(){
     stop();
-    $("#live").hidden=false;$("#out").hidden=false;initAdminMap();
+    $("#live").hidden=false;$("#out").hidden=false;$("#bc-tog").hidden=false;initAdminMap();
     subs.push(onSnapshot(collection(db,"orders"),s=>{
       const n=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
       const pends=n.filter(o=>o.status==="pending");
@@ -430,7 +448,20 @@ async function start(){
     if(!b)return;
     const id=b.dataset.id,act=b.dataset.a;
     try{
-      if(act==="toggleAuto"){
+      if(act==="closeBc"){
+        bcOpen=false;render();
+      }else if(act==="bcT"){
+        bcTarget=b.dataset.v;render();
+      }else if(act==="sendBc"){
+        const txt=($("#bc-txt")?.value||bcText||"").trim();
+        if(!txt)return toast("Ilki habary ýazyň!",true);
+        const nowId=Date.now();
+        await setDoc(doc(db,"broadcasts",bcTarget),{text:txt,target:bcTarget,id:nowId,sentAt:serverTimestamp()});
+        bcText="";bcOpen=false;
+        const lbl=bcTarget==="drivers"?"ähli sürüjilere":(bcTarget==="passengers"?"ähli klentlere":"hemmesine");
+        toast(`📢 Habar ${lbl} ugradyldy!`);
+        render();
+      }else if(act==="toggleAuto"){
         autoDispatch=!autoDispatch;
         try{localStorage.setItem("bt-auto-disp",autoDispatch?"1":"0")}catch{}
         toast(autoDispatch?"🤖 Awto-paýlaýyş açyldy!":"Awto-paýlaýyş öçürildi.");
@@ -485,6 +516,8 @@ async function start(){
     }catch(err){toast("Ýalňyşlyk: "+(err.code||err.message),true)}
   });
 
+  app.addEventListener("input",e=>{if(e.target.id==="bc-txt")bcText=e.target.value});
+  $("#bc-tog").onclick=()=>{bcOpen=!bcOpen;render();if(bcOpen)scrollTo({top:0,behavior:"smooth"})};
   $("#out").onclick=async()=>{sessionStorage.removeItem("bt-admin-pin");pinOk=false;stop();await A.signOut(auth);loginView()};
 
   A.onAuthStateChanged(auth,u=>{

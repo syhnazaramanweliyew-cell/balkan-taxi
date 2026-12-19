@@ -372,6 +372,17 @@ body.ride-min #hud{bottom:96px;top:auto}
 }
 #toast.show{opacity:1;transform:none}
 #toast.bad{background:#991b1b;border-color:rgba(255,255,255,.15)}
+#bc-modal{
+  position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;
+}
+.bc-card{
+  width:100%;max-width:380px;background:var(--card);border:1.5px solid var(--accent);
+  border-radius:20px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.55);text-align:center;
+}
+.bc-card .bc-ic{font-size:36px;margin-bottom:6px}
+.bc-card h3{font-size:16px;font-weight:800;margin-bottom:8px;color:var(--accent)}
+.bc-card p{font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:14px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -440,6 +451,14 @@ body.ride-min #hud{bottom:96px;top:auto}
   <button class="mi" id="delete-btn" data-a="delacc" style="color:var(--r)"></button>
 </aside>
 <div id="toast" role="status"></div>
+<div id="bc-modal" hidden>
+  <div class="bc-card">
+    <div class="bc-ic">📢</div>
+    <h3 id="bc-title">Dispetçerden habar</h3>
+    <p id="bc-msg"></p>
+    <button type="button" class="btn" id="bc-ok">✅ Okadym</button>
+  </div>
+</div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module">
@@ -480,7 +499,7 @@ const D={
   needFields:"Nireden, nirä we bahany ýaz.",needCar:"Ilki maşyn maglumatyňy doldur.",noGps:"GPS ýeri heniz tapylmady.",
   noteLbl:"💬 Sürüjä goşmaça hat (SMS)",notePh:"Mysal: ýüküm kän, un-tüwi aldym, 2 adam bar…",clientNote:"💬 Müşderiniň haty",
   noteChips:["🧳 Ýüküm kän","👥 2 adam","👥 3-4 adam","❄️ Kondisioner"],
-  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",hideCard:"🔽 Gizle",showCard:"⬆️ Aç",tapToOpen:"Salgyny görmek üçin basyň",earnedTitle:"Ýol tamamlandy!",earnedToday:"Şu günki jemi gazanjyň",okBtn:"✅ Bolýar",offMap:"🗺 Offline karta",offReady:"Taýýar",offTiles:"bölek saklandy",offBtn:"📥 Türkmenistan kartasyny ýükle",offDl:"🗺 Karta ýüklenýär…",offDone:"✅ Offline karta taýýar!",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
+  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",hideCard:"🔽 Gizle",showCard:"⬆️ Aç",tapToOpen:"Salgyny görmek üçin basyň",earnedTitle:"Ýol tamamlandy!",earnedToday:"Şu günki jemi gazanjyň",okBtn:"✅ Bolýar",offMap:"🗺 Offline karta",offReady:"Taýýar",offTiles:"bölek saklandy",offBtn:"📥 Türkmenistan kartasyny ýükle",offDl:"🗺 Karta ýüklenýär…",offDone:"✅ Offline karta taýýar!",bcTitle:"Dispetçerden habar",bcOk:"✅ Okadym",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
  },
  ru:{
   subtitle:"Быстрое такси Балканского велаята",login:"Вход",signup:"Регистрация",
@@ -512,7 +531,7 @@ const D={
   needFields:"Укажите откуда, куда и цену.",needCar:"Сначала заполните данные машины.",noGps:"GPS ещё не определён.",
   noteLbl:"💬 Сообщение водителю (SMS)",notePh:"Напр.: много груза, мешки с мукой/рисом, 2 человека…",clientNote:"💬 Сообщение клиента",
   noteChips:["🧳 Много груза","👥 2 человека","👥 3-4 человека","❄️ Кондиционер"],
-  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",hideCard:"🔽 Скрыть",showCard:"⬆️ Открыть",tapToOpen:"Нажмите, чтобы открыть адрес",earnedTitle:"Поездка завершена!",earnedToday:"Всего за сегодня",okBtn:"✅ Готово",offMap:"🗺 Офлайн карта",offReady:"Готово",offTiles:"фрагм. сохранено",offBtn:"📥 Скачать карту Туркменистана",offDl:"🗺 Загрузка карты…",offDone:"✅ Офлайн карта готова!",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
+  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",hideCard:"🔽 Скрыть",showCard:"⬆️ Открыть",tapToOpen:"Нажмите, чтобы открыть адрес",earnedTitle:"Поездка завершена!",earnedToday:"Всего за сегодня",okBtn:"✅ Готово",offMap:"🗺 Офлайн карта",offReady:"Готово",offTiles:"фрагм. сохранено",offBtn:"📥 Скачать карту Туркменистана",offDl:"🗺 Загрузка карты…",offDone:"✅ Офлайн карта готова!",bcTitle:"Сообщение от диспетчера",bcOk:"✅ Прочитано",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
  }
 };
 const T=k=>D[lang][k]||D.tk[k]||k;
@@ -989,6 +1008,24 @@ async function start(){
    :[["home","🚕",T("navHomeP")],["hist","🕘",T("navHist")]];
   $("#nav").innerHTML=navItems.map(([k,i,t])=>`<button class="mi ${tab===k?"on":""}" data-t="${k}">${i} ${t}</button>`).join("");
   const cp=$("#car-picker");
+  const showBc=(key,data)=>{
+   if(!data||!data.text||!data.id)return;
+   const seenId=Number(localStorage.getItem("bt-bc-"+key)||0);
+   if(data.id>seenId){
+    $("#bc-title").textContent=T("bcTitle");
+    $("#bc-msg").textContent=data.text;
+    $("#bc-ok").textContent=T("bcOk");
+    $("#bc-modal").hidden=false;
+    $("#bc-ok").onclick=()=>{
+     try{localStorage.setItem("bt-bc-"+key,String(data.id))}catch{}
+     $("#bc-modal").hidden=true;
+    };
+    notify("📢 "+T("bcTitle"));
+   }
+  };
+  const roleKey=me.role==="driver"?"drivers":"passengers";
+  subs.push(onSnapshot(doc(db,"broadcasts",roleKey),s=>{if(s.exists())showBc(roleKey,s.data())},()=>{}));
+  subs.push(onSnapshot(doc(db,"broadcasts","all"),s=>{if(s.exists())showBc("all",s.data())},()=>{}));
   if(me.role==="driver"){
    const cc=T("carColors");
    cp.hidden=false;
@@ -1269,12 +1306,48 @@ async function start(){
    const s=await getDoc(doc(db,"users",u.uid));
    if(!s.exists()){me=null;head();return profileView(u)}
    me={id:u.uid,...s.data()};
-   if(me.role==="driver"){const p=await getDoc(doc(db,"photos",u.uid)).catch(()=>null);myPhoto=p&&p.exists()?p.data().data:""}
+   const showBc=(key,data)=>{
+   if(!data||!data.text||!data.id)return;
+   const seenId=Number(localStorage.getItem("bt-bc-"+key)||0);
+   if(data.id>seenId){
+    $("#bc-title").textContent=T("bcTitle");
+    $("#bc-msg").textContent=data.text;
+    $("#bc-ok").textContent=T("bcOk");
+    $("#bc-modal").hidden=false;
+    $("#bc-ok").onclick=()=>{
+     try{localStorage.setItem("bt-bc-"+key,String(data.id))}catch{}
+     $("#bc-modal").hidden=true;
+    };
+    notify("📢 "+T("bcTitle"));
+   }
+  };
+  const roleKey=me.role==="driver"?"drivers":"passengers";
+  subs.push(onSnapshot(doc(db,"broadcasts",roleKey),s=>{if(s.exists())showBc(roleKey,s.data())},()=>{}));
+  subs.push(onSnapshot(doc(db,"broadcasts","all"),s=>{if(s.exists())showBc("all",s.data())},()=>{}));
+  if(me.role==="driver"){const p=await getDoc(doc(db,"photos",u.uid)).catch(()=>null);myPhoto=p&&p.exists()?p.data().data:""}
   }catch(e){
    setSheet(true);
    app.innerHTML=`<div class="card"><h2>Error</h2><p class="mut">${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Retry</button></div></div>`;return;
   }
   if(me.carColor){myCarColor=me.carColor;try{localStorage.setItem("bt-car-color",myCarColor)}catch{}};tab="home";head();initMap();updateMyMarker();
+  const showBc=(key,data)=>{
+   if(!data||!data.text||!data.id)return;
+   const seenId=Number(localStorage.getItem("bt-bc-"+key)||0);
+   if(data.id>seenId){
+    $("#bc-title").textContent=T("bcTitle");
+    $("#bc-msg").textContent=data.text;
+    $("#bc-ok").textContent=T("bcOk");
+    $("#bc-modal").hidden=false;
+    $("#bc-ok").onclick=()=>{
+     try{localStorage.setItem("bt-bc-"+key,String(data.id))}catch{}
+     $("#bc-modal").hidden=true;
+    };
+    notify("📢 "+T("bcTitle"));
+   }
+  };
+  const roleKey=me.role==="driver"?"drivers":"passengers";
+  subs.push(onSnapshot(doc(db,"broadcasts",roleKey),s=>{if(s.exists())showBc(roleKey,s.data())},()=>{}));
+  subs.push(onSnapshot(doc(db,"broadcasts","all"),s=>{if(s.exists())showBc("all",s.data())},()=>{}));
   if(me.role==="driver"){
    online=false;$("#tog").className="pill";$("#tl").textContent=T("offline");
    updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});
