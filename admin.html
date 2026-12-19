@@ -18,13 +18,13 @@ header h1{font-size:17px;flex:1}
 header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer}
 .live{background:rgba(34,197,94,.2);color:#4ade80;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
 main{max-width:600px;margin:0 auto;padding:14px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--g)}
+.stat b{display:block;font-size:18px;color:var(--g)}
 [data-theme=dark] .stat b{color:#6fd3a0}
-.stat span{font-size:11.5px;color:var(--mut)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-.tabs button{padding:10px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.stat span{font-size:10.5px;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
+.tabs button{padding:9px 2px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .tabs .on{background:var(--g);color:#fff;border-color:var(--g)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #0000000d}
 .card.new{border-left:5px solid var(--y)}
@@ -113,7 +113,7 @@ async function start(){
   const fb=initializeApp(C.firebaseConfig),auth=A.getAuth(fb),db=F.getFirestore(fb);
   const {collection,doc,onSnapshot,updateDoc,deleteDoc,serverTimestamp,query,where}=F;
 
-  let tab="new",orders=[],drivers=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1";
+  let tab="new",orders=[],drivers=[],clients=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1";
   let amap=null,amapPins=[];
   const CAR_PAL={
     yellow:{body:"#facc15",stroke:"#0b0d11",roof:"#facc15"},
@@ -164,7 +164,7 @@ async function start(){
     });
   }
 
-  const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];drivers=[];seenPending=new Set();seenInit=false};
+  const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];drivers=[];clients=[];seenPending=new Set();seenInit=false};
 
   function loginView(u){
     $("#live").hidden=true;$("#out").hidden=true;$("#map-box").hidden=true;
@@ -301,6 +301,20 @@ async function start(){
           <a class="ghost" style="margin:0" href="tel:${esc(d.phone||"")}">📞 Jaň</a>
         </div>`;
       }).join(""):`<div class="card empty">Heniz hasaba alnan sürüji ýok.</div>`;
+    }else if(tab==="cli"){
+      body=clients.length?clients.map(c=>{
+        const ver=c.verified===true;
+        return `<div class="card drv">
+          <div>
+            <div><b>👤 ${esc(c.name||"Müşderi")}</b> ${ver?'<span class="st accepted">✅ Tassyklanan</span>':'<span class="st pending">⏳ Barlanmadyk</span>'}</div>
+            <div class="mut" style="margin-top:3px">${esc(c.phone||"Telefon ýok")}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <a class="ghost" style="margin:0" href="tel:${esc(c.phone||"")}">📞</a>
+            <button class="ghost" style="margin:0;border:0;cursor:pointer" data-a="verify" data-id="${esc(c.id)}" data-v="${ver?"0":"1"}">${ver?"❌":"✅"}</button>
+          </div>
+        </div>`;
+      }).join(""):`<div class="card empty">Heniz hasaba alnan klent ýok.</div>`;
     }else{
       const doneSum=orders.filter(o=>o.status==="done").reduce((s,o)=>s+Number(o.price||0),0);
       body=`<div class="card"><b>Jemi tamamlanan dolanyşyk:</b> <span class="price">${doneSum} manat</span></div>`+(histList.length?histList.map(orderCard).join(""):`<div class="card empty">Taryh boş.</div>`);
@@ -310,13 +324,15 @@ async function start(){
       <div class="stats">
         <div class="stat"><b>${newList.length}</b><span>Täze</span></div>
         <div class="stat"><b>${actList.length}</b><span>Ýolda</span></div>
-        <div class="stat"><b>${freeDrivers.length}</b><span>Boş taksi</span></div>
-        <div class="stat"><b>${drivers.length}</b><span>Jemi taksi</span></div>
+        <div class="stat"><b>${freeDrivers.length}</b><span>Boş</span></div>
+        <div class="stat"><b>${drivers.length}</b><span>Taksi</span></div>
+        <div class="stat"><b>${clients.length}</b><span>Klent</span></div>
       </div>
       <div class="tabs">
         <button class="${tab==="new"?"on":""}" data-tab="new">Täze (${newList.length})</button>
         <button class="${tab==="act"?"on":""}" data-tab="act">Ýolda (${actList.length})</button>
-        <button class="${tab==="drv"?"on":""}" data-tab="drv">Sürüjiler</button>
+        <button class="${tab==="drv"?"on":""}" data-tab="drv">Sürüji</button>
+        <button class="${tab==="cli"?"on":""}" data-tab="cli">Klent (${clients.length})</button>
         <button class="${tab==="hist"?"on":""}" data-tab="hist">Taryh</button>
       </div>
       ${body}`;
@@ -340,6 +356,11 @@ async function start(){
       drivers=s.docs.map(d=>({id:d.id,...d.data()}));
       render();
     },e=>toast("Sürüjiler okalmady: "+(e.code||e.message),true)));
+
+    subs.push(onSnapshot(query(collection(db,"users"),where("role","==","passenger")),s=>{
+      clients=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
+      render();
+    },e=>toast("Klentler okalmady: "+(e.code||e.message),true)));
   }
 
   app.addEventListener("click",async e=>{
@@ -368,6 +389,10 @@ async function start(){
       }else if(act==="recall"){
         await updateDoc(doc(db,"orders",id),{status:"pending",driverId:null,offeredDriverName:null});
         toast("Zakaz dispetçere yzyna alyndy.");
+      }else if(act==="verify"){
+        const v=b.dataset.v==="1";
+        await updateDoc(doc(db,"users",id),{verified:v});
+        toast(v?"Klent tassyklandy!":"Tassyklama aýryldy.");
       }else if(act==="cancel"){
         if(confirm("Bu zakazy ýatyrmak isleýärsiňizmi?")){
           await updateDoc(doc(db,"orders",id),{status:"cancelled"});
