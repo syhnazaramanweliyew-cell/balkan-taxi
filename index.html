@@ -81,6 +81,28 @@ header button{font-size:18px;padding:8px 12px}
 .mi{display:flex;gap:12px;align-items:center;width:100%;padding:14px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;margin-bottom:2px}
 .mi.on{background:var(--soft);font-weight:600}
 #toast{z-index:30}
+body{font-size:14.5px}
+h2{font-size:16px}
+header h1{font-size:17px}
+.price{font-size:19px}
+.stats b{font-size:22px}
+.hero h2{font-size:22px}
+.mut{font-size:13px}
+.st{font-size:12px}
+.st.arrived{background:#dbeafe;color:#1e40af}.st.started{background:#e0f2e9;color:var(--gd)}
+.steps{display:flex;gap:4px;margin:10px 0}
+.steps span{flex:1;text-align:center;font-size:11px;padding-top:7px;border-top:4px solid var(--line);color:var(--mut)}
+.steps .on{border-color:var(--g);color:var(--ink);font-weight:600}
+.hint{background:#fff3cd;color:#7a5b00;border-radius:12px;padding:10px;margin-bottom:10px}
+[data-theme=dark] .hint{background:#3a3217;color:#f3dd8a}
+.est{background:var(--soft);border-radius:12px;padding:10px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:18px}
+.bars{display:flex;gap:6px;align-items:flex-end;margin-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.col i{display:block;width:100%;background:var(--g);border-radius:6px 6px 0 0}
+.col b{font-size:11px}.col span{font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -98,9 +120,11 @@ const digits=p=>{let d=String(p).replace(/\D/g,"");if(d.length===8&&d[0]==="6")d
 const mail=p=>digits(p)+"@balkantaxi.app";
 const ERR={"auth/email-already-in-use":"Bu telefon belgi öň hasaba alnypdyr. «Giriş» bölümine geç.","auth/invalid-credential":"Telefon ýa-da parol ýalňyş.","auth/wrong-password":"Parol ýalňyş.","auth/user-not-found":"Bu telefon bilen hasap ýok. «Hasap aç» bas.","auth/weak-password":"Parol iň az 6 simwol bolmaly.","auth/invalid-email":"Telefon belgi nädogry. Mysal: +993 64 190268","auth/network-request-failed":"Internet ýok ýa-da VPN päsgel berýär.","auth/too-many-requests":"Gaty köp synanyşyk. Birneme garaşyp gaýtadan synap gör.","permission-denied":"Firestore rules rugsat bermeýär. Firebase-de Rules bölümini täzeden Publish et."};
 const msg=e=>ERR[e.code]||"Ýalňyşlyk: "+(e.code||e.message);
-const ST={searching:"Sürüji gözlenýär",accepted:"Sürüji kabul etdi",done:"Tamamlandy",cancelled:"Ýatyryldy"};
+const ST={searching:"Sürüji gözlenýär",accepted:"Sürüji ýolda",arrived:"Sürüji ýetdi",started:"Ýolda",done:"Tamamlandy",cancelled:"Ýatyryldy"};
+const withDriver=o=>["accepted","arrived","started"].includes(o.status);
 const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
-const route=o=>`<div class="route"><b>Nireden:</b> ${esc(o.from)}<br><b>Nirä:</b> ${esc(o.to)}</div>`;
+const route=o=>`<div class="route"><b>Nireden:</b> ${esc(o.from)}<br><b>Nirä:</b> ${esc(o.to)}</div>${o.km?`<div class="mut">Aralyk: ${esc(o.km)} km</div>`:""}`;
+const mapB=o=>o.toLat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.toLat},${o.toLng}" target="_blank" rel="noopener">🏁 Barjak ýer</a>`:"";
 const mapA=o=>o.lat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" rel="noopener">🗺 Kartada aç</a>`:"";
 
 const themeLabel=()=>document.documentElement.dataset.theme==="dark"?"☀️ Gündiz režimi":"🌙 Gije režimi";
@@ -114,9 +138,9 @@ async function start(){
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p>firebase-config.js faýlynda apiKey we appId ýok. Firebase Console → Project settings → Your apps ýerindäki config maglumatyny şol faýla goý.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,runTransaction,serverTimestamp,increment}=F;
- let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,editCar=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false;
+ let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,editCar=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,lastSt={};
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;editCar=false;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[]};
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;editCar=false;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
@@ -129,6 +153,7 @@ async function start(){
   if(map){map.invalidateSize();return}
   map=L.map("map",{zoomControl:false,attributionControl:false}).setView([39.5108,54.3669],13);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
+  map.on("click",e=>{if(picking)setDest(e.latlng)});
   const dot=L.circleMarker([39.5108,54.3669],{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1});
   let first=true;
   if(!navigator.geolocation)return;
@@ -138,17 +163,18 @@ async function start(){
    if(first){centerMe();first=false}
    const t=Date.now();
    if(me&&me.role==="driver"&&online&&!curAct&&t-lastU>10000){lastU=t;updateDoc(doc(db,"users",me.id),{lat:pos.lat,lng:pos.lng,ts:t,online:true}).catch(()=>{})}
-   if(me&&curAct&&curAct.status==="accepted"&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
+   if(me&&curAct&&withDriver(curAct)&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
   },()=>toast("Ýer rugsady berilmedi. Brauzerde Location rugsat ber.",true),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  }
  function centerMe(){if(!map||!pos)return;map.setView([pos.lat,pos.lng],16,{animate:false});map.panBy([0,Math.round(innerHeight*.27-31)],{animate:false})}
  const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
  const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" ýeri gözlenýär…";const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" uzaklykda (~"+Math.max(1,Math.round(d*2))+" min)"};
  const icon=e=>L.divIcon({html:e,className:"tx",iconSize:[30,30]});
- function setPins(list,other){
+ function setPins(list,other,flag){
   if(!map)return;
   pins.forEach(x=>x.remove());pins=[];
   list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" manat</b>"))});
+  if(flag)pins.push(L.marker(flag,{icon:icon("🏁")}).addTo(map));
   if(other){
    pins.push(L.marker(other.p,{icon:icon(other.e)}).addTo(map));
    if(pos){
@@ -189,7 +215,7 @@ async function start(){
    editCar=false;tab="home";draft.cm=draft.cy=draft.cn=undefined;toast("Maşyn maglumaty saklandy.");renderD();
   }catch(e){fail(e)}
  }
- const NAVP=[["home","🚕","Taksi çagyr"],["hist","🕘","Ýol taryhy"]],NAVD=[["home","📋","Sargytlar"],["car","🚗","Maşynym"],["hist","🕘","Ýol taryhy"]];
+ const NAVP=[["home","🚕","Taksi çagyr"],["hist","🕘","Ýol taryhy"]],NAVD=[["home","📋","Sargytlar"],["car","🚗","Maşynym"],["earn","💰","Girdeji"],["hist","🕘","Ýol taryhy"]];
  function drawer(o){$("#drw").classList.toggle("open",o);$("#ov").hidden=!o}
  function fillMenu(){
   $("#av").textContent=((me.name||"?").trim()[0]||"?").toUpperCase();
@@ -205,6 +231,35 @@ async function start(){
   else if(b.id==="thm")flip();
   else if(b.dataset.a==="out"){drawer(false);ACT.out()}
  });
+ const TARIFF={base:5,perKm:2,min:5};
+ let actx;
+ document.addEventListener("click",()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}},{once:true});
+ function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.start(t);o.stop(t+.5)}catch{}}
+ function notify(m){toast(m);beep();setTimeout(beep,600);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch{}}
+ async function roadKm(a,b){
+  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=false`,{signal:AbortSignal.timeout(6000)});const j=await r.json();if(j.routes&&j.routes[0])return j.routes[0].distance/1000}catch{}
+  return km(a,b)*1.35;
+ }
+ async function setDest(ll){
+  picking=false;dest={lat:ll.lat,lng:ll.lng};
+  if(destPin)destPin.remove();
+  destPin=L.marker(ll,{icon:icon("🏁")}).addTo(map);
+  if(!pos){renderP();return toast("GPS ýeriň heniz tapylmady. Location rugsadyny barla.",true)}
+  toast("Aralyk hasaplanýar…");
+  const k=await roadKm([pos.lat,pos.lng],[dest.lat,dest.lng]);
+  draft.km=k.toFixed(1);draft.pr=String(Math.max(TARIFF.min,Math.round(TARIFF.base+TARIFF.perKm*k)));
+  if(!draft.to)draft.to="Kartadan saýlanan nokat";
+  renderP();toast("Aralyk "+draft.km+" km, maslahat baha "+draft.pr+" manat.");
+ }
+ function earnCard(){
+  const D=864e5,n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),
+   rows=mine.filter(o=>o.status==="done").map(o=>({t:o.completedAt?.toMillis?.()??ts(o),p:Number(o.price||0)})),
+   S=a=>rows.filter(r=>r.t>=a).reduce((s,r)=>s+r.p,0),C=a=>rows.filter(r=>r.t>=a).length,
+   days=[...Array(7)].map((_,i)=>{const a=d0-(6-i)*D;return{l:["Ýek","Duş","Siş","Çar","Pen","Ann","Şen"][new Date(a).getDay()],v:rows.filter(r=>r.t>=a&&r.t<a+D).reduce((s,r)=>s+r.p,0)}}),
+   mx=Math.max(1,...days.map(d=>d.v)),
+   T=(t,a)=>`<div class="tile"><span class="mut">${t}</span><b>${S(a)} manat</b><span class="mut">${C(a)} ýol</span></div>`;
+  return `<div class="card"><h2>Girdeji</h2><div class="tiles">${T("Şu gün",d0)}${T("7 gün",d0-6*D)}${T("Şu aý",m0)}${T("Hemmesi",0)}</div></div><div class="card"><h2>Soňky 7 gün</h2><div class="bars">${days.map(d=>`<div class="col"><b>${d.v||""}</b><i style="height:${Math.round(d.v/mx*80)+2}px"></i><span>${d.l}</span></div>`).join("")}</div></div>`;
+ }
  function authView(mode="in"){
   const up=mode==="up";
   app.innerHTML=`<div class="hero"><div class="logo">🚕</div><h2>Balkan Taxi</h2><p class="mut">Balkanabat şäheriniň taksisi</p></div><div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">Giriş</button><button data-a="mode" data-m="up" class="${up?"on":""}">Hasap aç</button></div>
@@ -239,55 +294,66 @@ async function start(){
   return l.length?`<div class="card"><h2>Ýol taryhy</h2>${l.slice(0,30).map(o=>`<div class="hist"><div class="row"><span>${esc(o.from)} → ${esc(o.to)}</span><span class="st ${o.status}">${ST[o.status]}</span></div><div class="row mut"><span>${esc(o.price)} manat</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card"><h2>Ýol taryhy</h2><p class="mut">Heniz ýol ýok.</p></div>`;
  }
  function renderP(){
-  const act=orders.find(o=>o.status==="searching"||o.status==="accepted"),
+  const act=orders.find(o=>o.status==="searching"||withDriver(o)),
    rt=orders.find(o=>o.status==="done"&&!o.rating);
   curAct=act||null;
+  if(act){const q=lastSt[act.id];if(q&&q!==act.status)notify(act.status==="searching"?"Sürüji ýatyrdy, täze sürüji gözlenýär.":"🚕 "+ST[act.status]);lastSt[act.id]=act.status}
+  const idx={searching:0,accepted:1,arrived:2,started:3};
   let h="";
   if(tab==="hist")h=histCard(orders.filter(o=>o!==act));
   else if(act){
-   h=`<div class="card"><div class="row"><h2>Sargydyň</h2><span class="st ${act.status}">${ST[act.status]}</span></div>${route(act)}<div class="price">${esc(act.price)} manat</div>`;
-   if(act.status==="accepted")h+=`<div class="car" style="margin-top:12px">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(act.driverCar)}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="mut">${esc(act.driverPlate)}</span><br>`:""}<span class="mut">${esc(act.driverName)}${act.driverRate&&act.driverRate!=="–"?" ★ "+esc(act.driverRate):""}</span></div></div><p style="margin-top:10px"><b>🚕 ${away("Sürüji",act.dLat,act.dLng)}</b></p><div class="act"><a class="btn" href="tel:${esc(act.driverPhone)}">📞 Jaň et</a></div>`;
+   const line=act.status==="started"?"Ýol dowam edýär…":act.status==="arrived"?"Sürüji seni garaşýar":away("Sürüji",act.dLat,act.dLng);
+   h=`<div class="card"><div class="row"><h2>Sargydyň</h2><span class="st ${act.status}">${ST[act.status]}</span></div>
+   <div class="steps">${["Gözleg","Ýolda","Ýetdi","Ýol"].map((t,i)=>`<span class="${i<=idx[act.status]?"on":""}">${t}</span>`).join("")}</div>${route(act)}<div class="price">${esc(act.price)} manat</div>`;
+   if(withDriver(act))h+=`<div class="car" style="margin-top:12px">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(act.driverCar)}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="mut">${esc(act.driverPlate)}</span><br>`:""}<span class="mut">${esc(act.driverName)}${act.driverRate&&act.driverRate!=="–"?" ★ "+esc(act.driverRate):""}</span></div></div><p style="margin-top:10px"><b>🚕 ${line}</b></p><div class="act"><a class="btn" href="tel:${esc(act.driverPhone)}">📞 Jaň et</a></div>`;
    else h+=`<p class="mut" style="margin-top:8px">Sürüji kabul edýänçä garaş. Sahypany ýapma.</p>`;
-   h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">Sargydy ýatyr</button></div></div>`;
+   if(act.status!=="started")h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">Sargydy ýatyr</button></div>`;
+   h+=`</div>`;
   }else if(rt){
    h=`<div class="card"><h2>Ýol tamamlandy</h2><p class="mut" style="margin-bottom:10px">${esc(rt.driverName)} sürüjini baha ber (5 iň gowusy):</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
   }else{
    h=`<div class="card"><h2>Taksi çagyr</h2>
    <input id="fr" placeholder="Nireden? (köçe, jaý)" value="${esc(draft.fr)}"><button class="ghost" data-a="gps">📍 Meniň ýerim</button>
-   <input id="to" placeholder="Nirä?" value="${esc(draft.to)}">
+   <input id="to" placeholder="Nirä?" value="${esc(draft.to)}"><button class="ghost" data-a="pick">🗺 Kartadan saýla</button>
+   ${picking?`<p class="hint">Ýokarky kartada barjak ýeriňi bas.</p>`:""}
+   ${draft.km?`<p class="est">Aralyk: <b>${esc(draft.km)} km</b>. Maslahat baha: <b>${esc(draft.pr)} manat</b></p>`:""}
    <div class="mut" style="margin-bottom:6px">Bahasy (manat)</div>
    <div class="chips">${[5,8,10,15,20].map(p=>`<button class="chip ${String(draft.pr)===String(p)?"on":""}" data-a="chip" data-p="${p}">${p}</button>`).join("")}</div>
    <input id="pr" type="number" inputmode="decimal" min="1" placeholder="Ýa-da öz bahaňy ýaz" value="${esc(draft.pr)}">
    <button class="btn" data-a="order">Taksi çagyr</button></div>`;
   }
   app.innerHTML=h;
-  setPins(act&&act.status==="searching"?[act]:[],act&&act.status==="accepted"&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"🚕"}:null);
+  setPins(act&&act.status==="searching"?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"🚕"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
  }
  function renderD(){
-  const act=mine.find(o=>o.status==="accepted"),done=mine.filter(o=>o.status==="done"),
+  mine.forEach(o=>{const q=lastSt[o.id];if(q&&q!==o.status&&o.status==="cancelled")notify("Ýolagçy sargydy ýatyrdy.");lastSt[o.id]=o.status});
+  const act=mine.find(withDriver),done=mine.filter(o=>o.status==="done"),
    sum=done.reduce((s,o)=>s+Number(o.price||0),0);
   curAct=act||null;
   const stat=`<div class="card"><div class="stats"><div><b>${avg(me)}</b><span class="mut">reýting</span></div><div><b>${done.length}</b><span class="mut">ýol</span></div><div><b>${sum}</b><span class="mut">manat</span></div></div></div>`;
+  const NEXT={accepted:["arrived","Men ýetdim"],arrived:["started","Ýol başla"],started:["done","Ýol tamamlandy"]};
   let h="";
   if(tab==="hist")h=stat+histCard(mine.filter(o=>o!==act));
+  else if(tab==="earn")h=earnCard();
   else if(tab==="car"||!me.car)h=carForm();
   else{
    h=stat+`<div class="card"><div class="car">${myPhoto?`<img src="${myPhoto}" alt="">`:""}<div style="flex:1"><b>${esc(me.car.model)}</b>, ${esc(me.car.year)}<br><span class="mut">${esc(me.car.plate||"")}</span></div><button class="ghost" style="margin:0" data-a="editcar">Üýtget</button></div></div>`;
    if(act){
-    h+=`<div class="card"><div class="row"><h2>Häzirki ýol</h2><span class="price">${esc(act.price)} manat</span></div><p><b>${esc(act.passengerName)}</b></p>${route(act)}<p style="margin:6px 0 10px"><b>🙋 ${away("Ýolagçy",act.pLat??act.lat,act.pLng??act.lng)}</b></p>${mapA(act)}
+    const [ns,nl]=NEXT[act.status],line=act.status==="started"?"Ýol dowam edýär…":away("Ýolagçy",act.pLat??act.lat,act.pLng??act.lng);
+    h+=`<div class="card"><div class="row"><h2>Häzirki ýol</h2><span class="st ${act.status}">${ST[act.status]}</span></div><div class="price">${esc(act.price)} manat</div><p><b>${esc(act.passengerName)}</b></p>${route(act)}<p style="margin:6px 0 10px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
     <div class="act"><a class="btn" href="tel:${esc(act.passengerPhone)}">📞 Jaň et</a></div>
-    <div class="act"><button class="btn" data-a="done" data-id="${act.id}">Ýol tamamlandy</button></div>
-    <div class="act"><button class="btn red" data-a="release" data-id="${act.id}">Sargydy yzyna ber</button></div></div>`;
+    <div class="act"><button class="btn" ${ns==="done"?'data-a="done"':'data-a="stage" data-s="'+ns+'"'} data-id="${act.id}">${nl}</button></div>
+    ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">Sargydy yzyna ber</button></div>`:""}</div>`;
    }else if(!online){
     h+=`<div class="card"><p class="mut">Offline. Sargyt almak üçin ýokardaky düwmäni Online et.</p></div>`;
    }else{
     h+=`<h2 class="sec">Açyk sargytlar</h2>`;
-    h+=open.length?open.map(o=>`<div class="card"><div class="row"><b>${esc(o.passengerName)}</b><span class="price">${esc(o.price)} manat</span></div>${route(o)}${mapA(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">Kabul et</button></div></div>`).join(""):`<div class="card"><p class="mut">Häzir sargyt ýok. Täze sargyt gelende şu ýerde özi peýda bolar.</p></div>`;
+    h+=open.length?open.map(o=>`<div class="card"><div class="row"><b>${esc(o.passengerName)}</b><span class="price">${esc(o.price)} manat</span></div>${route(o)}${mapA(o)}${mapB(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">Kabul et</button></div></div>`).join(""):`<div class="card"><p class="mut">Häzir sargyt ýok. Täze sargyt gelende şu ýerde özi peýda bolar.</p></div>`;
    }
   }
   app.innerHTML=h;
   const pp=act?[act.pLat??act.lat,act.pLng??act.lng]:null;
-  setPins(act||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null);
+  setPins(act||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
  }
  async function enter(u){
   stop();
@@ -305,7 +371,7 @@ async function start(){
    online=false;$("#tog").className="pill";$("#tl").textContent="Offline";
    updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});
    subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){me={id:me.id,...s.data()};renderD()}},fail));
-   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{open=list(s);renderD()},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{const n=list(s);if(seenInit&&online&&!curAct&&n.some(o=>!seen.has(o.id)))notify("🚕 Täze sargyt!");n.forEach(o=>seen.add(o.id));seenInit=true;open=n;renderD()},fail));
    subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{mine=list(s);renderD()},fail));
    renderD();
   }else{
@@ -316,7 +382,7 @@ async function start(){
  }
  const upd=(id,data)=>updateDoc(doc(db,"orders",id),data).catch(fail);
  const ACT={
-  mode:d=>authView(d.m),editcar:()=>{tab="car";renderD()},
+  mode:d=>authView(d.m),pick:()=>{picking=true;scrollTo(0,0);toast("Kartada barjak ýeriňi bas.");renderP()},stage:d=>upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()}),editcar:()=>{tab="car";renderD()},
   retry:()=>enter(auth.currentUser),
   out:async()=>{if(me&&me.role==="driver")await updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});online=false;A.signOut(auth)},
   chip:d=>{draft.pr=d.p;renderP()},
@@ -328,7 +394,7 @@ async function start(){
   order:async()=>{
    const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
    if(!fr||!to||!(pr>0))return toast("Nireden, nirä we bahany ýaz.",true);
-   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"searching",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null}catch(e){fail(e)}
+   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:draft.km?Number(draft.km):null,toLat:dest?dest.lat:null,toLng:dest?dest.lng:null,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"searching",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null}}catch(e){fail(e)}
   },
   cancel:d=>upd(d.id,{status:"cancelled"}),
   accept:async d=>{if(!me.car)return toast("Ilki maşyn maglumatyňy doldur.",true);
