@@ -85,6 +85,20 @@ body:not(.in) header{position:sticky;background:transparent;padding-bottom:0}
 .tx{font-size:24px;line-height:28px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 
 #loc{position:fixed;right:12px;bottom:24px;z-index:4;transition:bottom .2s}
+#hud{
+  position:fixed;left:12px;bottom:24px;z-index:4;display:flex;gap:6px;
+  pointer-events:none;transition:bottom .2s;
+}
+body.sheet-open #hud{bottom:auto;top:calc(46vh - 64px)}
+body.picking #hud{display:none!important}
+.hud-box{
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);border-radius:14px;padding:6px 11px;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);text-align:center;min-width:66px;
+}
+.hud-box b{display:block;font-size:17px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hud-box.km b{color:var(--g)}
+.hud-box span{font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 body.sheet-open #loc{bottom:auto;top:calc(46vh - 52px)}
 
 /* Bottom Sheet Main */
@@ -312,6 +326,10 @@ body.picking #loc{bottom:155px;top:auto}
 <button id="loc" class="icon-btn" hidden aria-label="Meniň ýerim">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
 </button>
+<div id="hud" hidden>
+  <div class="hud-box"><b id="hud-spd">0</b><span id="hud-spd-l">km/sag</span></div>
+  <div class="hud-box km"><b id="hud-km">0.0</b><span id="hud-km-l">geçen km</span></div>
+</div>
 <div id="pick-pin" hidden><div class="pp-ic">🏁</div><div class="pp-dot"></div></div>
 <div id="pick-bar" hidden>
   <div class="pb-title" id="pb-title">🏁 Barjak ýeriňizi belläň</div>
@@ -381,7 +399,7 @@ const D={
   needFields:"Nireden, nirä we bahany ýaz.",needCar:"Ilki maşyn maglumatyňy doldur.",noGps:"GPS ýeri heniz tapylmady.",
   noteLbl:"💬 Sürüjä goşmaça hat (SMS)",notePh:"Mysal: ýüküm kän, un-tüwi aldym, 2 adam bar…",clientNote:"💬 Müşderiniň haty",
   noteChips:["🧳 Ýüküm kän","👥 2 adam","👥 3-4 adam","❄️ Kondisioner"],
-  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
+  mapCarLbl:"🚕 Kartadaky maşynjyk şekili",spdUnit:"km/sag",kmPassed:"geçen km",spdLbl:"Tizlik",carColors:{yellow:"Sary",white:"Ak",silver:"Çal",black:"Gara"}
  },
  ru:{
   subtitle:"Быстрое такси Балканского велаята",login:"Вход",signup:"Регистрация",
@@ -413,7 +431,7 @@ const D={
   needFields:"Укажите откуда, куда и цену.",needCar:"Сначала заполните данные машины.",noGps:"GPS ещё не определён.",
   noteLbl:"💬 Сообщение водителю (SMS)",notePh:"Напр.: много груза, мешки с мукой/рисом, 2 человека…",clientNote:"💬 Сообщение клиента",
   noteChips:["🧳 Много груза","👥 2 человека","👥 3-4 человека","❄️ Кондиционер"],
-  mapCarLbl:"🚕 Значок машины на карте",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
+  mapCarLbl:"🚕 Значок машины на карте",spdUnit:"км/ч",kmPassed:"пройдено км",spdLbl:"Скорость",carColors:{yellow:"Жёлтая",white:"Белая",silver:"Серая",black:"Чёрная"}
  }
 };
 const T=k=>D[lang][k]||D.tk[k]||k;
@@ -459,8 +477,8 @@ async function start(){
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,deleteDoc,runTransaction,serverTimestamp,increment}=F;
  let map,pos=null,pins=[],routeLines=[],lastRouteKey="",curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={},offerTimer=null,offerTimerId=null,offerLeft=15;
- let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:"",nt:""},loc=null,orders=[],open=[],mine=[],myMarker=null,myCarColor=localStorage.getItem("bt-car-color")||"yellow";
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;document.body.classList.remove("picking");$("#pick-pin").hidden=true;$("#pick-bar").hidden=true;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
+ let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:"",nt:""},loc=null,orders=[],open=[],mine=[],myMarker=null,myCarColor=localStorage.getItem("bt-car-color")||"yellow",curSpd=0,tripKm=0,lastGpsPos=null,lastGpsTs=0,tripOrderId=null;
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};curSpd=0;tripKm=0;lastGpsPos=null;lastGpsTs=0;tripOrderId=null;$("#hud").hidden=true;dest=null;picking=false;document.body.classList.remove("picking");$("#pick-pin").hidden=true;$("#pick-bar").hidden=true;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
@@ -479,6 +497,9 @@ async function start(){
    $("#tog").hidden=!(me&&me.role==="driver");
    $("#brand-pill").hidden=!(me&&me.role!=="driver");
    if(me&&me.role==="driver")$("#tl").textContent=online?T("online"):T("offline");
+   $("#hud").hidden=!(me&&me.role==="driver");
+   $("#hud-spd-l").textContent=T("spdUnit");
+   $("#hud-km-l").textContent=T("kmPassed");
  };
 
  function initMap(){
@@ -491,12 +512,31 @@ async function start(){
   let first=true;
   if(!navigator.geolocation)return;
   navigator.geolocation.watchPosition(p=>{
-   pos={lat:p.coords.latitude,lng:p.coords.longitude};
+   const t=Date.now();
+   const np={lat:p.coords.latitude,lng:p.coords.longitude};
+   let spd=0;
+   if(p.coords.speed!=null&&!Number.isNaN(p.coords.speed)&&p.coords.speed>=0){
+    spd=Math.round(p.coords.speed*3.6);
+   }else if(lastGpsPos&&t-lastGpsTs>1000){
+    const dk=km([lastGpsPos.lat,lastGpsPos.lng],[np.lat,np.lng]);
+    const dt=(t-lastGpsTs)/3600000;
+    if(dk>0.005&&dt>0)spd=Math.min(180,Math.round(dk/dt));
+   }
+   if(lastGpsPos){
+    const step=km([lastGpsPos.lat,lastGpsPos.lng],[np.lat,np.lng]);
+    // Ignore GPS jitter (<8m) and impossible jumps (>500m in 1 tick)
+    if(step>=0.008&&step<0.5){
+     if(me&&me.role==="driver"&&(online||curAct))tripKm+=step;
+    }
+   }
+   curSpd=spd;lastGpsPos=np;lastGpsTs=t;pos=np;
+   const hs=$("#hud-spd"),hk=$("#hud-km");
+   if(hs)hs.textContent=curSpd;
+   if(hk)hk.textContent=tripKm.toFixed(1);
    if(!myMarker)updateMyMarker();else myMarker.setLatLng([pos.lat,pos.lng]);
    if(first){centerMe();first=false}
-   const t=Date.now();
    if(me&&me.role==="driver"&&online&&!curAct&&t-lastU>10000){lastU=t;updateDoc(doc(db,"users",me.id),{lat:pos.lat,lng:pos.lng,ts:t,online:true,carColor:myCarColor}).catch(()=>{})}
-   if(me&&curAct&&withDriver(curAct)&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
+   if(me&&curAct&&withDriver(curAct)&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng,dSpd:curSpd,dKm:Number(tripKm.toFixed(2))}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
   },()=>toast("Location rugsat ber / Разрешите GPS.",true),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  }
  function centerMe(){
@@ -797,7 +837,7 @@ async function start(){
    const line=act.status==="started"?T("onWay"):act.status==="arrived"?T("waitingYou"):away(T("driver"),act.dLat,act.dLng);
    h=`<div class="card"><div class="row"><h2>${T("yourOrder")}</h2><span class="st ${act.status}">${stMap[act.status]||act.status}</span></div>
    <div class="steps">${T("steps").map((t,i)=>`<span class="${i<=(idx[act.status]??0)?"on":""}">${t}</span>`).join("")}</div>${route(act)}${noteBox(act)}<div class="row"><span class="mut">${T("price")}</span><span class="price">${esc(act.price)} TMT</span></div>`;
-   if(withDriver(act))h+=`<div class="car" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(cap(act.driverCar))}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="plate">${esc(act.driverPlate)}</span><br>`:""}<span class="mut" style="display:inline-block;margin-top:3px">${esc(act.driverName)} ★ ${esc(act.driverRate||"5.0")}</span></div></div><p style="margin-top:8px"><b>🚕 ${line}</b></p><div class="act"><a class="btn green" href="tel:${esc(act.driverPhone)}">${T("callDriver")}</a></div>`;
+   if(withDriver(act))h+=`<div class="car" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(cap(act.driverCar))}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="plate">${esc(act.driverPlate)}</span><br>`:""}<span class="mut" style="display:inline-block;margin-top:3px">${esc(act.driverName)} ★ ${esc(act.driverRate||"5.0")}</span></div></div><p style="margin-top:8px"><b>🚕 ${line}</b>${act.dSpd!=null?` • <span class="mut">${esc(act.dSpd)} ${T("spdUnit")}</span>`:""}${act.status==="started"&&act.dKm!=null?` • <span class="mut">${esc(act.dKm)} km</span>`:""}</p><div class="act"><a class="btn green" href="tel:${esc(act.driverPhone)}">${T("callDriver")}</a></div>`;
    else h+=`<p class="mut" style="margin-top:8px">${T("waitDisp")}</p>`;
    if(act.status!=="started")h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">${T("cancelOrder")}</button></div>`;
    h+=`</div>`;
@@ -921,7 +961,7 @@ async function start(){
  const driverPayload=()=>({status:"accepted",driverId:me.id,driverName:me.name,driverPhone:me.phone,driverCar:me.car.model,driverYear:me.car.year,driverPlate:me.car.plate||"",driverPhoto:myPhoto||"",driverRate:avg(me),driverCarColor:myCarColor,acceptedAt:serverTimestamp()});
  const ACT={
   mode:d=>authView(d.m),
-  eye:(d,btn)=>{const inp=$("#"+d.for);if(!inp)return;const show=inp.type==="password";inp.type=show?"text":"password";if(btn)btn.innerHTML=show?EYE_OFF:EYE_ON},pick:()=>{setPickingUI(true);},stage:d=>upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()}),editcar:()=>{tab="car";renderD()},
+  eye:(d,btn)=>{const inp=$("#"+d.for);if(!inp)return;const show=inp.type==="password";inp.type=show?"text":"password";if(btn)btn.innerHTML=show?EYE_OFF:EYE_ON},pick:()=>{setPickingUI(true);},stage:d=>{if(d.s==="started"){tripKm=0;tripOrderId=d.id;const hk=$("#hud-km");if(hk)hk.textContent="0.0"}upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()})},editcar:()=>{tab="car";renderD()},
   retry:()=>enter(auth.currentUser),
   out:async()=>{if(me&&me.role==="driver")await updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});online=false;A.signOut(auth)},
   delacc:async()=>{
