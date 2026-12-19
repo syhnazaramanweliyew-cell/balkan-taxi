@@ -18,6 +18,10 @@ header h1{font-size:17px;flex:1}
 header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer}
 .live{background:rgba(34,197,94,.2);color:#4ade80;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
 main{max-width:600px;margin:0 auto;padding:14px}
+.auto-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:12px}
+.auto-bar.on{border-color:#22c55e;background:rgba(34,197,94,.1)}
+.auto-btn{padding:8px 14px;border:0;border-radius:10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;background:var(--soft);color:var(--ink);white-space:nowrap}
+.auto-bar.on .auto-btn{background:#22c55e;color:#fff}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:18px;color:var(--g)}
@@ -116,7 +120,7 @@ async function start(){
   const fb=initializeApp(C.firebaseConfig),auth=A.getAuth(fb),db=F.getFirestore(fb);
   const {collection,doc,onSnapshot,updateDoc,deleteDoc,serverTimestamp,query,where}=F;
 
-  let tab="new",orders=[],drivers=[],clients=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1";
+  let tab="new",orders=[],drivers=[],clients=[],subs=[],seenPending=new Set(),seenInit=false,pinOk=sessionStorage.getItem("bt-admin-pin")==="1",autoDispatch=localStorage.getItem("bt-auto-disp")==="1",assigningIds=new Set();
   let amap=null,amapPins=[];
   const CAR_PAL={
     yellow:{body:"#facc15",stroke:"#0b0d11",roof:"#facc15"},
@@ -215,6 +219,47 @@ async function start(){
     return new Set(orders.filter(o=>["offered","accepted","arrived","started"].includes(o.status)&&o.driverId).map(o=>o.driverId));
   }
 
+  function findNearestDriver(order,extraBusy=new Set()){
+    const busy=busyDriverIds();
+    const tried=new Set(order.triedDrivers||[]);
+    const free=drivers.filter(d=>d.online===true&&!busy.has(d.id)&&!extraBusy.has(d.id)&&!tried.has(d.id));
+    if(!free.length)return null;
+    const withDist=free.map(d=>({
+      ...d,
+      dist:(order.lat!=null&&d.lat!=null)?km([order.lat,order.lng],[d.lat,d.lng]):99999
+    })).sort((a,b)=>a.dist-b.dist);
+    return withDist[0];
+  }
+
+  async function runAutoDispatch(){
+    if(!autoDispatch)return;
+    const pend=orders.filter(o=>o.status==="pending"&&!assigningIds.has(o.id));
+    if(!pend.length)return;
+    const reserved=new Set();
+    for(const o of pend){
+      const drv=findNearestDriver(o,reserved);
+      if(!drv)continue;
+      reserved.add(drv.id);
+      assigningIds.add(o.id);
+      const tried=[...(o.triedDrivers||[]),drv.id];
+      const dTxt=drv.dist<90000?` (${drv.dist.toFixed(1)} km)`:"";
+      updateDoc(doc(db,"orders",o.id),{
+        status:"offered",
+        driverId:drv.id,
+        offeredDriverName:drv.name||"Sürüji",
+        rejectedNote:null,
+        triedDrivers:tried,
+        offeredAt:serverTimestamp()
+      }).then(()=>{
+        toast(`🤖 Awto: ${o.passengerName||"Klent"} → ${drv.name}${dTxt}`);
+      }).catch(err=>{
+        toast("Awto-paýlaýyş ýalňyşlygy: "+(err.code||err.message),true);
+      }).finally(()=>{
+        setTimeout(()=>assigningIds.delete(o.id),2500);
+      });
+    }
+  }
+
   function driverOptionsHtml(order){
     const busy=busyDriverIds();
     const sorted=[...drivers].map(d=>{
@@ -246,7 +291,8 @@ async function start(){
       controls=`
         <select id="sel-${esc(o.id)}">${driverOptionsHtml(o)}</select>
         <div class="act">
-          <button class="btn" data-a="assign" data-id="${esc(o.id)}">🚕 Saýlan sürüjä ugrat</button>
+          <button class="btn" data-a="nearest" data-id="${esc(o.id)}">⚡ Iň ýakynyna</button>
+          <button class="btn soft" data-a="assign" data-id="${esc(o.id)}">🚕 Saýlana</button>
           ${o.status==="pending"?`<button class="btn blue" data-a="broadcast" data-id="${esc(o.id)}">📢 Hemmesine aç</button>`:""}
         </div>`;
     }else if(o.status==="offered"){
@@ -324,6 +370,13 @@ async function start(){
     }
 
     app.innerHTML=`
+      <div class="auto-bar ${autoDispatch?"on":""}">
+        <div>
+          <b>🤖 Awto-paýlaýyş ${autoDispatch?"(AÇYK)":"(ÝAPYK)"}</b>
+          <div class="mut" style="font-size:12px">${autoDispatch?"Täze zakaz awtomatiki iň ýakyn boş taksä iberilýär":"Işletseňiz, zakazlar awtomatiki iň ýakyn taksä berler"}</div>
+        </div>
+        <button class="auto-btn" data-a="toggleAuto">${autoDispatch?"🟢 Işleýär":"⚪ Öçük"}</button>
+      </div>
       <div class="stats">
         <div class="stat"><b>${newList.length}</b><span>Täze</span></div>
         <div class="stat"><b>${actList.length}</b><span>Ýolda</span></div>
@@ -353,11 +406,13 @@ async function start(){
       seenInit=true;
       orders=n;
       render();
+      runAutoDispatch();
     },e=>toast("Zakazlar okalmady: "+(e.code||e.message),true)));
 
     subs.push(onSnapshot(query(collection(db,"users"),where("role","==","driver")),s=>{
       drivers=s.docs.map(d=>({id:d.id,...d.data()}));
       render();
+      runAutoDispatch();
     },e=>toast("Sürüjiler okalmady: "+(e.code||e.message),true)));
 
     subs.push(onSnapshot(query(collection(db,"users"),where("role","==","passenger")),s=>{
@@ -375,7 +430,29 @@ async function start(){
     if(!b)return;
     const id=b.dataset.id,act=b.dataset.a;
     try{
-      if(act==="assign"){
+      if(act==="toggleAuto"){
+        autoDispatch=!autoDispatch;
+        try{localStorage.setItem("bt-auto-disp",autoDispatch?"1":"0")}catch{}
+        toast(autoDispatch?"🤖 Awto-paýlaýyş açyldy!":"Awto-paýlaýyş öçürildi.");
+        render();
+        if(autoDispatch)runAutoDispatch();
+      }else if(act==="nearest"){
+        const o=orders.find(x=>x.id===id);
+        if(!o)return;
+        const drv=findNearestDriver(o);
+        if(!drv)return toast("Häzir boş Online taksi ýok!",true);
+        const tried=[...(o.triedDrivers||[]),drv.id];
+        await updateDoc(doc(db,"orders",id),{
+          status:"offered",
+          driverId:drv.id,
+          offeredDriverName:drv.name||"Sürüji",
+          rejectedNote:null,
+          triedDrivers:tried,
+          offeredAt:serverTimestamp()
+        });
+        const dTxt=drv.dist<90000?` (${drv.dist.toFixed(1)} km)`:"";
+        toast(`⚡ Iň ýakyn taksä ugradyldy: ${drv.name}${dTxt}`);
+      }else if(act==="assign"){
         const sel=$(`#sel-${CSS.escape(id)}`);
         const drvId=sel?sel.value:"";
         if(!drvId)return toast("Ilki sürüji saýlaň!",true);
