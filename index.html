@@ -2,142 +2,213 @@
 <html lang="tk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b6b3a">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d6b3d">
 <title>Balkan Taxi</title>
 <style>
-:root{--g:#0b6b3a;--r:#c8102e;--bg:#f4f7f5;--tx:#16221b;--mu:#66756c;--ln:#dbe4de}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:40px}
-.top{background:var(--g);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--r);position:sticky;top:0;z-index:5}
-.top a{color:#fff}
-.wrap{max-width:520px;margin:0 auto;padding:12px}
-.card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px;margin:12px 0}
-.card.act{border:2px solid var(--g)}
-h3{margin:0 0 10px}
-.h{margin:18px 4px 0}
-input,select{width:100%;padding:12px;margin:5px 0;border:1px solid var(--ln);border-radius:8px;font:inherit;background:#fff}
-input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #9fd8b8}
-.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--g);color:#fff;border:0;border-radius:8px;padding:13px;font:600 16px inherit;margin-top:8px;cursor:pointer}
+:root{--g:#0d6b3d;--gd:#08432a;--r:#c8102e;--bg:#f4f6f4;--ink:#17211b;--mut:#66736b;--line:#dfe5e0}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:5px solid var(--r);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;flex:1}
+header span{font-size:14px;opacity:.9}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin-bottom:10px}
+.sec{margin:6px 2px 10px}
+input,select{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;margin-bottom:10px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #7ac79f;outline-offset:1px}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:600;text-align:center;text-decoration:none}
 .btn.red{background:var(--r)}
-.btn.ghost{background:#fff;color:var(--g);border:2px solid var(--g)}
-.tabs{display:flex;gap:6px;margin-bottom:8px}
-.tabs button{flex:1;padding:10px;border:1px solid var(--ln);background:#fff;border-radius:8px;font:inherit;cursor:pointer}
+.btn:disabled{opacity:.6}
+.ghost{display:inline-block;background:#eef3ef;color:var(--gd);border:0;border-radius:12px;padding:11px 14px;font:inherit;text-decoration:none;margin:0 0 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tabs button{padding:13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit}
 .tabs .on{background:var(--g);color:#fff;border-color:var(--g)}
-.m{color:var(--mu)}
-.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#e3f3ea;color:var(--g);font-weight:600;font-size:14px}
-.badge.w{background:#fdebd0;color:#9a5b00}
-.stars button{background:none;border:0;font-size:34px;cursor:pointer;padding:2px}
-#toast{position:fixed;left:12px;right:12px;bottom:16px;background:var(--r);color:#fff;padding:12px;border-radius:8px;display:none;z-index:9;text-align:center}
+.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chip{padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit}
+.chip.on{border-color:var(--g);background:#e6f3ec;color:var(--gd);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.route{margin:6px 0;line-height:1.7}
+.price{font-size:22px;font-weight:700;color:var(--gd)}
+.st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.st.searching{background:#fff3cd;color:#7a5b00}.st.accepted{background:#e0f2e9;color:var(--gd)}
+.st.done{background:#e8ebe9;color:#4a554e}.st.cancelled{background:#fde4e8;color:var(--r)}
+.mut{color:var(--mut);font-size:14px}
+.act{display:flex;gap:10px;margin-top:12px}.act>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stats b{display:block;font-size:26px;color:var(--gd)}
+.hist{padding:10px 0;border-top:1px solid var(--line)}
+.hist:first-of-type{border-top:0}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;padding:14px;border-radius:12px;background:var(--gd);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}#toast.bad{background:var(--r)}
 </style>
 </head>
 <body>
-<div id="app" class="wrap"><p class="m">Ýüklenýär…</p></div>
-<div id="toast" role="alert"></div>
+<header><h1>🚕 Balkan Taxi</h1><span id="who"></span><button id="out" data-a="out" hidden>Çyk</button></header>
+<main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
+<div id="toast" role="status"></div>
+<script type="module">
+const B="https://www.gstatic.com/firebasejs/10.12.2/";
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m,bad){const t=$("#toast");t.textContent=m;t.className=bad?"bad show":"show";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",5000)}
+const digits=p=>{let d=String(p).replace(/\D/g,"");if(d.length===8&&d[0]==="6")d="993"+d;return d};
+const mail=p=>digits(p)+"@balkantaxi.app";
+const ERR={"auth/email-already-in-use":"Bu telefon belgi öň hasaba alnypdyr. «Giriş» bölümine geç.","auth/invalid-credential":"Telefon ýa-da parol ýalňyş.","auth/wrong-password":"Parol ýalňyş.","auth/user-not-found":"Bu telefon bilen hasap ýok. «Hasap aç» bas.","auth/weak-password":"Parol iň az 6 simwol bolmaly.","auth/invalid-email":"Telefon belgi nädogry. Mysal: +993 64 190268","auth/network-request-failed":"Internet ýok ýa-da VPN päsgel berýär.","auth/too-many-requests":"Gaty köp synanyşyk. Birneme garaşyp gaýtadan synap gör.","permission-denied":"Firestore rules rugsat bermeýär. Firebase-de Rules bölümini täzeden Publish et."};
+const msg=e=>ERR[e.code]||"Ýalňyşlyk: "+(e.code||e.message);
+const ST={searching:"Sürüji gözlenýär",accepted:"Sürüji kabul etdi",done:"Tamamlandy",cancelled:"Ýatyryldy"};
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+const route=o=>`<div class="route"><b>Nireden:</b> ${esc(o.from)}<br><b>Nirä:</b> ${esc(o.to)}</div>`;
+const mapA=o=>o.lat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" rel="noopener">🗺 Kartada aç</a>`:"";
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
-<script>
-firebase.initializeApp({
-  apiKey:"AIzaSyBNYDfQIMuzrz1P-wQ3beu2HYG0LpVoSvw",
-  authDomain:"balkanabat-taxi.firebaseapp.com",
-  projectId:"balkanabat-taxi",
-  storageBucket:"balkanabat-taxi.firebasestorage.app",
-  messagingSenderId:"662551221440",
-  appId:"1:662551221440:web:441384006671cdff708925"
-});
-const auth=firebase.auth(), db=firebase.firestore();
-const $=s=>document.querySelector(s), app=$('#app');
-let me=null, unsubs=[], busy=false;
-const mail=p=>p.replace(/\D/g,'')+'@balkantaxi.app';
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tm=o=>(o.createdAt&&o.createdAt.toMillis)?o.createdAt.toMillis():Date.now();
-const byTime=(a,b)=>tm(b)-tm(a);
-const docs=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort(byTime);
-function clear(){unsubs.forEach(u=>u());unsubs=[]}
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
-function err(e){const c=e.code||'';
-  toast(c=='auth/email-already-in-use'?'Bu telefon belgi öň hasaba alnypdyr':
-  /invalid-credential|wrong-password|user-not-found/.test(c)?'Telefon ýa-da parol ýalňyş':
-  c=='auth/weak-password'?'Parol iň az 6 simwol bolmaly':(e.message||'Näsazlyk'))}
-function head(){return `<div class="top"><b>🚕 Balkan Taxi</b><span>${esc(me.name)} · <a href="#" onclick="out();return false">Çykyş</a></span></div>`}
-window.out=()=>{clear();auth.signOut()};
+async function start(){
+ const [{initializeApp},A,F,C]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js"),import("./firebase-config.js")]);
+ const cfg=C.firebaseConfig;
+ if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p>firebase-config.js faýlynda apiKey we appId ýok. Firebase Console → Project settings → Your apps ýerindäki config maglumatyny şol faýla goý.</p></div>`;return}
+ const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
+ const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,runTransaction,serverTimestamp,increment}=F;
+ let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null};
+ const ts=o=>o.createdAt?.toMillis?.()??Date.now();
+ const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
+ const fail=e=>toast(msg(e),true);
+ const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"–";
+ const head=()=>{$("#who").textContent=me?me.name:"";$("#out").hidden=!me};
 
-/* ---------- Giriş / hasap ---------- */
-window.authView=mode=>{clear();app.innerHTML=`<div class="top" style="margin:-12px -12px 0"><b>🚕 Balkan Taxi</b></div>
-<div class="card"><div class="tabs">
-<button class="${mode=='in'?'on':''}" onclick="authView('in')">Giriş</button>
-<button class="${mode=='up'?'on':''}" onclick="authView('up')">Hasap aç</button></div>
-${mode=='up'?`<input id="nm" placeholder="Adyňyz" autocomplete="name">
-<select id="rl" onchange="$('#car').style.display=this.value=='driver'?'block':'none'"><option value="passenger">Men ýolagçy</option><option value="driver">Men sürüji</option></select>
-<input id="car" placeholder="Awtoulag (model, nomeri)" style="display:none">`:''}
-<input id="ph" type="tel" placeholder="Telefon: +993 6x xxxxxx" autocomplete="tel">
-<input id="pw" type="password" placeholder="Parol (iň az 6 simwol)" autocomplete="${mode=='in'?'current-password':'new-password'}">
-<button class="btn" onclick="${mode=='in'?'login()':'reg()'}">${mode=='in'?'Giriş':'Hasap aç'}</button></div>`};
-window.login=async()=>{try{await auth.signInWithEmailAndPassword(mail($('#ph').value),$('#pw').value)}catch(e){err(e)}};
-window.reg=async()=>{
-  const nm=$('#nm').value.trim(),ph=$('#ph').value.trim(),pw=$('#pw').value,rl=$('#rl').value,car=$('#car').value.trim();
-  if(!nm||ph.replace(/\D/g,'').length<8)return toast('Adyňyzy we telefon belgiňizi dogry ýazyň');
-  if(rl=='driver'&&!car)return toast('Awtoulagyňyzy ýazyň');
-  busy=true;
-  try{const c=await auth.createUserWithEmailAndPassword(mail(ph),pw);
-    await db.collection('users').doc(c.user.uid).set({name:nm,phone:ph,role:rl,car:rl=='driver'?car:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    busy=false;load(c.user);
-  }catch(e){busy=false;err(e)}
-};
+ function authView(mode="in"){
+  const up=mode==="up";
+  app.innerHTML=`<div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">Giriş</button><button data-a="mode" data-m="up" class="${up?"on":""}">Hasap aç</button></div>
+  <form id="af">${up?`<input id="nm" placeholder="Adyňyz" autocomplete="name" required><select id="rl"><option value="passenger">Men ýolagçy</option><option value="driver">Men sürüji</option></select>`:""}
+  <input id="ph" type="tel" placeholder="Telefon: +993 6x xxxxxx" autocomplete="tel" required>
+  <input id="pw" type="password" placeholder="Parol (iň az 6 simwol)" minlength="6" autocomplete="${up?"new-password":"current-password"}" required>
+  <button class="btn" id="go">${up?"Hasap aç":"Giriş"}</button></form></div>`;
+  $("#af").onsubmit=async ev=>{
+   ev.preventDefault();const b=$("#go");b.disabled=true;
+   try{
+    const ph=$("#ph").value,pw=$("#pw").value;
+    if(digits(ph).length<11)throw{code:"auth/invalid-email"};
+    if(up){
+     const nm=$("#nm").value.trim(),rl=$("#rl").value;
+     regTask=(async()=>{const c=await A.createUserWithEmailAndPassword(auth,mail(ph),pw);
+      await setDoc(doc(db,"users",c.user.uid),{name:nm,role:rl,phone:"+"+digits(ph),ratingSum:0,ratingCount:0,createdAt:serverTimestamp()})})();
+     await regTask;
+    }else await A.signInWithEmailAndPassword(auth,mail(ph),pw);
+   }catch(e){regTask=null;fail(e)}
+   b.disabled=false;
+  };
+ }
 
-/* ---------- Ýolagçy ---------- */
-function pView(){clear();app.innerHTML=head()+`<div class="wrap" style="padding:0 0 12px"><div class="card" id="frm"><h3>Taksi çagyr</h3>
-<input id="fr" placeholder="Haýsy ýerden (köçe, jaý)"><input id="to" placeholder="Haýsy ýere">
-<input id="pr" type="number" inputmode="numeric" value="20" placeholder="Baha, manat">
-<button class="btn" onclick="order()">Taksi çagyr</button></div><div id="st"></div></div>`;
-  unsubs.push(db.collection('orders').where('passengerId','==',me.uid).onSnapshot(s=>pRender(docs(s)),e=>toast(e.message)))}
-window.order=async()=>{
-  const fr=$('#fr').value.trim(),to=$('#to').value.trim(),pr=Number($('#pr').value);
-  if(!fr||!to||!(pr>0))return toast('Ýeri, barmaly ýeri we bahany dolduryň');
-  try{await db.collection('orders').add({passengerId:me.uid,passengerName:me.name,passengerPhone:me.phone,from:fr,to:to,price:pr,status:'new',createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('#fr').value='';$('#to').value=''}catch(e){err(e)}};
-window.setSt=(id,st)=>db.collection('orders').doc(id).update({status:st}).catch(err);
-window.rate=(id,n)=>db.collection('orders').doc(id).update({rating:n}).catch(err);
-const STX={new:'Sürüji gözlenýär…',accepted:'Sürüji ýolda',done:'Tamamlandy',cancelled:'Ýatyryldy'};
-function pRender(l){
-  const a=l.find(o=>o.status=='new'||o.status=='accepted');
-  $('#frm').style.display=a?'none':'block';
-  let h='';
-  if(a){h+=`<div class="card act"><span class="badge ${a.status=='new'?'w':''}">${STX[a.status]}</span>
-  <h3 style="margin-top:10px">${esc(a.from)} → ${esc(a.to)}</h3><div>Baha: <b>${a.price} manat</b></div>
-  ${a.status=='accepted'?`<p>Sürüji: <b>${esc(a.driverName)}</b><br>${esc(a.driverCar)}</p><a class="btn" href="tel:${esc(a.driverPhone)}">Sürüjä jaň et</a>`:''}
-  <button class="btn red" onclick="setSt('${a.id}','cancelled')">Sargydy ýatyr</button></div>`}
-  const u=l.find(o=>o.status=='done'&&!o.rating);
-  if(!a&&u)h+=`<div class="card"><h3>Sürüjini baha ber</h3><div class="m">${esc(u.driverName)}</div><div class="stars">${[1,2,3,4,5].map(n=>`<button onclick="rate('${u.id}',${n})" aria-label="${n} ýyldyz">⭐</button>`).join('')}</div></div>`;
-  const hist=l.filter(o=>o.status=='done'||o.status=='cancelled').slice(0,5);
-  if(hist.length)h+=`<h3 class="h">Soňky sargytlar</h3>`+hist.map(o=>`<div class="card"><b>${esc(o.from)} → ${esc(o.to)}</b><div class="m">${o.price} manat · ${STX[o.status]}${o.rating?' · '+'⭐'.repeat(o.rating):''}</div></div>`).join('');
-  $('#st').innerHTML=h}
+ function profileView(u){
+  app.innerHTML=`<div class="card"><h2>Profiliňi doldur</h2><p class="mut" style="margin-bottom:12px">Hasabyň bar, ýöne ady we roly ýazylmadyk.</p>
+  <form id="pf"><input id="nm" placeholder="Adyňyz" required><select id="rl"><option value="passenger">Men ýolagçy</option><option value="driver">Men sürüji</option></select><button class="btn">Dowam et</button></form></div>`;
+  $("#pf").onsubmit=async ev=>{ev.preventDefault();
+   try{await setDoc(doc(db,"users",u.uid),{name:$("#nm").value.trim(),role:$("#rl").value,phone:"+"+(u.email||"").split("@")[0],ratingSum:0,ratingCount:0,createdAt:serverTimestamp()});enter(u)}catch(e){fail(e)}};
+ }
 
-/* ---------- Sürüji ---------- */
-function dView(){clear();app.innerHTML=head()+`<div class="wrap" style="padding:0 0 12px"><div class="card" id="ds"></div><div id="act"></div><h3 class="h">Täze sargytlar</h3><div id="nw"></div></div>`;
-  unsubs.push(db.collection('orders').where('status','==','new').onSnapshot(s=>{const l=docs(s);
-    $('#nw').innerHTML=l.length?l.map(o=>`<div class="card"><b>${esc(o.from)} → ${esc(o.to)}</b><div class="m">${o.price} manat · ${esc(o.passengerName)}</div><button class="btn" onclick="take('${o.id}')">Kabul et</button></div>`).join(''):'<p class="m">Häzir sargyt ýok. Täze sargyt özi peýda bolar.</p>'},e=>toast(e.message)));
-  unsubs.push(db.collection('orders').where('driverId','==',me.uid).onSnapshot(s=>{const l=docs(s);
-    const a=l.find(o=>o.status=='accepted'),r=l.filter(o=>o.rating);
-    const avg=r.length?(r.reduce((x,o)=>x+o.rating,0)/r.length).toFixed(1):'—';
-    $('#ds').innerHTML=`Reýtingiňiz: <b>⭐ ${avg}</b> (${r.length}) · Tamamlanan: <b>${l.filter(o=>o.status=='done').length}</b>`;
-    $('#act').innerHTML=a?`<div class="card act"><span class="badge">Işjeň sargyt</span><h3 style="margin-top:10px">${esc(a.from)} → ${esc(a.to)}</h3>
-    <div>Baha: <b>${a.price} manat</b></div><p>Ýolagçy: <b>${esc(a.passengerName)}</b></p>
-    <a class="btn ghost" href="tel:${esc(a.passengerPhone)}">Ýolagça jaň et</a><button class="btn" onclick="setSt('${a.id}','done')">Tamamla</button></div>`:''},e=>toast(e.message)))}
-window.take=id=>{const ref=db.collection('orders').doc(id);
-  db.runTransaction(async t=>{const d=await t.get(ref);
-    if(!d.exists||d.data().status!=='new')throw Error('Bu sargyt eýýäm alyndy ýa-da ýatyryldy');
-    t.update(ref,{status:'accepted',driverId:me.uid,driverName:me.name,driverPhone:me.phone,driverCar:me.car||''})}).catch(e=>toast(e.message))};
+ function renderP(){
+  const act=orders.find(o=>o.status==="searching"||o.status==="accepted"),
+   rt=orders.find(o=>o.status==="done"&&!o.rating),
+   hist=orders.filter(o=>o!==act).slice(0,8);
+  let h="";
+  if(act){
+   h+=`<div class="card"><div class="row"><h2>Sargydyň</h2><span class="st ${act.status}">${ST[act.status]}</span></div>${route(act)}<div class="price">${esc(act.price)} manat</div>`;
+   h+=act.status==="accepted"?`<p class="mut" style="margin-top:8px">Sürüji: <b>${esc(act.driverName)}</b></p><div class="act"><a class="btn" href="tel:${esc(act.driverPhone)}">📞 Jaň et</a></div>`:`<p class="mut" style="margin-top:8px">Sürüji kabul edýänçä garaş. Sahypany ýapma.</p>`;
+   h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">Sargydy ýatyr</button></div></div>`;
+  }else if(rt){
+   h+=`<div class="card"><h2>Ýol tamamlandy</h2><p class="mut" style="margin-bottom:10px">${esc(rt.driverName)} sürüjini baha ber (5 iň gowusy):</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
+  }else{
+   h+=`<div class="card"><h2>Taksi çagyr</h2>
+   <input id="fr" placeholder="Nireden? (köçe, jaý)" value="${esc(draft.fr)}"><button class="ghost" data-a="gps">📍 Meniň ýerim</button>
+   <input id="to" placeholder="Nirä?" value="${esc(draft.to)}">
+   <div class="mut" style="margin-bottom:6px">Bahasy (manat)</div>
+   <div class="chips">${[5,8,10,15,20].map(p=>`<button class="chip ${String(draft.pr)===String(p)?"on":""}" data-a="chip" data-p="${p}">${p}</button>`).join("")}</div>
+   <input id="pr" type="number" inputmode="decimal" min="1" placeholder="Ýa-da öz bahaňy ýaz" value="${esc(draft.pr)}">
+   <button class="btn" data-a="order">Taksi çagyr</button></div>`;
+  }
+  if(hist.length)h+=`<div class="card"><h2>Öňki ýollar</h2>${hist.map(o=>`<div class="hist"><div class="row"><span>${esc(o.from)} → ${esc(o.to)}</span><span class="st ${o.status}">${ST[o.status]}</span></div><div class="row mut"><span>${esc(o.price)} manat</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`;
+  app.innerHTML=h;
+ }
 
-/* ---------- Başlangyç ---------- */
-async function load(u){
-  if(!u)return authView('in');
-  try{const d=await db.collection('users').doc(u.uid).get();
-    if(!d.exists){await auth.signOut();return authView('in')}
-    me={uid:u.uid,...d.data()};me.role=='driver'?dView():pView()
-  }catch(e){toast(e.message)}}
-auth.onAuthStateChanged(u=>{if(!busy)load(u)});
+ function renderD(){
+  const act=mine.find(o=>o.status==="accepted"),done=mine.filter(o=>o.status==="done"),
+   sum=done.reduce((s,o)=>s+Number(o.price||0),0);
+  let h=`<div class="card"><div class="stats"><div><b>${avg(me)}</b><span class="mut">reýting</span></div><div><b>${done.length}</b><span class="mut">ýol</span></div><div><b>${sum}</b><span class="mut">manat</span></div></div></div>`;
+  if(act){
+   h+=`<div class="card"><div class="row"><h2>Häzirki ýol</h2><span class="price">${esc(act.price)} manat</span></div><p><b>${esc(act.passengerName)}</b></p>${route(act)}${mapA(act)}
+   <div class="act"><a class="btn" href="tel:${esc(act.passengerPhone)}">📞 Jaň et</a></div>
+   <div class="act"><button class="btn" data-a="done" data-id="${act.id}">Ýol tamamlandy</button></div>
+   <div class="act"><button class="btn red" data-a="release" data-id="${act.id}">Sargydy yzyna ber</button></div></div>`;
+  }else{
+   h+=`<h2 class="sec">Açyk sargytlar</h2>`;
+   h+=open.length?open.map(o=>`<div class="card"><div class="row"><b>${esc(o.passengerName)}</b><span class="price">${esc(o.price)} manat</span></div>${route(o)}${mapA(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">Kabul et</button></div></div>`).join(""):`<div class="card"><p class="mut">Häzir sargyt ýok. Täze sargyt gelende şu ýerde özi peýda bolar.</p></div>`;
+  }
+  const hist=done.slice(0,8);
+  if(hist.length)h+=`<div class="card"><h2>Öňki ýollar</h2>${hist.map(o=>`<div class="hist"><div class="row"><span>${esc(o.from)} → ${esc(o.to)}</span><b>${esc(o.price)} manat</b></div><div class="mut">${o.rating?stars(o.rating):"Baha ýok"}</div></div>`).join("")}</div>`;
+  app.innerHTML=h;
+ }
+
+ async function enter(u){
+  stop();
+  if(regTask){try{await regTask}catch{}regTask=null}
+  try{
+   const s=await getDoc(doc(db,"users",u.uid));
+   if(!s.exists()){me=null;head();return profileView(u)}
+   me={id:u.uid,...s.data()};
+  }catch(e){
+   app.innerHTML=`<div class="card"><h2>Maglumat okalmady</h2><p>${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Täzeden synap gör</button></div></div>`;return;
+  }
+  head();
+  if(me.role==="driver"){
+   subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){me={id:me.id,...s.data()};renderD()}},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{open=list(s);renderD()},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{mine=list(s);renderD()},fail));
+   renderD();
+  }else{
+   subs.push(onSnapshot(query(collection(db,"orders"),where("passengerId","==",me.id)),s=>{orders=list(s);renderP()},fail));
+   renderP();
+  }
+ }
+
+ const upd=(id,data)=>updateDoc(doc(db,"orders",id),data).catch(fail);
+ const ACT={
+  mode:d=>authView(d.m),
+  retry:()=>enter(auth.currentUser),
+  out:()=>A.signOut(auth),
+  chip:d=>{draft.pr=d.p;renderP()},
+  gps:()=>{
+   if(!navigator.geolocation)return toast("Brauzer ýeri kesgitläp bilenok.",true);
+   toast("Ýeriň gözlenýär…");
+   navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};if(!draft.fr)draft.fr="Meniň ýerim (GPS)";renderP();toast("Ýeriň kesgitlendi.")},()=>toast("Ýer rugsady berilmedi.",true),{enableHighAccuracy:true,timeout:15000});
+  },
+  order:async()=>{
+   const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
+   if(!fr||!to||!(pr>0))return toast("Nireden, nirä we bahany ýaz.",true);
+   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,lat:loc?loc.lat:null,lng:loc?loc.lng:null,status:"searching",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null}catch(e){fail(e)}
+  },
+  cancel:d=>upd(d.id,{status:"cancelled"}),
+  accept:async d=>{
+   try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
+    if(!s.exists()||s.data().status!=="searching")throw{code:"taken"};
+    t.update(r,{status:"accepted",driverId:me.id,driverName:me.name,driverPhone:me.phone,acceptedAt:serverTimestamp()})})}
+   catch(e){toast(e.code==="taken"?"Bu sargyt eýýäm alyndy.":msg(e),true)}
+  },
+  done:d=>upd(d.id,{status:"done",completedAt:serverTimestamp()}),
+  release:d=>upd(d.id,{status:"searching",driverId:null,driverName:null,driverPhone:null}),
+  rate:async d=>{
+   const n=Number(d.n),o=orders.find(x=>x.id===d.id);
+   try{await updateDoc(doc(db,"orders",d.id),{rating:n});
+    if(o&&o.driverId)await updateDoc(doc(db,"users",o.driverId),{ratingSum:increment(n),ratingCount:increment(1)});
+    toast("Sagbol! Bahaň ýazyldy.")}catch(e){fail(e)}
+  }
+ };
+ app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset)});
+ $("#out").addEventListener("click",()=>ACT.out());
+ app.addEventListener("input",e=>{if(["fr","to","pr"].includes(e.target.id))draft[e.target.id]=e.target.value});
+ A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();authView()}});
+}
+start().catch(e=>{app.innerHTML=`<div class="card"><h2>Programma açylmady</h2><p>${esc(e.message||e)}</p><p class="mut" style="margin-top:8px">firebase-config.js faýly index.html bilen bir bukjada bolmaly.</p></div>`});
 </script>
 </body>
 </html>
