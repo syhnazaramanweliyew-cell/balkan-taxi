@@ -402,9 +402,9 @@ async function start(){
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p class="mut">firebase-config.js faýlynda apiKey we appId ýok.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,deleteDoc,runTransaction,serverTimestamp,increment}=F;
- let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={},offerTimer=null,offerTimerId=null,offerLeft=15;
+ let map,pos=null,pins=[],routeLines=[],lastRouteKey="",curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={},offerTimer=null,offerTimerId=null,offerLeft=15;
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
@@ -466,18 +466,58 @@ async function start(){
   </svg></div>`,
   className:"",iconSize:[32,32],iconAnchor:[16,16]
  });
- function setPins(list,other,flag){
+ async function drawRoadRoute(a,b,color="#facc15",dashed=false,fit=true){
+  if(!map||!a||!b)return;
+  const key=a.map(n=>n.toFixed(4)).join(",")+"|"+b.map(n=>n.toFixed(4)).join(",")+"|"+color;
+  if(key===lastRouteKey&&routeLines.length)return;
+  lastRouteKey=key;
+  routeLines.forEach(x=>x.remove());routeLines=[];
+  let pts=[a,b];
+  try{
+   const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:AbortSignal.timeout(5000)});
+   const j=await r.json();
+   if(j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates){
+    pts=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+   }
+  }catch{}
+  const shadow=L.polyline(pts,{color:"#000",weight:8,opacity:.35,lineCap:"round",lineJoin:"round"}).addTo(map);
+  const line=L.polyline(pts,{color,weight:5,opacity:.95,lineCap:"round",lineJoin:"round",dashArray:dashed?"10 10":null}).addTo(map);
+  routeLines.push(shadow,line);
+  if(fit){
+   const padB=document.body.classList.contains("sheet-open")?Math.round(innerHeight*.52)+20:60;
+   map.fitBounds(line.getBounds(),{paddingTopLeft:[36,80],paddingBottomRight:[36,padB],maxZoom:16});
+  }
+ }
+ function clearRoute(){routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";}
+
+ async function geocodeText(txt){
+  if(!txt)return null;
+  try{
+   const q=encodeURIComponent(txt+", Balkanabat, Turkmenistan");
+   const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`,{signal:AbortSignal.timeout(2500)});
+   const j=await r.json();
+   if(j&&j[0])return {lat:Number(j[0].lat),lng:Number(j[0].lon)};
+  }catch{}
+  return null;
+ }
+
+ function setPins(list,other,flag,routeFrom,routeTo){
   if(!map)return;
   pins.forEach(x=>x.remove());pins=[];
   list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" TMT</b>"))});
+  if(routeFrom)pins.push(L.marker(routeFrom,{icon:icon("🟢")}).addTo(map));
   if(flag)pins.push(L.marker(flag,{icon:icon("🏁")}).addTo(map));
   if(other){
    pins.push(L.marker(other.p,{icon:other.e==="CAR"?carIcon():icon(other.e)}).addTo(map));
-   if(pos){
-    pins.push(L.polyline([other.p,[pos.lat,pos.lng]],{color:"#facc15",weight:4,dashArray:"8 8"}).addTo(map));
-    if(!fitted){fitted=true;map.fitBounds([other.p,[pos.lat,pos.lng]],{paddingTopLeft:[40,80],paddingBottomRight:[40,Math.round(innerHeight*.52)+20],maxZoom:17})}
-   }
-  }else fitted=false;
+  }
+  if(routeFrom&&routeTo){
+   drawRoadRoute(routeFrom,routeTo,"#facc15",false,true);
+  }else if(other&&pos){
+   drawRoadRoute([pos.lat,pos.lng],other.p,"#10b981",true,!fitted);
+   fitted=true;
+  }else{
+   clearRoute();fitted=false;
+  }
  }
  function drawCars(){
   carPins.forEach(x=>x.remove());carPins=[];
@@ -566,6 +606,8 @@ async function start(){
   const k=await roadKm([pos.lat,pos.lng],[dest.lat,dest.lng]);
   draft.km=k.toFixed(1);draft.pr=String(Math.max(TARIFF.min,Math.round(TARIFF.base+TARIFF.perKm*k)));
   if(!draft.to)draft.to=lang==="ru"?"Точка на карте":"Kartadan saýlanan nokat";
+  const stPt=loc||pos;
+  if(stPt)drawRoadRoute([stPt.lat,stPt.lng],[dest.lat,dest.lng],"#facc15",false,true);
   renderP();
  }
  function earnCard(){
@@ -652,7 +694,9 @@ async function start(){
    <button class="btn" data-a="order">${T("callTaxi")}</button></div>`;
   }
   app.innerHTML=h;
-  setPins(act&&waiting(act)?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"CAR"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
+  const pFrom=act?(act.lat!=null?[act.lat,act.lng]:null):((loc||pos)&&dest?[(loc||pos).lat,(loc||pos).lng]:null);
+  const pTo=act?(act.toLat!=null?[act.toLat,act.toLng]:null):(dest?[dest.lat,dest.lng]:null);
+  setPins(act&&waiting(act)?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"CAR"}:null,pTo,pFrom,pTo);
  }
 
  function renderD(){
@@ -715,8 +759,11 @@ async function start(){
   }else if(offerTimer){
    clearInterval(offerTimer);offerTimer=null;offerTimerId=null;
   }
-  const pp=act?[act.pLat??act.lat,act.pLng??act.lng]:(offer?[offer.lat,offer.lng]:null);
-  setPins(act||offer||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,(act||offer)&&(act||offer).toLat!=null?[(act||offer).toLat,(act||offer).toLng]:null);
+  const job=act||offer;
+  const pp=job?[job.pLat??job.lat,job.pLng??job.lng]:null;
+  const dFrom=job&&job.status==="started"&&pos?[pos.lat,pos.lng]:(job&&job.lat!=null?[job.lat,job.lng]:null);
+  const dTo=job&&job.toLat!=null?[job.toLat,job.toLng]:null;
+  setPins(job||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,dTo,dFrom,dTo);
  }
 
  async function enter(u){
@@ -776,7 +823,16 @@ async function start(){
   order:async()=>{
    const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
    if(!fr||!to||!(pr>0))return toast(T("needFields"),true);
-   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:draft.km?Number(draft.km):null,toLat:dest?dest.lat:null,toLng:dest?dest.lng:null,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"pending",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null};toast(T("sentToDisp"))}catch(e){fail(e)}
+   let fromPt=loc||pos;
+   let toPt=dest;
+   if(!fromPt)fromPt=await geocodeText(fr);
+   if(!toPt)toPt=await geocodeText(to);
+   let calcKm=draft.km?Number(draft.km):null;
+   if(!calcKm&&fromPt&&toPt){
+    const k=await roadKm([fromPt.lat,fromPt.lng],[toPt.lat,toPt.lng]);
+    calcKm=Number(k.toFixed(1));
+   }
+   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:calcKm,toLat:toPt?toPt.lat:null,toLng:toPt?toPt.lng:null,lat:fromPt?fromPt.lat:null,lng:fromPt?fromPt.lng:null,status:"pending",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null};toast(T("sentToDisp"))}catch(e){fail(e)}
   },
   cancel:d=>upd(d.id,{status:"cancelled"}),
   accept:async d=>{if(!me.car)return toast(T("needCar"),true);
