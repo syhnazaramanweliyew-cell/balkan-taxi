@@ -20,173 +20,172 @@
   --r:#ef4444;--r-soft:rgba(239,68,68,.15);
   --b:#3b82f6;--b-soft:rgba(59,130,246,.15);
   --bg:#f4f6f9;--card:#ffffff;--soft:#edf1f5;--ink:#0f172a;--mut:#64748b;--line:rgba(15,23,42,.08);
-  --glass:rgba(255,255,255,.86);--glass-border:rgba(15,23,42,.08);
-  --shadow:0 8px 30px rgba(0,0,0,.08);
+  --glass:rgba(255,255,255,.88);--glass-border:rgba(15,23,42,.08);
+  --shadow:0 8px 28px rgba(0,0,0,.08);
 }
 [data-theme=dark]{
   color-scheme:dark;
   --bg:#0b0d11;--card:#141820;--soft:#1c222d;--ink:#f8fafc;--mut:#8b95a5;--line:rgba(255,255,255,.07);
-  --glass:rgba(20,24,32,.84);--glass-border:rgba(255,255,255,.1);
-  --shadow:0 12px 36px rgba(0,0,0,.45);
+  --glass:rgba(20,24,32,.86);--glass-border:rgba(255,255,255,.1);
+  --shadow:0 12px 32px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 body{
-  font:14.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;
-  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:40px;
+  font:13px/1.4 "Inter",system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:32px;
   -webkit-font-smoothing:antialiased;
 }
 
-/* Floating Top Bar (when logged in) */
+/* Floating Top Bar */
 header{
   position:fixed;top:0;left:0;right:0;z-index:10;
-  padding:calc(12px + env(safe-area-inset-top)) 14px 10px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 8px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
   pointer-events:none;
 }
 header>*{pointer-events:auto}
 body:not(.in) header{position:sticky;background:transparent;padding-bottom:0}
-body:not(.in) #brand-pill{display:none}
 
 .icon-btn{
-  width:44px;height:44px;border-radius:14px;border:1px solid var(--glass-border);
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--glass-border);
   background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  color:var(--ink);display:grid;place-items:center;cursor:pointer;
-  box-shadow:0 4px 16px rgba(0,0,0,.18);transition:transform .12s,background .15s;
+  color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .12s;
 }
 .icon-btn:active{transform:scale(.94)}
-.icon-btn svg{width:20px;height:20px;stroke-width:2}
+.icon-btn svg{width:18px;height:18px;stroke-width:2}
 
 .top-pill{
-  height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--glass-border);
+  height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--glass-border);
   background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  color:var(--ink);font-weight:700;font-size:14px;letter-spacing:-.01em;
-  display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);
+  color:var(--ink);font-weight:700;font-size:13px;white-space:nowrap;
+  display:flex;align-items:center;gap:7px;box-shadow:0 4px 14px rgba(0,0,0,.18);
 }
-.top-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.top-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 
 /* Online/Offline Toggle Pill */
 .pill{
-  height:44px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--glass-border);
+  height:40px;padding:0 5px 0 14px;border-radius:999px;border:1px solid var(--glass-border);
   background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  color:var(--ink);font:inherit;font-weight:700;font-size:14px;
-  display:flex;align-items:center;gap:10px;cursor:pointer;
-  box-shadow:0 6px 20px rgba(0,0,0,.22);transition:border-color .2s;
+  color:var(--ink);font:inherit;font-weight:700;font-size:13px;white-space:nowrap;
+  display:flex;align-items:center;gap:9px;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);transition:border-color .2s;
 }
-.pill.on{border-color:rgba(16,185,129,.45)}
-.pill[hidden]{display:none}
-.sw{width:44px;height:28px;border-radius:999px;background:#475569;position:relative;transition:.25s cubic-bezier(.4,0,.2,1)}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.25s cubic-bezier(.4,0,.2,1)}
+.pill.on{border-color:rgba(16,185,129,.5)}
+.sw{width:40px;height:24px;border-radius:999px;background:#475569;position:relative;transition:.25s cubic-bezier(.4,0,.2,1)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:.25s cubic-bezier(.4,0,.2,1)}
 .pill.on .sw{background:var(--g)}
-.pill.on .sw::after{left:19px}
+.pill.on .sw::after{left:18px}
 
 /* Fullscreen Map */
 #map{position:fixed;inset:0;z-index:1}
-#map[hidden]{display:none}
 [data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(1.05) saturate(.75)}
 [data-theme=dark] .leaflet-container{background:#0b0d11}
-.tx{font-size:26px;line-height:30px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.tx{font-size:24px;line-height:28px;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 
-#loc{position:fixed;right:14px;top:calc(44vh - 58px);z-index:4}
-#loc[hidden]{display:none}
+#loc{position:fixed;right:12px;bottom:24px;z-index:4;transition:bottom .2s}
+body.sheet-open #loc{bottom:auto;top:calc(46vh - 52px)}
 
 /* Bottom Sheet Main */
-main{max-width:480px;margin:0 auto;padding:16px}
+main{max-width:460px;margin:0 auto;padding:14px}
 body.in{padding-bottom:0}
 body.in main{
-  position:relative;z-index:3;margin-top:44vh;max-width:none;min-height:60vh;
-  background:var(--bg);border-radius:28px 28px 0 0;border-top:1px solid var(--line);
-  box-shadow:0 -12px 40px rgba(0,0,0,.35);padding:12px 16px 40px;
+  position:relative;z-index:3;margin-top:46vh;max-width:none;min-height:56vh;
+  background:var(--bg);border-radius:24px 24px 0 0;border-top:1px solid var(--line);
+  box-shadow:0 -10px 36px rgba(0,0,0,.35);padding:10px 14px 36px;
 }
 body.in main::before{
-  content:"";display:block;width:42px;height:4px;border-radius:99px;
-  background:var(--mut);opacity:.35;margin:0 auto 14px;
+  content:"";display:block;width:36px;height:4px;border-radius:99px;
+  background:var(--mut);opacity:.35;margin:0 auto 12px;
 }
-body.in main>*{max-width:500px;margin-left:auto;margin-right:auto}
+body.in main>*{max-width:480px;margin-left:auto;margin-right:auto}
+body.in:not(.sheet-open) main{display:none}
 
 /* Cards */
 .card{
-  background:var(--card);border:1px solid var(--line);border-radius:20px;
-  padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:14px;margin-bottom:10px;box-shadow:var(--shadow);
 }
-.card.offer{border:1.5px solid var(--accent);box-shadow:0 0 0 4px var(--accent-glow),var(--shadow)}
-h2{font-size:16px;font-weight:700;letter-spacing:-.015em;margin-bottom:10px}
-.sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 4px 10px}
+.card.offer{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-glow),var(--shadow)}
+h2{font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.sec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 4px 8px}
 
 /* Auth Hero */
-.hero{text-align:center;padding:24px 0 20px}
+.hero{text-align:center;padding:20px 0 16px}
 .logo{
-  width:72px;height:72px;margin:0 auto 14px;border-radius:22px;
+  width:62px;height:62px;margin:0 auto 12px;border-radius:18px;
   background:linear-gradient(135deg,#facc15,#eab308);color:#0b0d11;
-  display:grid;place-items:center;box-shadow:0 12px 28px var(--accent-glow);
+  display:grid;place-items:center;box-shadow:0 10px 24px var(--accent-glow);
 }
-.logo svg{width:38px;height:38px}
-.hero h2{font-size:24px;font-weight:800;margin:0 0 4px}
+.logo svg{width:32px;height:32px}
+.hero h2{font-size:20px;font-weight:800;margin:0 0 3px}
 
 /* Inputs & Buttons */
 input,select{
-  width:100%;padding:14px 15px;border:1.5px solid var(--line);border-radius:14px;
-  font:inherit;background:var(--soft);color:var(--ink);margin-bottom:10px;
+  width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;
+  font:inherit;background:var(--soft);color:var(--ink);margin-bottom:8px;
   transition:border-color .15s,background .15s;
 }
 input:focus,select:focus{outline:none;border-color:var(--accent);background:var(--card)}
 .btn{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  width:100%;padding:15px;border:0;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:12px 14px;border:0;border-radius:12px;
   background:var(--accent);color:var(--accent-ink);
-  font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;
-  box-shadow:0 6px 20px var(--accent-glow);transition:transform .1s,opacity .15s;
+  font:inherit;font-weight:700;font-size:13.5px;text-decoration:none;cursor:pointer;
+  box-shadow:0 4px 16px var(--accent-glow);transition:transform .1s,opacity .15s;
 }
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.55}
-.btn.green{background:var(--g);color:#fff;box-shadow:0 6px 20px rgba(16,185,129,.28)}
+.btn.green{background:var(--g);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.25)}
 .btn.red{background:var(--r-soft);color:var(--r);box-shadow:none;border:1px solid rgba(239,68,68,.25)}
 .ghost{
-  display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--ink);
-  border:1px solid var(--line);border-radius:12px;padding:9px 13px;
-  font:inherit;font-size:13px;font-weight:600;text-decoration:none;margin:0 6px 10px 0;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;background:var(--soft);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:7px 11px;
+  font:inherit;font-size:12px;font-weight:600;text-decoration:none;margin:0 5px 8px 0;cursor:pointer;
 }
 .ghost:active{transform:scale(.97)}
 
 /* Tabs & Chips */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px}
-.tabs button{padding:11px;border-radius:11px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;cursor:pointer;transition:.15s}
-.tabs .on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:12px}
+.tabs button{padding:9px;border-radius:9px;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+.tabs .on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 
-.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.chip{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.chips{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.chip{padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .chip.on{border-color:var(--accent);background:var(--accent-glow);color:var(--ink)}
 
 /* Stats KPI */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat-i{background:var(--soft);border-radius:14px;padding:12px 8px;text-align:center}
-.stat-i b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);margin-bottom:2px}
+.stat-i{background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}
+.stat-i b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);margin-bottom:2px}
 .stat-i.hi b{color:var(--g)}
-.stat-i span{font-size:11.5px;color:var(--mut);font-weight:500}
+.stat-i span{font-size:11px;color:var(--mut);font-weight:500}
 
 /* Car Plate & Row */
-.car{display:flex;gap:12px;align-items:center}
-.car img{width:76px;height:56px;object-fit:cover;border-radius:12px;background:var(--soft);flex:none}
+.car{display:flex;gap:10px;align-items:center}
+.car img{width:68px;height:50px;object-fit:cover;border-radius:10px;background:var(--soft);flex:none}
 .plate{
-  display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;
-  background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;
-  font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;
+  background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;
+  font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
 }
 
 /* Route Visual */
-.route-box{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;background:var(--soft);border-radius:14px}
-.r-row{display:flex;align-items:flex-start;gap:10px;font-size:14px}
-.r-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.route-box{display:flex;flex-direction:column;gap:7px;margin:8px 0;padding:10px;background:var(--soft);border-radius:12px}
+.r-row{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+.r-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
 .r-dot.a{background:var(--g);box-shadow:0 0 0 3px var(--g-soft)}
-.r-dot.b{background:var(--accent);border-radius:3px;box-shadow:0 0 0 3px var(--accent-glow)}
-.r-lbl{font-size:11px;color:var(--mut);display:block;line-height:1.1;margin-bottom:2px}
+.r-dot.b{background:var(--accent);border-radius:2px;box-shadow:0 0 0 3px var(--accent-glow)}
+.r-lbl{font-size:10.5px;color:var(--mut);display:block;line-height:1.1;margin-bottom:1px}
 
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.price{font-size:20px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
-.mut{color:var(--mut);font-size:13px}
-.act{display:flex;gap:10px;margin-top:12px}.act>*{flex:1}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.price{font-size:17px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:12px}
+.act{display:flex;gap:8px;margin-top:10px}.act>*{flex:1}
 
 /* Status Badges */
-.st{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .st.pending,.st.offered,.st.searching{background:var(--accent-glow);color:var(--accent)}
 [data-theme=light] .st.pending,[data-theme=light] .st.offered,[data-theme=light] .st.searching{color:#854d0e}
 .st.accepted,.st.started{background:var(--g-soft);color:var(--g)}
@@ -194,50 +193,55 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
 .st.done{background:var(--soft);color:var(--mut)}
 .st.cancelled{background:var(--r-soft);color:var(--r)}
 
-.steps{display:flex;gap:5px;margin:12px 0}
-.steps span{flex:1;text-align:center;font-size:11px;padding-top:7px;border-top:3px solid var(--line);color:var(--mut);font-weight:500}
+.steps{display:flex;gap:4px;margin:10px 0}
+.steps span{flex:1;text-align:center;font-size:10.5px;padding-top:6px;border-top:3px solid var(--line);color:var(--mut);font-weight:500}
 .steps .on{border-color:var(--accent);color:var(--ink);font-weight:700}
 
-.hint{background:var(--accent-glow);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;font-weight:600}
-.est{background:var(--g-soft);color:var(--g);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
-.hist{padding:12px 0;border-top:1px solid var(--line)}
-.hist:first-of-type{border-top:0;padding-top:4px}
+.hint{background:var(--accent-glow);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12px;font-weight:600}
+.est{background:var(--g-soft);color:var(--g);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12.5px}
+.hist{padding:10px 0;border-top:1px solid var(--line)}
+.hist:first-of-type{border-top:0;padding-top:2px}
 
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:3px}
-.tile b{font-size:19px;font-weight:800;color:var(--g)}
-.bars{display:flex;gap:8px;align-items:flex-end;margin-top:14px;height:110px}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
-.col i{display:block;width:100%;background:linear-gradient(180deg,var(--accent),#eab308);border-radius:8px 8px 3px 3px}
-.col b{font-size:11px;font-weight:700}.col span{font-size:11px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:16px;font-weight:800;color:var(--g)}
+.bars{display:flex;gap:6px;align-items:flex-end;margin-top:12px;height:96px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.col i{display:block;width:100%;background:linear-gradient(180deg,var(--accent),#eab308);border-radius:6px 6px 2px 2px}
+.col b{font-size:10px;font-weight:700}.col span{font-size:10px;color:var(--mut)}
 
 /* Drawer */
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:20}#ov[hidden]{display:none}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:20}
 #drw{
-  position:fixed;top:0;bottom:0;left:0;width:min(82vw,310px);
+  position:fixed;top:0;bottom:0;left:0;width:min(80vw,290px);
   background:var(--card);color:var(--ink);z-index:21;
   transform:translateX(-105%);transition:transform .25s cubic-bezier(.4,0,.2,1);
-  display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 14px 20px;
-  border-right:1px solid var(--line);box-shadow:10px 0 40px rgba(0,0,0,.4);
+  display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 12px 18px;
+  border-right:1px solid var(--line);box-shadow:10px 0 36px rgba(0,0,0,.4);
 }
 #drw.open{transform:none}
-.dh{display:flex;gap:12px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.av{width:46px;height:46px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.dh{display:flex;gap:10px;align-items:center;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.av{width:42px;height:42px;border-radius:13px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
 #nav{flex:1}
 .mi{
-  display:flex;gap:12px;align-items:center;width:100%;padding:13px 12px;
-  border:0;border-radius:13px;background:none;color:var(--ink);
-  font:inherit;font-weight:500;text-align:left;margin-bottom:3px;cursor:pointer;
+  display:flex;gap:10px;align-items:center;width:100%;padding:11px 10px;
+  border:0;border-radius:11px;background:none;color:var(--ink);
+  font:inherit;font-size:13px;font-weight:500;text-align:left;margin-bottom:2px;cursor:pointer;
 }
 .mi.on{background:var(--soft);font-weight:700;color:var(--accent)}
 [data-theme=light] .mi.on{color:#0f172a}
 
+/* Language Switcher in Drawer */
+.lang-box{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:11px;margin:8px 0 6px}
+.lang-box button{padding:8px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.lang-box button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+
 #toast{
-  position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:14px;
+  position:fixed;left:14px;right:14px;bottom:20px;padding:12px 14px;border-radius:12px;
   background:#141820;color:#fff;border:1px solid rgba(255,255,255,.12);
-  font-weight:600;text-align:center;opacity:0;pointer-events:none;
+  font-size:12.5px;font-weight:600;text-align:center;opacity:0;pointer-events:none;
   transform:translateY(10px);transition:opacity .2s,transform .2s;z-index:30;
-  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
 }
 #toast.show{opacity:1;transform:none}
 #toast.bad{background:#991b1b;border-color:rgba(255,255,255,.15)}
@@ -276,8 +280,12 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
     <div><b id="dn"></b><div class="mut" id="dp"></div></div>
   </div>
   <nav id="nav"></nav>
+  <div class="lang-box">
+    <button id="lang-tk" data-lang="tk">🇹🇲 Türkmen</button>
+    <button id="lang-ru" data-lang="ru">🇷🇺 Русский</button>
+  </div>
   <button class="mi" id="thm"></button>
-  <button class="mi" data-a="out" style="color:var(--r)">🚪 Hasapdan çyk</button>
+  <button class="mi" id="logout-btn" data-a="out" style="color:var(--r)"></button>
 </aside>
 <div id="toast" role="status"></div>
 
@@ -286,27 +294,91 @@ input:focus,select:focus{outline:none;border-color:var(--accent);background:var(
 const B="https://www.gstatic.com/firebasejs/10.12.2/";
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Bilingual dictionary (Turkmen & Russian)
+let lang=localStorage.getItem("bt-lang")||"tk";
+const D={
+ tk:{
+  subtitle:"Balkan welaýatynyň çalt taksisi",login:"Giriş",signup:"Hasap aç",
+  namePh:"Adyňyz",roleP:"Men ýolagçy",roleD:"Men sürüji",phonePh:"Telefon: +993 6x xxxxxx",passPh:"Parol (iň az 6 simwol)",
+  driver:"Sürüji",passenger:"Ýolagçy",logout:"🚪 Hasapdan çyk",
+  dayMode:"☀️ Gündiz režimi",nightMode:"🌙 Gije režimi",
+  navHomeP:"Taksi çagyr",navHist:"Ýol taryhy",navHomeD:"Karta / Sargyt",navCar:"Maşynym",navEarn:"Girdeji",
+  whereTo:"Nirä gidýäris?",fromPh:"Nireden? (köçe, jaý)",toPh:"Nirä?",myLoc:"📍 Meniň ýerim",pickMap:"🗺 Kartadan saýla",
+  pickHint:"Ýokarky kartada barjak ýeriňi bas.",dist:"Aralyk",recPrice:"Maslahat baha",priceLbl:"Bahasy (manat)",
+  pricePh:"Ýa-da öz bahaňy ýaz",callTaxi:"Taksi çagyr",
+  from:"Nireden",to:"Nirä",openMap:"🗺 Kartada aç",destMap:"🏁 Barjak ýer",
+  yourOrder:"Sargydyň",price:"Baha",callDriver:"📞 Sürüjä jaň et",waitDisp:"Dispetçer size iň ýakyn taksini belleýänçä garaşyň.",
+  cancelOrder:"Sargydy ýatyr",rideDone:"Ýol tamamlandy",rateDriver:"sürüjini baha ber:",
+  steps:["Gözleg","Ýolda","Ýetdi","Ýol"],
+  st:{pending:"Dispetçer seredýär",offered:"Sürüjä ugradyldy",searching:"Sürüji gözlenýär",accepted:"Sürüji ýolda",arrived:"Sürüji ýetdi",started:"Ýolda",done:"Tamamlandy",cancelled:"Ýatyryldy"},
+  rating:"Reýting",rides:"Ýol",manat:"Manat",edit:"Üýtget",
+  curRide:"Häzirki ýol",callPass:"📞 Jaň et",releaseOrder:"Sargydy yzyna ber",
+  next:{accepted:"Men ýetdim",arrived:"Ýol başla",started:"Ýol tamamlandy"},
+  dispOffer:"🚕 Dispetçerden sargyt!",accept:"✅ Kabul et",reject:"❌ Ret et",openOrders:"Açyk sargytlar",takeOrder:"Kabul et",
+  noHist:"Heniz ýol ýok.",fillCar:"Maşyn maglumatyňy doldur",carSub:"Sargyt almak üçin ýolagçy seniň maşynyňy görmeli.",
+  carModel:"Maşynyň ady (mysal: Toyota Corolla)",carYear:"Ýyly (mysal: 2015)",carPlate:"Nomeri (mysal: BK 4383 BN)",
+  carPhoto:"📷 Maşynyň suraty",save:"Ýatda sakla",
+  earn:"Girdeji",today:"Şu gün",days7:"7 gün",thisMonth:"Şu aý",allTime:"Hemmesi",last7:"Soňky 7 gün",
+  wk:["Ýek","Duş","Siş","Çar","Pen","Ann","Şen"],
+  online:"Online",offline:"Offline",
+  onWay:"Ýol dowam edýär…",waitingYou:"Sürüji seni garaşýar",searchingLoc:"ýeri gözlenýär…",
+  sentToDisp:"Sargyt dispetçere iberildi!",newOfferNotif:"🚕 Dispetçerden size ýörite sargyt geldi!",newOpenNotif:"🚕 Täze açyk sargyt!",
+  passCancelled:"Ýolagçy sargydy ýatyrdy.",carSaved:"Maşyn maglumaty saklandy.",rated:"Sagbol! Bahaň ýazyldy.",
+  needFields:"Nireden, nirä we bahany ýaz.",needCar:"Ilki maşyn maglumatyňy doldur.",noGps:"GPS ýeri heniz tapylmady."
+ },
+ ru:{
+  subtitle:"Быстрое такси Балканского велаята",login:"Вход",signup:"Регистрация",
+  namePh:"Ваше имя",roleP:"Я пассажир",roleD:"Я водитель",phonePh:"Телефон: +993 6x xxxxxx",passPh:"Пароль (мин. 6 символов)",
+  driver:"Водитель",passenger:"Пассажир",logout:"🚪 Выйти",
+  dayMode:"☀️ Дневная тема",nightMode:"🌙 Ночная тема",
+  navHomeP:"Вызвать такси",navHist:"История поездок",navHomeD:"Карта / Заказ",navCar:"Моя машина",navEarn:"Доход",
+  whereTo:"Куда едем?",fromPh:"Откуда? (улица, дом)",toPh:"Куда?",myLoc:"📍 Моё место",pickMap:"🗺 На карте",
+  pickHint:"Нажмите на карте точку назначения.",dist:"Расстояние",recPrice:"Реком. цена",priceLbl:"Цена (манат)",
+  pricePh:"Или введите свою цену",callTaxi:"Вызвать такси",
+  from:"Откуда",to:"Куда",openMap:"🗺 На карте",destMap:"🏁 Точка Б",
+  yourOrder:"Ваш заказ",price:"Цена",callDriver:"📞 Позвонить водителю",waitDisp:"Ожидайте, диспетчер подбирает ближайшую машину.",
+  cancelOrder:"Отменить заказ",rideDone:"Поездка завершена",rateDriver:"оцените водителя:",
+  steps:["Поиск","Едет","На месте","В пути"],
+  st:{pending:"У диспетчера",offered:"Отправлено водителю",searching:"Поиск водителя",accepted:"Водитель в пути",arrived:"Водитель на месте",started:"В пути",done:"Завершён",cancelled:"Отменён"},
+  rating:"Рейтинг",rides:"Поездок",manat:"Манат",edit:"Изменить",
+  curRide:"Текущая поездка",callPass:"📞 Позвонить",releaseOrder:"Отказаться от заказа",
+  next:{accepted:"Я на месте",arrived:"Начать поездку",started:"Завершить поездку"},
+  dispOffer:"🚕 Заказ от диспетчера!",accept:"✅ Принять",reject:"❌ Отклонить",openOrders:"Открытые заказы",takeOrder:"Принять",
+  noHist:"Поездок пока нет.",fillCar:"Данные автомобиля",carSub:"Пассажир должен видеть вашу машину.",
+  carModel:"Марка авто (напр.: Toyota Corolla)",carYear:"Год (напр.: 2015)",carPlate:"Номер (напр.: BK 4383 BN)",
+  carPhoto:"📷 Фото машины",save:"Сохранить",
+  earn:"Доход",today:"Сегодня",days7:"7 дней",thisMonth:"Этот месяц",allTime:"Всего",last7:"Последние 7 дней",
+  wk:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],
+  online:"На линии",offline:"Офлайн",
+  onWay:"Поездка продолжается…",waitingYou:"Водитель вас ожидает",searchingLoc:"поиск GPS…",
+  sentToDisp:"Заказ отправлен диспетчеру!",newOfferNotif:"🚕 Вам поступил заказ от диспетчера!",newOpenNotif:"🚕 Новый открытый заказ!",
+  passCancelled:"Пассажир отменил заказ.",carSaved:"Данные машины сохранены.",rated:"Спасибо! Оценка сохранена.",
+  needFields:"Укажите откуда, куда и цену.",needCar:"Сначала заполните данные машины.",noGps:"GPS ещё не определён."
+ }
+};
+const T=k=>D[lang][k]||D.tk[k]||k;
+
 function toast(m,bad){const t=$("#toast");t.textContent=m;t.className=bad?"bad show":"show";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",4500)}
 const digits=p=>{let d=String(p).replace(/\D/g,"");if(d.length===8&&d[0]==="6")d="993"+d;return d};
 const mail=p=>digits(p)+"@balkantaxi.app";
-const ERR={"auth/email-already-in-use":"Bu telefon belgi öň hasaba alnypdyr. «Giriş» bölümine geç.","auth/invalid-credential":"Telefon ýa-da parol ýalňyş.","auth/wrong-password":"Parol ýalňyş.","auth/user-not-found":"Bu telefon bilen hasap ýok. «Hasap aç» bas.","auth/weak-password":"Parol iň az 6 simwol bolmaly.","auth/invalid-email":"Telefon belgi nädogry. Mysal: +993 64 190268","auth/network-request-failed":"Internet ýok ýa-da VPN päsgel berýär.","auth/too-many-requests":"Gaty köp synanyşyk. Birneme garaşyp gaýtadan synap gör.","permission-denied":"Firestore rules rugsat bermeýär. Firebase-de Rules bölümini täzeden Publish et."};
-const msg=e=>ERR[e.code]||"Ýalňyşlyk: "+(e.code||e.message);
-const ST={pending:"Dispetçer seredýär",offered:"Sürüjä ugradyldy",searching:"Sürüji gözlenýär",accepted:"Sürüji ýolda",arrived:"Sürüji ýetdi",started:"Ýolda",done:"Tamamlandy",cancelled:"Ýatyryldy"};
+const ERR={"auth/email-already-in-use":"Bu telefon belgi öň hasaba alnypdyr / Номер уже зарегистрирован.","auth/invalid-credential":"Telefon ýa-da parol ýalňyş / Неверный телефон или пароль.","auth/wrong-password":"Parol ýalňyş / Неверный пароль.","auth/user-not-found":"Hasap tapylmady / Аккаунт не найден.","auth/weak-password":"Parol iň az 6 simwol / Пароль мин. 6 символов.","auth/invalid-email":"Telefon belgi nädogry / Неверный номер.","auth/network-request-failed":"Internet ýok / Нет интернета.","permission-denied":"Firestore rules rugsat bermeýär."};
+const msg=e=>ERR[e.code]||"Error: "+(e.code||e.message);
 const waiting=o=>["pending","offered","searching"].includes(o.status);
 const withDriver=o=>["accepted","arrived","started"].includes(o.status);
 const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
 const cap=s=>String(s||"").replace(/\b\w/g,c=>c.toUpperCase());
 const route=o=>`<div class="route-box">
-  <div class="r-row"><span class="r-dot a"></span><div><span class="r-lbl">Nireden</span><b>${esc(o.from)}</b></div></div>
-  <div class="r-row"><span class="r-dot b"></span><div><span class="r-lbl">Nirä</span><b>${esc(o.to)}</b></div></div>
-  ${o.km?`<div class="mut" style="padding-left:20px">Aralyk: <b>${esc(o.km)} km</b></div>`:""}
+  <div class="r-row"><span class="r-dot a"></span><div><span class="r-lbl">${T("from")}</span><b>${esc(o.from)}</b></div></div>
+  <div class="r-row"><span class="r-dot b"></span><div><span class="r-lbl">${T("to")}</span><b>${esc(o.to)}</b></div></div>
+  ${o.km?`<div class="mut" style="padding-left:16px">${T("dist")}: <b>${esc(o.km)} km</b></div>`:""}
 </div>`;
-const mapB=o=>o.toLat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.toLat},${o.toLng}" target="_blank" rel="noopener">🏁 Barjak ýer</a>`:"";
-const mapA=o=>o.lat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" rel="noopener">🗺 Kartada aç</a>`:"";
+const mapB=o=>o.toLat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.toLat},${o.toLng}" target="_blank" rel="noopener">${T("destMap")}</a>`:"";
+const mapA=o=>o.lat!=null?`<a class="ghost" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" rel="noopener">${T("openMap")}</a>`:"";
 
 const SUN=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
 const MOON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-const themeLabel=()=>document.documentElement.dataset.theme==="dark"?"☀️ Gündiz režimi":"🌙 Gije režimi";
+const themeLabel=()=>document.documentElement.dataset.theme==="dark"?T("dayMode"):T("nightMode");
 function applyTheme(t){
   document.documentElement.dataset.theme=t;
   try{localStorage.setItem("bt-theme",t)}catch{}
@@ -324,13 +396,19 @@ async function start(){
  if(!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey+cfg.appId)){app.innerHTML=`<div class="card"><h2>Firebase sazlanmady</h2><p class="mut">firebase-config.js faýlynda apiKey we appId ýok.</p></div>`;return}
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,runTransaction,serverTimestamp,increment}=F;
- let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,editCar=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={};
+ let map,pos=null,pins=[],curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={};
  let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:""},loc=null,orders=[],open=[],mine=[];
- const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;editCar=false;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
+ const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};dest=null;picking=false;if(destPin){destPin.remove();destPin=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
  const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"5.0";
+
+ const setSheet=isOpen=>{
+   document.body.classList.toggle("sheet-open",!!isOpen);
+   if(map)setTimeout(()=>map.invalidateSize(),60);
+ };
+
  const head=()=>{
    $("#mb").hidden=!me;
    if(!me)drawer(false);
@@ -338,6 +416,7 @@ async function start(){
    $("#loc").hidden=!me;
    $("#tog").hidden=!(me&&me.role==="driver");
    $("#brand-pill").hidden=!(me&&me.role!=="driver");
+   if(me&&me.role==="driver")$("#tl").textContent=online?T("online"):T("offline");
  };
 
  function initMap(){
@@ -357,22 +436,26 @@ async function start(){
    const t=Date.now();
    if(me&&me.role==="driver"&&online&&!curAct&&t-lastU>10000){lastU=t;updateDoc(doc(db,"users",me.id),{lat:pos.lat,lng:pos.lng,ts:t,online:true}).catch(()=>{})}
    if(me&&curAct&&withDriver(curAct)&&t-lastW>6000){lastW=t;updateDoc(doc(db,"orders",curAct.id),me.role==="driver"?{dLat:pos.lat,dLng:pos.lng}:{pLat:pos.lat,pLng:pos.lng}).catch(()=>{})}
-  },()=>toast("Ýer rugsady berilmedi. Brauzerde Location rugsat ber.",true),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  },()=>toast("Location rugsat ber / Разрешите GPS.",true),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
  }
- function centerMe(){if(!map||!pos)return;map.setView([pos.lat,pos.lng],16,{animate:false});map.panBy([0,Math.round(innerHeight*.24)],{animate:false})}
+ function centerMe(){
+  if(!map||!pos)return;
+  map.setView([pos.lat,pos.lng],16,{animate:false});
+  if(document.body.classList.contains("sheet-open"))map.panBy([0,Math.round(innerHeight*.22)],{animate:false});
+ }
  const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
- const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" ýeri gözlenýär…";const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" (~"+Math.max(1,Math.round(d*2))+" min)"};
- const icon=e=>L.divIcon({html:e,className:"tx",iconSize:[30,30]});
+ const away=(who,lat,lng)=>{if(!pos||lat==null)return who+" "+T("searchingLoc");const d=km([pos.lat,pos.lng],[lat,lng]);return who+" "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" (~"+Math.max(1,Math.round(d*2))+" min)"};
+ const icon=e=>L.divIcon({html:e,className:"tx",iconSize:[28,28]});
  function setPins(list,other,flag){
   if(!map)return;
   pins.forEach(x=>x.remove());pins=[];
-  list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" manat</b>"))});
+  list.forEach(o=>{if(o.lat!=null)pins.push(L.marker([o.lat,o.lng]).addTo(map).bindPopup(esc(o.from)+" → "+esc(o.to)+"<br><b>"+esc(o.price)+" TMT</b>"))});
   if(flag)pins.push(L.marker(flag,{icon:icon("🏁")}).addTo(map));
   if(other){
    pins.push(L.marker(other.p,{icon:icon(other.e)}).addTo(map));
    if(pos){
     pins.push(L.polyline([other.p,[pos.lat,pos.lng]],{color:"#facc15",weight:4,dashArray:"8 8"}).addTo(map));
-    if(!fitted){fitted=true;map.fitBounds([other.p,[pos.lat,pos.lng]],{paddingTopLeft:[40,80],paddingBottomRight:[40,Math.round(innerHeight*.54)+20],maxZoom:17})}
+    if(!fitted){fitted=true;map.fitBounds([other.p,[pos.lat,pos.lng]],{paddingTopLeft:[40,80],paddingBottomRight:[40,Math.round(innerHeight*.52)+20],maxZoom:17})}
    }
   }else fitted=false;
  }
@@ -384,46 +467,59 @@ async function start(){
  setInterval(drawCars,15000);
  function toggleOnline(){
   if(!me||me.role!=="driver")return;
-  if(!online&&!pos)return toast("GPS ýeri heniz tapylmady. Location rugsadyny barla.",true);
-  online=!online;$("#tog").className="pill"+(online?" on":"");$("#tl").textContent=online?"Online":"Offline";
+  if(!online&&!pos)return toast(T("noGps"),true);
+  online=!online;$("#tog").className="pill"+(online?" on":"");$("#tl").textContent=online?T("online"):T("offline");
   updateDoc(doc(db,"users",me.id),online?{online:true,lat:pos.lat,lng:pos.lng,ts:Date.now()}:{online:false}).catch(fail);
   renderD();
  }
  const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)});
  function carForm(){
   const c=me.car||{},ph=pendingPhoto||myPhoto;
-  return `<div class="card"><h2>${me.car?"Maşynym":"Maşyn maglumatyňy doldur"}</h2>${me.car?"":`<p class="mut" style="margin-bottom:12px">Sargyt almak üçin ýolagçy seniň maşynyňy görmeli.</p>`}
-  <form id="cf"><input id="cm" placeholder="Maşynyň ady (mysal: Toyota Corolla)" value="${esc(draft.cm??c.model??"")}" required>
-  <input id="cy" type="number" inputmode="numeric" placeholder="Ýyly (mysal: 2015)" value="${esc(draft.cy??c.year??"")}" required>
-  <input id="cn" placeholder="Nomeri (mysal: BK 4383 BN)" value="${esc(draft.cn??c.plate??"")}">
-  <div class="car" style="margin-bottom:14px"><img id="pv" alt="" ${ph?`src="${ph}"`:""}><label class="ghost" style="margin:0">📷 Maşynyň suraty<input id="cp" type="file" accept="image/*" hidden></label></div>
-  <button class="btn">Ýatda sakla</button></form></div>`;
+  return `<div class="card"><h2>${me.car?T("navCar"):T("fillCar")}</h2>${me.car?"":`<p class="mut" style="margin-bottom:10px">${T("carSub")}</p>`}
+  <form id="cf"><input id="cm" placeholder="${T("carModel")}" value="${esc(draft.cm??c.model??"")}" required>
+  <input id="cy" type="number" inputmode="numeric" placeholder="${T("carYear")}" value="${esc(draft.cy??c.year??"")}" required>
+  <input id="cn" placeholder="${T("carPlate")}" value="${esc(draft.cn??c.plate??"")}">
+  <div class="car" style="margin-bottom:12px"><img id="pv" alt="" ${ph?`src="${ph}"`:""}><label class="ghost" style="margin:0">${T("carPhoto")}<input id="cp" type="file" accept="image/*" hidden></label></div>
+  <button class="btn">${T("save")}</button></form></div>`;
  }
  async function saveCar(){
   const car={model:$("#cm").value.trim(),year:Number($("#cy").value),plate:$("#cn").value.trim().toUpperCase()};
-  if(!car.model||!(car.year>1950))return toast("Maşynyň adyny we ýylyny ýaz.",true);
+  if(!car.model||!(car.year>1950))return toast(T("needCar"),true);
   try{
    await updateDoc(doc(db,"users",me.id),{car});
    if(pendingPhoto){await setDoc(doc(db,"photos",me.id),{data:pendingPhoto});myPhoto=pendingPhoto;pendingPhoto=null}
-   editCar=false;tab="home";draft.cm=draft.cy=draft.cn=undefined;toast("Maşyn maglumaty saklandy.");renderD();
+   tab="home";draft.cm=draft.cy=draft.cn=undefined;toast(T("carSaved"));renderD();
   }catch(e){fail(e)}
  }
- const NAVP=[["home","🚕","Taksi çagyr"],["hist","🕘","Ýol taryhy"]],NAVD=[["home","📋","Sargytlar"],["car","🚗","Maşynym"],["earn","💰","Girdeji"],["hist","🕘","Ýol taryhy"]];
+
  function drawer(o){$("#drw").classList.toggle("open",o);$("#ov").hidden=!o}
  function fillMenu(){
   $("#av").textContent=((me.name||"?").trim()[0]||"?").toUpperCase();
-  $("#dn").textContent=me.name;$("#dp").textContent=(me.role==="driver"?"Sürüji • ":"Ýolagçy • ")+me.phone;
-  $("#nav").innerHTML=(me.role==="driver"?NAVD:NAVP).map(([k,i,t])=>`<button class="mi ${tab===k?"on":""}" data-t="${k}">${i} ${t}</button>`).join("");
+  $("#dn").textContent=me.name;$("#dp").textContent=(me.role==="driver"?T("driver"):T("passenger"))+" • "+me.phone;
+  const navItems=me.role==="driver"
+   ?[["home","🗺",T("navHomeD")],["car","🚗",T("navCar")],["earn","💰",T("navEarn")],["hist","🕘",T("navHist")]]
+   :[["home","🚕",T("navHomeP")],["hist","🕘",T("navHist")]];
+  $("#nav").innerHTML=navItems.map(([k,i,t])=>`<button class="mi ${tab===k?"on":""}" data-t="${k}">${i} ${t}</button>`).join("");
+  $("#lang-tk").classList.toggle("on",lang==="tk");
+  $("#lang-ru").classList.toggle("on",lang==="ru");
   $("#thm").innerHTML=themeLabel();
+  $("#logout-btn").textContent=T("logout");
  }
  $("#mb").onclick=()=>{if(me){fillMenu();drawer(true)}};
  $("#ov").onclick=()=>drawer(false);
  $("#drw").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.t){tab=b.dataset.t;drawer(false);scrollTo(0,0);me.role==="driver"?renderD():renderP()}
+  if(b.dataset.lang){
+   lang=b.dataset.lang;
+   try{localStorage.setItem("bt-lang",lang)}catch{}
+   fillMenu();head();
+   if(me){me.role==="driver"?renderD():renderP()}else authView();
+  }
+  else if(b.dataset.t){tab=b.dataset.t;drawer(false);scrollTo(0,0);me.role==="driver"?renderD():renderP()}
   else if(b.id==="thm")flip();
   else if(b.dataset.a==="out"){drawer(false);ACT.out()}
  });
+
  const TARIFF={base:5,perKm:2,min:5};
  let actx;
  document.addEventListener("click",()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}},{once:true});
@@ -437,33 +533,34 @@ async function start(){
   picking=false;dest={lat:ll.lat,lng:ll.lng};
   if(destPin)destPin.remove();
   destPin=L.marker(ll,{icon:icon("🏁")}).addTo(map);
-  if(!pos){renderP();return toast("GPS ýeriň heniz tapylmady.",true)}
-  toast("Aralyk hasaplanýar…");
+  if(!pos){renderP();return toast(T("noGps"),true)}
   const k=await roadKm([pos.lat,pos.lng],[dest.lat,dest.lng]);
   draft.km=k.toFixed(1);draft.pr=String(Math.max(TARIFF.min,Math.round(TARIFF.base+TARIFF.perKm*k)));
-  if(!draft.to)draft.to="Kartadan saýlanan nokat";
-  renderP();toast("Aralyk "+draft.km+" km, baha "+draft.pr+" manat.");
+  if(!draft.to)draft.to=lang==="ru"?"Точка на карте":"Kartadan saýlanan nokat";
+  renderP();
  }
  function earnCard(){
-  const D=864e5,n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),
+  const D8=864e5,n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),m0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),
    rows=mine.filter(o=>o.status==="done").map(o=>({t:o.completedAt?.toMillis?.()??ts(o),p:Number(o.price||0)})),
    S=a=>rows.filter(r=>r.t>=a).reduce((s,r)=>s+r.p,0),C=a=>rows.filter(r=>r.t>=a).length,
-   days=[...Array(7)].map((_,i)=>{const a=d0-(6-i)*D;return{l:["Ýek","Duş","Siş","Çar","Pen","Ann","Şen"][new Date(a).getDay()],v:rows.filter(r=>r.t>=a&&r.t<a+D).reduce((s,r)=>s+r.p,0)}}),
+   wk=T("wk"),
+   days=[...Array(7)].map((_,i)=>{const a=d0-(6-i)*D8;return{l:wk[new Date(a).getDay()],v:rows.filter(r=>r.t>=a&&r.t<a+D8).reduce((s,r)=>s+r.p,0)}}),
    mx=Math.max(1,...days.map(d=>d.v)),
-   T=(t,a)=>`<div class="tile"><span class="mut">${t}</span><b>${S(a)} TMT</b><span class="mut">${C(a)} ýol</span></div>`;
-  return `<div class="card"><h2>Girdeji</h2><div class="tiles">${T("Şu gün",d0)}${T("7 gün",d0-6*D)}${T("Şu aý",m0)}${T("Hemmesi",0)}</div></div><div class="card"><h2>Soňky 7 gün</h2><div class="bars">${days.map(d=>`<div class="col"><b>${d.v||""}</b><i style="height:${Math.round(d.v/mx*75)+4}px"></i><span>${d.l}</span></div>`).join("")}</div></div>`;
+   Tile=(t,a)=>`<div class="tile"><span class="mut">${t}</span><b>${S(a)} TMT</b><span class="mut">${C(a)} ${T("rides").toLowerCase()}</span></div>`;
+  return `<div class="card"><h2>${T("earn")}</h2><div class="tiles">${Tile(T("today"),d0)}${Tile(T("days7"),d0-6*D8)}${Tile(T("thisMonth"),m0)}${Tile(T("allTime"),0)}</div></div><div class="card"><h2>${T("last7")}</h2><div class="bars">${days.map(d=>`<div class="col"><b>${d.v||""}</b><i style="height:${Math.round(d.v/mx*68)+4}px"></i><span>${d.l}</span></div>`).join("")}</div></div>`;
  }
  function authView(mode="in"){
+  setSheet(false);
   const up=mode==="up";
   app.innerHTML=`<div class="hero">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M9 7V5h6v2"/></svg></div>
-    <h2>Balkan Taxi</h2><p class="mut">Balkan welaýatynyň çalt taksisi</p>
+    <h2>Balkan Taxi</h2><p class="mut">${T("subtitle")}</p>
   </div>
-  <div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">Giriş</button><button data-a="mode" data-m="up" class="${up?"on":""}">Hasap aç</button></div>
-  <form id="af">${up?`<input id="nm" placeholder="Adyňyz" autocomplete="name" required><select id="rl"><option value="passenger">Men ýolagçy</option><option value="driver">Men sürüji</option></select>`:""}
-  <input id="ph" type="tel" placeholder="Telefon: +993 6x xxxxxx" autocomplete="tel" required>
-  <input id="pw" type="password" placeholder="Parol (iň az 6 simwol)" minlength="6" autocomplete="${up?"new-password":"current-password"}" required>
-  <button class="btn" id="go">${up?"Hasap aç":"Giriş"}</button></form></div>`;
+  <div class="card"><div class="tabs"><button data-a="mode" data-m="in" class="${up?"":"on"}">${T("login")}</button><button data-a="mode" data-m="up" class="${up?"on":""}">${T("signup")}</button></div>
+  <form id="af">${up?`<input id="nm" placeholder="${T("namePh")}" autocomplete="name" required><select id="rl"><option value="passenger">${T("roleP")}</option><option value="driver">${T("roleD")}</option></select>`:""}
+  <input id="ph" type="tel" placeholder="${T("phonePh")}" autocomplete="tel" required>
+  <input id="pw" type="password" placeholder="${T("passPh")}" minlength="6" autocomplete="${up?"new-password":"current-password"}" required>
+  <button class="btn" id="go">${up?T("signup"):T("login")}</button></form></div>`;
   $("#af").onsubmit=async ev=>{
    ev.preventDefault();const b=$("#go");b.disabled=true;
    try{
@@ -481,86 +578,92 @@ async function start(){
  }
 
  function profileView(u){
-  app.innerHTML=`<div class="card"><h2>Profiliňi doldur</h2><p class="mut" style="margin-bottom:12px">Hasabyň bar, ýöne ady we roly ýazylmadyk.</p>
-  <form id="pf"><input id="nm" placeholder="Adyňyz" required><select id="rl"><option value="passenger">Men ýolagçy</option><option value="driver">Men sürüji</option></select><button class="btn">Dowam et</button></form></div>`;
+  setSheet(false);
+  app.innerHTML=`<div class="card"><h2>Profil</h2>
+  <form id="pf"><input id="nm" placeholder="${T("namePh")}" required><select id="rl"><option value="passenger">${T("roleP")}</option><option value="driver">${T("roleD")}</option></select><button class="btn">${T("save")}</button></form></div>`;
   $("#pf").onsubmit=async ev=>{ev.preventDefault();
    try{await setDoc(doc(db,"users",u.uid),{name:$("#nm").value.trim(),role:$("#rl").value,phone:"+"+(u.email||"").split("@")[0],ratingSum:0,ratingCount:0,createdAt:serverTimestamp()});enter(u)}catch(e){fail(e)}};
  }
 
  function histCard(l){
-  return l.length?`<div class="card"><h2>Ýol taryhy</h2>${l.slice(0,30).map(o=>`<div class="hist"><div class="row"><b>${esc(o.from)} → ${esc(o.to)}</b><span class="st ${o.status}">${ST[o.status]||o.status}</span></div><div class="row mut" style="margin-top:4px"><span>${esc(o.price)} manat</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card"><h2>Ýol taryhy</h2><p class="mut">Heniz ýol ýok.</p></div>`;
+  const stMap=T("st");
+  return l.length?`<div class="card"><h2>${T("navHist")}</h2>${l.slice(0,30).map(o=>`<div class="hist"><div class="row"><b>${esc(o.from)} → ${esc(o.to)}</b><span class="st ${o.status}">${stMap[o.status]||o.status}</span></div><div class="row mut" style="margin-top:3px"><span>${esc(o.price)} TMT</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card"><h2>${T("navHist")}</h2><p class="mut">${T("noHist")}</p></div>`;
  }
 
  function renderP(){
+  setSheet(true);
+  const stMap=T("st");
   const act=orders.find(o=>waiting(o)||withDriver(o)),
    rt=orders.find(o=>o.status==="done"&&!o.rating);
   curAct=act||null;
-  if(act){const q=lastSt[act.id];if(q&&q!==act.status){if(withDriver(act))notify("🚕 "+ST[act.status]);else if(q==="accepted"&&waiting(act))notify("Sürüji ýatyrdy, täze sürüji gözlenýär.")}lastSt[act.id]=act.status}
+  if(act){const q=lastSt[act.id];if(q&&q!==act.status){if(withDriver(act))notify("🚕 "+stMap[act.status])}lastSt[act.id]=act.status}
   const idx={pending:0,offered:0,searching:0,accepted:1,arrived:2,started:3};
   let h="";
   if(tab==="hist")h=histCard(orders.filter(o=>o!==act));
   else if(act){
-   const line=act.status==="started"?"Ýol dowam edýär…":act.status==="arrived"?"Sürüji seni garaşýar":away("Sürüji",act.dLat,act.dLng);
-   h=`<div class="card"><div class="row"><h2>Sargydyň</h2><span class="st ${act.status}">${ST[act.status]||act.status}</span></div>
-   <div class="steps">${["Gözleg","Ýolda","Ýetdi","Ýol"].map((t,i)=>`<span class="${i<=(idx[act.status]??0)?"on":""}">${t}</span>`).join("")}</div>${route(act)}<div class="row"><span class="mut">Baha</span><span class="price">${esc(act.price)} TMT</span></div>`;
-   if(withDriver(act))h+=`<div class="car" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(cap(act.driverCar))}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="plate">${esc(act.driverPlate)}</span><br>`:""}<span class="mut" style="display:inline-block;margin-top:4px">${esc(act.driverName)} ★ ${esc(act.driverRate||"5.0")}</span></div></div><p style="margin-top:10px"><b>🚕 ${line}</b></p><div class="act"><a class="btn green" href="tel:${esc(act.driverPhone)}">📞 Sürüjä jaň et</a></div>`;
-   else h+=`<p class="mut" style="margin-top:10px">Dispetçer size iň ýakyn taksini belleýänçä garaşyň.</p>`;
-   if(act.status!=="started")h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">Sargydy ýatyr</button></div>`;
+   const line=act.status==="started"?T("onWay"):act.status==="arrived"?T("waitingYou"):away(T("driver"),act.dLat,act.dLng);
+   h=`<div class="card"><div class="row"><h2>${T("yourOrder")}</h2><span class="st ${act.status}">${stMap[act.status]||act.status}</span></div>
+   <div class="steps">${T("steps").map((t,i)=>`<span class="${i<=(idx[act.status]??0)?"on":""}">${t}</span>`).join("")}</div>${route(act)}<div class="row"><span class="mut">${T("price")}</span><span class="price">${esc(act.price)} TMT</span></div>`;
+   if(withDriver(act))h+=`<div class="car" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">${act.driverPhoto?`<img src="${act.driverPhoto}" alt="">`:""}<div><b>${esc(cap(act.driverCar))}</b>, ${esc(act.driverYear)}<br>${act.driverPlate?`<span class="plate">${esc(act.driverPlate)}</span><br>`:""}<span class="mut" style="display:inline-block;margin-top:3px">${esc(act.driverName)} ★ ${esc(act.driverRate||"5.0")}</span></div></div><p style="margin-top:8px"><b>🚕 ${line}</b></p><div class="act"><a class="btn green" href="tel:${esc(act.driverPhone)}">${T("callDriver")}</a></div>`;
+   else h+=`<p class="mut" style="margin-top:8px">${T("waitDisp")}</p>`;
+   if(act.status!=="started")h+=`<div class="act"><button class="btn red" data-a="cancel" data-id="${act.id}">${T("cancelOrder")}</button></div>`;
    h+=`</div>`;
   }else if(rt){
-   h=`<div class="card"><h2>Ýol tamamlandy</h2><p class="mut" style="margin-bottom:12px">${esc(rt.driverName)} sürüjini baha ber:</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
+   h=`<div class="card"><h2>${T("rideDone")}</h2><p class="mut" style="margin-bottom:10px">${esc(rt.driverName)} — ${T("rateDriver")}</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
   }else{
-   h=`<div class="card"><h2>Nirä gidýäris?</h2>
-   <input id="fr" placeholder="Nireden? (köçe, jaý)" value="${esc(draft.fr)}">
-   <input id="to" placeholder="Nirä?" value="${esc(draft.to)}">
-   <div style="margin-bottom:6px"><button class="ghost" data-a="gps">📍 Meniň ýerim</button><button class="ghost" data-a="pick">🗺 Kartadan saýla</button></div>
-   ${picking?`<p class="hint">Ýokarky kartada barjak ýeriňi bas.</p>`:""}
-   ${draft.km?`<p class="est">Aralyk: <b>${esc(draft.km)} km</b> • Maslahat baha: <b>${esc(draft.pr)} TMT</b></p>`:""}
-   <div class="mut" style="margin-bottom:8px">Bahasy (manat)</div>
+   h=`<div class="card"><h2>${T("whereTo")}</h2>
+   <input id="fr" placeholder="${T("fromPh")}" value="${esc(draft.fr)}">
+   <input id="to" placeholder="${T("toPh")}" value="${esc(draft.to)}">
+   <div style="margin-bottom:4px"><button class="ghost" data-a="gps">${T("myLoc")}</button><button class="ghost" data-a="pick">${T("pickMap")}</button></div>
+   ${picking?`<p class="hint">${T("pickHint")}</p>`:""}
+   ${draft.km?`<p class="est">${T("dist")}: <b>${esc(draft.km)} km</b> • ${T("recPrice")}: <b>${esc(draft.pr)} TMT</b></p>`:""}
+   <div class="mut" style="margin-bottom:6px">${T("priceLbl")}</div>
    <div class="chips">${[5,8,10,15,20].map(p=>`<button class="chip ${String(draft.pr)===String(p)?"on":""}" data-a="chip" data-p="${p}">${p} TMT</button>`).join("")}</div>
-   <input id="pr" type="number" inputmode="decimal" min="1" placeholder="Ýa-da öz bahaňy ýaz" value="${esc(draft.pr)}">
-   <button class="btn" data-a="order">Taksi çagyr</button></div>`;
+   <input id="pr" type="number" inputmode="decimal" min="1" placeholder="${T("pricePh")}" value="${esc(draft.pr)}">
+   <button class="btn" data-a="order">${T("callTaxi")}</button></div>`;
   }
   app.innerHTML=h;
   setPins(act&&waiting(act)?[act]:[],act&&withDriver(act)&&act.dLat!=null?{p:[act.dLat,act.dLng],e:"🚕"}:null,act&&act.toLat!=null?[act.toLat,act.toLng]:null);
  }
 
  function renderD(){
-  mine.forEach(o=>{const q=lastSt[o.id];if(q&&q!==o.status&&o.status==="cancelled")notify("Ýolagçy sargydy ýatyrdy.");lastSt[o.id]=o.status});
+  const stMap=T("st"),nextMap=T("next");
+  mine.forEach(o=>{const q=lastSt[o.id];if(q&&q!==o.status&&o.status==="cancelled")notify(T("passCancelled"));lastSt[o.id]=o.status});
   const act=mine.find(withDriver),offer=mine.find(o=>o.status==="offered"),done=mine.filter(o=>o.status==="done"),
    sum=done.reduce((s,o)=>s+Number(o.price||0),0);
   curAct=act||null;
-  const stat=`<div class="card" style="padding:12px"><div class="stats">
-    <div class="stat-i"><b>★ ${avg(me)}</b><span>Reýting</span></div>
-    <div class="stat-i"><b>${done.length}</b><span>Ýol</span></div>
-    <div class="stat-i hi"><b>${sum}</b><span>Manat</span></div>
+  const stat=`<div class="card" style="padding:10px"><div class="stats">
+    <div class="stat-i"><b>★ ${avg(me)}</b><span>${T("rating")}</span></div>
+    <div class="stat-i"><b>${done.length}</b><span>${T("rides")}</span></div>
+    <div class="stat-i hi"><b>${sum}</b><span>${T("manat")}</span></div>
   </div></div>`;
-  const NEXT={accepted:["arrived","Men ýetdim"],arrived:["started","Ýol başla"],started:["done","Ýol tamamlandy"]};
-  let h="";
+  const NEXT={accepted:["arrived",nextMap.accepted],arrived:["started",nextMap.arrived],started:["done",nextMap.started]};
+
+  let h="",showSheet=true;
   if(tab==="hist")h=stat+histCard(mine.filter(o=>o!==act&&o!==offer));
   else if(tab==="earn")h=earnCard();
   else if(tab==="car"||!me.car)h=carForm();
   else{
-   h=stat+`<div class="card"><div class="car">${myPhoto?`<img src="${myPhoto}" alt="">`:""}<div style="flex:1"><b>${esc(cap(me.car.model))}</b> <span class="mut">• ${esc(me.car.year)}</span><br>${me.car.plate?`<span class="plate">${esc(me.car.plate)}</span>`:""}</div><button class="ghost" style="margin:0" data-a="editcar">Üýtget</button></div></div>`;
+   // Home tab for Driver: ONLY show bottom sheet when there is an active ride, an offer from dispatcher, or open orders while online!
    if(act){
-    const [ns,nl]=NEXT[act.status],line=act.status==="started"?"Ýol dowam edýär…":away("Ýolagçy",act.pLat??act.lat,act.pLng??act.lng);
-    h+=`<div class="card offer"><div class="row"><h2>Häzirki ýol</h2><span class="st ${act.status}">${ST[act.status]}</span></div>
+    const [ns,nl]=NEXT[act.status],line=act.status==="started"?T("onWay"):away(T("passenger"),act.pLat??act.lat,act.pLng??act.lng);
+    h=`<div class="card offer"><div class="row"><h2>${T("curRide")}</h2><span class="st ${act.status}">${stMap[act.status]}</span></div>
     <div class="row" style="margin-bottom:4px"><b>👤 ${esc(act.passengerName)}</b><span class="price">${esc(act.price)} TMT</span></div>
-    ${route(act)}<p style="margin:8px 0 10px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
-    <div class="act"><a class="btn green" href="tel:${esc(act.passengerPhone)}">📞 Jaň et</a></div>
+    ${route(act)}<p style="margin:6px 0 8px"><b>🙋 ${line}</b></p>${mapA(act)}${mapB(act)}
+    <div class="act"><a class="btn green" href="tel:${esc(act.passengerPhone)}">${T("callPass")}</a></div>
     <div class="act"><button class="btn" ${ns==="done"?'data-a="done"':'data-a="stage" data-s="'+ns+'"'} data-id="${act.id}">${nl}</button></div>
-    ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">Sargydy yzyna ber</button></div>`:""}</div>`;
+    ${act.status!=="started"?`<div class="act"><button class="btn red" data-a="release" data-id="${act.id}">${T("releaseOrder")}</button></div>`:""}</div>`;
    }else if(offer){
-    h+=`<div class="card offer"><div class="row"><h2>🚕 Dispetçerden sargyt!</h2><span class="price">${esc(offer.price)} TMT</span></div>
+    h=`<div class="card offer"><div class="row"><h2>${T("dispOffer")}</h2><span class="price">${esc(offer.price)} TMT</span></div>
     <p><b>👤 ${esc(offer.passengerName)}</b></p>${route(offer)}${mapA(offer)}${mapB(offer)}
-    <div class="act"><button class="btn green" data-a="acceptOffer" data-id="${offer.id}">✅ Kabul et</button><button class="btn red" data-a="rejectOffer" data-id="${offer.id}">❌ Ret et</button></div></div>`;
-   }else if(!online){
-    h+=`<div class="card" style="text-align:center;padding:24px 16px"><p class="mut">Häzir <b>Offline</b>. Sargyt almak üçin ýokardaky düwmäni <b>Online</b> ediň.</p></div>`;
+    <div class="act"><button class="btn green" data-a="acceptOffer" data-id="${offer.id}">${T("accept")}</button><button class="btn red" data-a="rejectOffer" data-id="${offer.id}">${T("reject")}</button></div></div>`;
+   }else if(online&&open.length){
+    h=`<div class="sec">${T("openOrders")}</div>`+open.map(o=>`<div class="card"><div class="row"><b>👤 ${esc(o.passengerName)}</b><span class="price">${esc(o.price)} TMT</span></div>${route(o)}${mapA(o)}${mapB(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">${T("takeOrder")}</button></div></div>`).join("");
    }else{
-    h+=`<div class="sec">Açyk sargytlar</div>`;
-    h+=open.length?open.map(o=>`<div class="card"><div class="row"><b>👤 ${esc(o.passengerName)}</b><span class="price">${esc(o.price)} TMT</span></div>${route(o)}${mapA(o)}${mapB(o)}<div class="act"><button class="btn" data-a="accept" data-id="${o.id}">Kabul et</button></div></div>`).join(""):`<div class="card" style="text-align:center;padding:24px 16px"><p class="mut">Häzir sargyt ýok. Dispetçer size sargyt ugradanda şu ýerde peýda bolar.</p></div>`;
+    showSheet=false;
    }
   }
+  setSheet(showSheet);
   app.innerHTML=h;
   const pp=act?[act.pLat??act.lat,act.pLng??act.lng]:(offer?[offer.lat,offer.lng]:null);
   setPins(act||offer||!online?[]:open,pp&&pp[0]!=null?{p:pp,e:"🙋"}:null,(act||offer)&&(act||offer).toLat!=null?[(act||offer).toLat,(act||offer).toLng]:null);
@@ -575,15 +678,16 @@ async function start(){
    me={id:u.uid,...s.data()};
    if(me.role==="driver"){const p=await getDoc(doc(db,"photos",u.uid)).catch(()=>null);myPhoto=p&&p.exists()?p.data().data:""}
   }catch(e){
-   app.innerHTML=`<div class="card"><h2>Maglumat okalmady</h2><p class="mut">${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Täzeden synap gör</button></div></div>`;return;
+   setSheet(true);
+   app.innerHTML=`<div class="card"><h2>Error</h2><p class="mut">${esc(msg(e))}</p><div class="act"><button class="btn" data-a="retry">Retry</button></div></div>`;return;
   }
   tab="home";head();initMap();
   if(me.role==="driver"){
-   online=false;$("#tog").className="pill";$("#tl").textContent="Offline";
+   online=false;$("#tog").className="pill";$("#tl").textContent=T("offline");
    updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});
    subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){me={id:me.id,...s.data()};renderD()}},fail));
-   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{const n=list(s);if(seenInit&&online&&!curAct&&n.some(o=>!seen.has(o.id)))notify("🚕 Täze açyk sargyt!");n.forEach(o=>seen.add(o.id));seenInit=true;open=n;renderD()},fail));
-   subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{const n=list(s);const offs=n.filter(o=>o.status==="offered");if(seenOffersInit&&!curAct&&offs.some(o=>!seenOffers.has(o.id)))notify("🚕 Dispetçerden size ýörite sargyt geldi!");offs.forEach(o=>seenOffers.add(o.id));seenOffersInit=true;mine=n;renderD()},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{const n=list(s);if(seenInit&&online&&!curAct&&n.some(o=>!seen.has(o.id)))notify(T("newOpenNotif"));n.forEach(o=>seen.add(o.id));seenInit=true;open=n;renderD()},fail));
+   subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{const n=list(s);const offs=n.filter(o=>o.status==="offered");if(seenOffersInit&&!curAct&&offs.some(o=>!seenOffers.has(o.id)))notify(T("newOfferNotif"));offs.forEach(o=>seenOffers.add(o.id));seenOffersInit=true;mine=n;renderD()},fail));
    renderD();
   }else{
    subs.push(onSnapshot(query(collection(db,"orders"),where("passengerId","==",me.id)),s=>{orders=list(s);renderP()},fail));
@@ -594,32 +698,31 @@ async function start(){
  const upd=(id,data)=>updateDoc(doc(db,"orders",id),data).catch(fail);
  const driverPayload=()=>({status:"accepted",driverId:me.id,driverName:me.name,driverPhone:me.phone,driverCar:me.car.model,driverYear:me.car.year,driverPlate:me.car.plate||"",driverPhoto:myPhoto||"",driverRate:avg(me),acceptedAt:serverTimestamp()});
  const ACT={
-  mode:d=>authView(d.m),pick:()=>{picking=true;scrollTo(0,0);toast("Kartada barjak ýeriňi bas.");renderP()},stage:d=>upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()}),editcar:()=>{tab="car";renderD()},
+  mode:d=>authView(d.m),pick:()=>{picking=true;scrollTo(0,0);toast(T("pickHint"));renderP()},stage:d=>upd(d.id,{status:d.s,[d.s+"At"]:serverTimestamp()}),editcar:()=>{tab="car";renderD()},
   retry:()=>enter(auth.currentUser),
   out:async()=>{if(me&&me.role==="driver")await updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});online=false;A.signOut(auth)},
   chip:d=>{draft.pr=d.p;renderP()},
-  gps:()=>{if(pos){loc={...pos};centerMe();if(!draft.fr)draft.fr="Meniň ýerim (GPS)";renderP();return toast("Ýeriň kesgitlendi.")}
-   if(!navigator.geolocation)return toast("Brauzer ýeri kesgitläp bilenok.",true);
-   toast("Ýeriň gözlenýär…");
-   navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};if(!draft.fr)draft.fr="Meniň ýerim (GPS)";renderP();toast("Ýeriň kesgitlendi.")},()=>toast("Ýer rugsady berilmedi.",true),{enableHighAccuracy:true,timeout:15000});
+  gps:()=>{if(pos){loc={...pos};centerMe();if(!draft.fr)draft.fr=lang==="ru"?"Моё место (GPS)":"Meniň ýerim (GPS)";renderP();return}
+   if(!navigator.geolocation)return toast(T("noGps"),true);
+   navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};if(!draft.fr)draft.fr=lang==="ru"?"Моё место (GPS)":"Meniň ýerim (GPS)";renderP()},()=>toast(T("noGps"),true),{enableHighAccuracy:true,timeout:15000});
   },
   order:async()=>{
    const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
-   if(!fr||!to||!(pr>0))return toast("Nireden, nirä we bahany ýaz.",true);
-   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:draft.km?Number(draft.km):null,toLat:dest?dest.lat:null,toLng:dest?dest.lng:null,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"pending",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null};toast("Sargyt dispetçere iberildi!")}catch(e){fail(e)}
+   if(!fr||!to||!(pr>0))return toast(T("needFields"),true);
+   try{await addDoc(collection(db,"orders"),{passengerId:me.id,passengerName:me.name,passengerPhone:me.phone,from:fr,to,price:pr,km:draft.km?Number(draft.km):null,toLat:dest?dest.lat:null,toLng:dest?dest.lng:null,lat:(loc||pos)?.lat??null,lng:(loc||pos)?.lng??null,status:"pending",driverId:null,rating:null,createdAt:serverTimestamp()});draft={fr:"",to:"",pr:""};loc=null;dest=null;if(destPin){destPin.remove();destPin=null};toast(T("sentToDisp"))}catch(e){fail(e)}
   },
   cancel:d=>upd(d.id,{status:"cancelled"}),
-  accept:async d=>{if(!me.car)return toast("Ilki maşyn maglumatyňy doldur.",true);
+  accept:async d=>{if(!me.car)return toast(T("needCar"),true);
    try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
     if(!s.exists()||s.data().status!=="searching")throw{code:"taken"};
     t.update(r,driverPayload())})}
-   catch(e){toast(e.code==="taken"?"Bu sargyt eýýäm alyndy.":msg(e),true)}
+   catch(e){toast(msg(e),true)}
   },
-  acceptOffer:async d=>{if(!me.car)return toast("Ilki maşyn maglumatyňy doldur.",true);
+  acceptOffer:async d=>{if(!me.car)return toast(T("needCar"),true);
    try{await runTransaction(db,async t=>{const r=doc(db,"orders",d.id),s=await t.get(r);
     if(!s.exists()||s.data().status!=="offered"||s.data().driverId!==me.id)throw{code:"taken"};
     t.update(r,driverPayload())})}
-   catch(e){toast(e.code==="taken"?"Bu sargyt başga sürüjä geçirildi ýa-da ýatyryldy.":msg(e),true)}
+   catch(e){toast(msg(e),true)}
   },
   rejectOffer:d=>upd(d.id,{status:"pending",driverId:null,offeredDriverName:null,rejectedNote:me.name+" ret etdi"}),
   done:d=>upd(d.id,{status:"done",completedAt:serverTimestamp()}),
@@ -628,19 +731,19 @@ async function start(){
    const n=Number(d.n),o=orders.find(x=>x.id===d.id);
    try{await updateDoc(doc(db,"orders",d.id),{rating:n});
     if(o&&o.driverId)await updateDoc(doc(db,"users",o.driverId),{ratingSum:increment(n),ratingCount:increment(1)});
-    toast("Sagbol! Bahaň ýazyldy.")}catch(e){fail(e)}
+    toast(T("rated"))}catch(e){fail(e)}
   }
  };
  app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset)});
  app.addEventListener("input",e=>{if(["fr","to","pr","cm","cy","cn"].includes(e.target.id))draft[e.target.id]=e.target.value});
  app.addEventListener("submit",e=>{if(e.target.id==="cf"){e.preventDefault();saveCar()}});
- app.addEventListener("change",async e=>{if(e.target.id==="cp"&&e.target.files[0]){try{pendingPhoto=await shrink(e.target.files[0]);$("#pv").src=pendingPhoto}catch{toast("Surat okalmady.",true)}}});
+ app.addEventListener("change",async e=>{if(e.target.id==="cp"&&e.target.files[0]){try{pendingPhoto=await shrink(e.target.files[0]);$("#pv").src=pendingPhoto}catch{toast("Error",true)}}});
  $("#tog").onclick=toggleOnline;
  $("#loc").onclick=centerMe;
  A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();$("#map").hidden=true;authView()}});
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-start().catch(e=>{app.innerHTML=`<div class="card"><h2>Programma açylmady</h2><p class="mut">${esc(e.message||e)}</p></div>`});
+start().catch(e=>{app.innerHTML=`<div class="card"><h2>Error</h2><p class="mut">${esc(e.message||e)}</p></div>`});
 </script>
 </body>
 </html>
