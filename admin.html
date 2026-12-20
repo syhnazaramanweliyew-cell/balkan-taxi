@@ -359,7 +359,7 @@ async function start(){
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             <a class="ghost" style="margin:0" href="tel:${esc(d.phone||"")}">📞</a>
-            <button class="ghost" style="margin:0;border:0;cursor:pointer" data-a="verify" data-id="${esc(d.id)}" data-v="${ver?"0":"1"}">${ver?"❌":"✅"}</button>
+            <button type="button" class="btn ${ver?"red":"green"}" style="width:auto;padding:7px 11px;font-size:12px" data-a="verify" data-id="${esc(d.id)}" data-v="${ver?"0":"1"}">${ver?"❌ Aýyr":"✅ Kabul et"}</button>
           </div>
         </div>`;
       }).join(""):`<div class="card empty">Heniz hasaba alnan sürüji ýok.</div>`;
@@ -531,12 +531,22 @@ async function start(){
         toast("Zakaz dispetçere yzyna alyndy.");
       }else if(act==="verify"){
         const v=b.dataset.v==="1";
-        const ref=doc(db,"users",id);
-        await updateDoc(ref,{verified:v,verifiedAt:v?serverTimestamp():null});
-        drivers=drivers.map(d=>d.id===id?{...d,verified:v}:d);
-        clients=clients.map(c=>c.id===id?{...c,verified:v}:c);
-        render();
-        toast(v?"✅ Tassyklanan hökmünde ýazyldy!":"❌ Tassyklama aýryldy.");
+        b.disabled=true;
+        try{
+          const ref=doc(db,"users",id);
+          await setDoc(ref,{verified:v,verifiedAt:v?serverTimestamp():null},{merge:true});
+          drivers=drivers.map(d=>d.id===id?{...d,verified:v}:d);
+          clients=clients.map(c=>c.id===id?{...c,verified:v}:c);
+          render();
+          toast(v?"✅ Sürüji kabul edildi!":"❌ Tassyklama aýryldy.");
+        }catch(err){
+          b.disabled=false;
+          if(err.code==="permission-denied"){
+            toast("Firebase Rules rugsat bermeýär! Firestore Rules-da users üçin ýazmaga rugsat beriň.",true);
+          }else{
+            toast("Kabul edilmedi: "+(err.code||err.message),true);
+          }
+        }
       }else if(act==="cancel"){
         if(confirm("Bu zakazy ýatyrmak isleýärsiňizmi?")){
           await updateDoc(doc(db,"orders",id),{status:"cancelled"});
