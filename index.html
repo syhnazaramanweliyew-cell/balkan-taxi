@@ -653,7 +653,7 @@ async function start(){
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
  const fail=e=>toast(msg(e),true);
  const avg=u=>u.ratingCount?(u.ratingSum/u.ratingCount).toFixed(1):"5.0";
- const isVerified=u=>!!(u&&u.verified===true);
+ const isVerified=u=>!!(u&&(u.verified===true||u.verified==="true"));
 
  const setSheet=isOpen=>{
    document.body.classList.toggle("sheet-open",!!isOpen);
@@ -1168,8 +1168,7 @@ async function start(){
   }else if(rt){
    h=`<div class="card"><h2>${T("rideDone")}</h2><p class="mut" style="margin-bottom:10px">${esc(rt.driverName)} — ${T("rateDriver")}</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
   }else{
-   const vBanner=!isVerified(me)?`<div class="note-box" style="border-color:rgba(250,204,21,.45);background:var(--accent-glow)"><b>${T("pendingVerifyLbl")}</b>${T("needVerifyP")}</div>`:"";
-   h=`<div class="card">${vBanner}<h2>${T("whereTo")}</h2>
+   h=`<div class="card"><h2>${T("whereTo")}</h2>
    <input id="fr" placeholder="${T("fromPh")}" value="${esc(draft.fr)}">
    <input id="to" placeholder="${T("toPh")}" value="${esc(draft.to)}">
    <div style="margin-bottom:4px"><button class="ghost" data-a="gps">${T("myLoc")}</button><button class="ghost" data-a="pick">${T("pickMap")}</button></div>
@@ -1335,11 +1334,12 @@ async function start(){
   if(me.role==="driver"){
    online=false;$("#tog").className="pill";$("#tl").textContent=T("offline");
    updateDoc(doc(db,"users",me.id),{online:false}).catch(()=>{});
-   subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){me={id:me.id,...s.data()};renderD()}},fail));
+   subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){const prevV=me.verified;me={id:me.id,...s.data()};if(!prevV&&isVerified(me))toast("✅ Admin hasabyňyzy tassyklady!");renderD()}},fail));
    subs.push(onSnapshot(query(collection(db,"orders"),where("status","==","searching")),s=>{const n=list(s);if(seenInit&&online&&!curAct&&n.some(o=>!seen.has(o.id)))notify(T("newOpenNotif"));n.forEach(o=>seen.add(o.id));seenInit=true;open=n;renderD()},fail));
    subs.push(onSnapshot(query(collection(db,"orders"),where("driverId","==",me.id)),s=>{const n=list(s);const offs=n.filter(o=>o.status==="offered");if(seenOffersInit&&!curAct&&offs.some(o=>!seenOffers.has(o.id)))notify(T("newOfferNotif"));offs.forEach(o=>seenOffers.add(o.id));seenOffersInit=true;mine=n;renderD()},fail));
    renderD();
   }else{
+   subs.push(onSnapshot(doc(db,"users",me.id),s=>{if(s.exists()){const prevV=me.verified;me={id:me.id,...s.data()};if(!prevV&&isVerified(me))toast("✅ Admin hasabyňyzy tassyklady!");renderP()}},()=>{}));
    subs.push(onSnapshot(query(collection(db,"orders"),where("passengerId","==",me.id)),s=>{orders=list(s);renderP()},fail));
    subs.push(onSnapshot(query(collection(db,"users"),where("online","==",true)),s=>{cars=s.docs.map(d=>d.data()).filter(d=>d.role==="driver"&&d.lat!=null);drawCars()},()=>{}));
    renderP();
@@ -1377,7 +1377,6 @@ async function start(){
   },
   order:async()=>{
    const fr=draft.fr.trim(),to=draft.to.trim(),pr=Number(draft.pr);
-   if(!isVerified(me))return toast(T("needVerifyP"),true);
    if(!fr||!to||!(pr>0))return toast(T("needFields"),true);
    let fromPt=loc||pos;
    let toPt=dest;

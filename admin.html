@@ -365,15 +365,13 @@ async function start(){
       }).join(""):`<div class="card empty">Heniz hasaba alnan sürüji ýok.</div>`;
     }else if(tab==="cli"){
       body=clients.length?clients.map(c=>{
-        const ver=c.verified===true;
         return `<div class="card drv">
           <div>
-            <div><b>👤 ${esc(c.name||"Müşderi")}</b> ${ver?'<span class="st accepted">✅ Tassyklanan</span>':'<span class="st pending">⏳ Barlanmadyk</span>'}</div>
+            <div><b>👤 ${esc(c.name||"Müşderi")}</b></div>
             <div class="mut" style="margin-top:3px">${esc(c.phone||"Telefon ýok")}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             <a class="ghost" style="margin:0" href="tel:${esc(c.phone||"")}">📞</a>
-            <button class="ghost" style="margin:0;border:0;cursor:pointer" data-a="verify" data-id="${esc(c.id)}" data-v="${ver?"0":"1"}">${ver?"❌":"✅"}</button>
           </div>
         </div>`;
       }).join(""):`<div class="card empty">Heniz hasaba alnan klent ýok.</div>`;
@@ -533,8 +531,12 @@ async function start(){
         toast("Zakaz dispetçere yzyna alyndy.");
       }else if(act==="verify"){
         const v=b.dataset.v==="1";
-        await updateDoc(doc(db,"users",id),{verified:v});
-        toast(v?"Klent tassyklandy!":"Tassyklama aýryldy.");
+        const ref=doc(db,"users",id);
+        await updateDoc(ref,{verified:v,verifiedAt:v?serverTimestamp():null});
+        drivers=drivers.map(d=>d.id===id?{...d,verified:v}:d);
+        clients=clients.map(c=>c.id===id?{...c,verified:v}:c);
+        render();
+        toast(v?"✅ Tassyklanan hökmünde ýazyldy!":"❌ Tassyklama aýryldy.");
       }else if(act==="cancel"){
         if(confirm("Bu zakazy ýatyrmak isleýärsiňizmi?")){
           await updateDoc(doc(db,"orders",id),{status:"cancelled"});
