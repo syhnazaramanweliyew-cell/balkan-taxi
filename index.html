@@ -327,6 +327,13 @@ body.ride-min #hud{bottom:96px;top:auto}
 .hint{background:var(--accent-glow);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12px;font-weight:600}
 .est{background:var(--g-soft);color:var(--g);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12.5px}
 .hist{padding:10px 0;border-top:1px solid var(--line)}
+.hist-del{background:var(--r-soft);color:var(--r);border:0;border-radius:7px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;margin-left:6px}
+#sheet-pill{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:11;
+  background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;
+  padding:10px 18px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
 .hist:first-of-type{border-top:0;padding-top:2px}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -430,6 +437,7 @@ body.ride-min #hud{bottom:96px;top:auto}
   <div><b id="rm-title">🚕 Häzirki ýol</b><span id="rm-sub">Maglumaty açmak üçin basyň</span></div>
   <button type="button" class="rm-btn" id="rm-open">⬆️ Aç</button>
 </div>
+<button type="button" id="sheet-pill" hidden>⬆️ Paneli aç</button>
 
 <main id="app"><div class="card"><p class="mut">Ýüklenýär…</p></div></main>
 
@@ -487,7 +495,7 @@ const D={
   curRide:"Häzirki ýol",callPass:"📞 Jaň et",releaseOrder:"Sargydy yzyna ber",
   next:{accepted:"Men ýetdim",arrived:"Ýol başla",started:"Ýol tamamlandy"},
   dispOffer:"🚕 Dispetçerden sargyt!",accept:"✅ Kabul et",reject:"❌ Ret et",openOrders:"Açyk sargytlar",takeOrder:"Kabul et",
-  noHist:"Heniz ýol ýok.",fillCar:"Maşyn maglumatyňy doldur",carSub:"Sargyt almak üçin ýolagçy seniň maşynyňy görmeli.",
+  noHist:"Heniz ýol ýok.",clearAll:"🗑 Hemmesini poz",openPanel:"⬆️ Paneli aç",fillCar:"Maşyn maglumatyňy doldur",carSub:"Sargyt almak üçin ýolagçy seniň maşynyňy görmeli.",
   carModel:"Maşynyň ady (mysal: Toyota Corolla)",carYear:"Ýyly (mysal: 2015)",carPlate:"Nomeri (mysal: BK 4383 BN)",
   carPhoto:"📷 Maşynyň suraty",save:"Ýatda sakla",
   earn:"Girdeji",today:"Şu gün",days7:"7 gün",thisMonth:"Şu aý",allTime:"Hemmesi",last7:"Soňky 7 gün",
@@ -522,7 +530,7 @@ const D={
   curRide:"Текущая поездка",callPass:"📞 Позвонить",releaseOrder:"Отказаться от заказа",
   next:{accepted:"Я на месте",arrived:"Начать поездку",started:"Завершить поездку"},
   dispOffer:"🚕 Заказ от диспетчера!",accept:"✅ Принять",reject:"❌ Отклонить",openOrders:"Открытые заказы",takeOrder:"Принять",
-  noHist:"Поездок пока нет.",fillCar:"Данные автомобиля",carSub:"Пассажир должен видеть вашу машину.",
+  noHist:"Поездок пока нет.",clearAll:"🗑 Очистить всё",openPanel:"⬆️ Открыть панель",fillCar:"Данные автомобиля",carSub:"Пассажир должен видеть вашу машину.",
   carModel:"Марка авто (напр.: Toyota Corolla)",carYear:"Год (напр.: 2015)",carPlate:"Номер (напр.: BK 4383 BN)",
   carPhoto:"📷 Фото машины",save:"Сохранить",
   earn:"Доход",today:"Сегодня",days7:"7 дней",thisMonth:"Этот месяц",allTime:"Всего",last7:"Последние 7 дней",
@@ -647,7 +655,7 @@ async function start(){
  const fb=initializeApp(cfg),auth=A.getAuth(fb),db=F.getFirestore(fb);
  const {doc,getDoc,setDoc,addDoc,collection,query,where,onSnapshot,updateDoc,deleteDoc,runTransaction,serverTimestamp,increment}=F;
  let map,pos=null,pins=[],routeLines=[],lastRouteKey="",curAct=null,lastW=0,lastU=0,online=false,tab="home",myPhoto="",pendingPhoto=null,cars=[],carPins=[],fitted=false,dest=null,destPin=null,picking=false,seen=new Set(),seenInit=false,seenOffers=new Set(),seenOffersInit=false,lastSt={},offerTimer=null,offerTimerId=null,offerLeft=15;
- let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:"",nt:""},loc=null,orders=[],open=[],mine=[],myMarker=null,myCarColor=localStorage.getItem("bt-car-color")||"yellow",curSpd=0,tripKm=0,lastGpsPos=null,lastGpsTs=0,tripOrderId=null,rideHidden=false,lastEarned=null;
+ let me=null,subs=[],regTask=null,draft={fr:"",to:"",pr:"",nt:""},loc=null,orders=[],open=[],mine=[],myMarker=null,myCarColor=localStorage.getItem("bt-car-color")||"yellow",curSpd=0,tripKm=0,lastGpsPos=null,lastGpsTs=0,tripOrderId=null,rideHidden=false,sheetHidden=false,lastEarned=null,hiddenHist=new Set(JSON.parse(localStorage.getItem("bt-hid-hist")||"[]"));
  const stop=()=>{subs.forEach(f=>f());subs=[];orders=[];open=[];mine=[];loc=null;cars=[];curAct=null;pendingPhoto=null;myPhoto="";fitted=false;pins.forEach(x=>x.remove());pins=[];routeLines.forEach(x=>x.remove());routeLines=[];lastRouteKey="";carPins.forEach(x=>x.remove());carPins=[];seen=new Set();seenInit=false;seenOffers=new Set();seenOffersInit=false;lastSt={};curSpd=0;tripKm=0;lastGpsPos=null;lastGpsTs=0;tripOrderId=null;rideHidden=false;lastEarned=null;document.body.classList.remove("ride-min");$("#ride-mini").hidden=true;$("#hud").hidden=true;dest=null;picking=false;document.body.classList.remove("picking");$("#pick-pin").hidden=true;$("#pick-bar").hidden=true;if(destPin){destPin.remove();destPin=null};if(offerTimer){clearInterval(offerTimer);offerTimer=null;offerTimerId=null}};
  const ts=o=>o.createdAt?.toMillis?.()??Date.now();
  const list=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ts(b)-ts(a));
@@ -753,6 +761,46 @@ async function start(){
    map.addSource("bt-route",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
    map.addLayer({id:"bt-route-glow",type:"line",source:"bt-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#000","line-width":9,"line-opacity":0.45}});
    map.addLayer({id:"bt-route-line",type:"line",source:"bt-route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#facc15","line-width":5.5,"line-opacity":0.96}});
+  }
+  if(!map.getSource("gumdag-kw")){
+   const dark=document.documentElement.dataset.theme==="dark";
+   const gPts=[
+    [54.5900,39.2060,"GUMDAG MERKEZ"],
+    [54.5855,39.2095,"1-NJI KW"],
+    [54.5945,39.2095,"2-NJI KW"],
+    [54.5835,39.2045,"3-NJI KW"],
+    [54.5965,39.2045,"4-NJI KW"],
+    [54.5860,39.2005,"5-NJI KW"],
+    [54.5945,39.2005,"6-NJY KW"],
+    [54.5900,39.2130,"7-NJI KW"],
+    [54.5900,39.1970,"8-NJI KW"],
+    [54.5918,39.2072,"GUMDAG BAZAR"],
+    [54.5880,39.2030,"HASSAHANA"]
+   ];
+   map.addSource("gumdag-kw",{
+    type:"geojson",
+    data:{
+     type:"FeatureCollection",
+     features:gPts.map(([lng,lat,name])=>({type:"Feature",geometry:{type:"Point",coordinates:[lng,lat]},properties:{name}}))
+    }
+   });
+   map.addLayer({
+    id:"gumdag-kw-lbl",
+    type:"symbol",
+    source:"gumdag-kw",
+    minzoom:11.5,
+    layout:{
+     "text-field":["get","name"],
+     "text-font":["Noto Sans Bold"],
+     "text-size":["interpolate",["linear"],["zoom"],11.5,9.5,14,11.5,16,13],
+     "text-allow-overlap":false
+    },
+    paint:{
+     "text-color":dark?"#facc15":"#b45309",
+     "text-halo-color":dark?"#0b0d11":"#ffffff",
+     "text-halo-width":1.8
+    }
+   });
   }
   if(pendingRoute){
    const r=pendingRoute;pendingRoute=null;
@@ -1043,7 +1091,7 @@ async function start(){
    fillMenu();head();
    if(me){me.role==="driver"?renderD():renderP()}else authView();
   }
-  else if(b.dataset.t){tab=b.dataset.t;drawer(false);scrollTo(0,0);me.role==="driver"?renderD():renderP()}
+  else if(b.dataset.t){tab=b.dataset.t;sheetHidden=false;drawer(false);scrollTo(0,0);me.role==="driver"?renderD():renderP()}
   else if(b.id==="thm")flip();
   else if(b.dataset.a==="out"){drawer(false);ACT.out()}
   else if(b.dataset.a==="delacc"){drawer(false);ACT.delacc()}
@@ -1144,11 +1192,16 @@ async function start(){
 
  function histCard(l){
   const stMap=T("st");
-  return l.length?`<div class="card"><h2>${T("navHist")}</h2>${l.slice(0,30).map(o=>`<div class="hist"><div class="row"><b>${esc(o.from)} → ${esc(o.to)}</b><span class="st ${o.status}">${stMap[o.status]||o.status}</span></div><div class="row mut" style="margin-top:3px"><span>${esc(o.price)} TMT</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card"><h2>${T("navHist")}</h2><p class="mut">${T("noHist")}</p></div>`;
+  const vis=l.filter(o=>!hiddenHist.has(o.id));
+  const hdr=`<div class="row" style="margin-bottom:8px"><h2 style="margin:0">${T("navHist")}</h2><div style="display:flex;gap:6px;align-items:center">${vis.length?`<button type="button" class="hist-del" data-a="clrHist">${T("clearAll")}</button>`:""}<button type="button" class="min-btn" data-a="hideSheet">${T("hideCard")}</button></div></div>`;
+  return vis.length?`<div class="card">${hdr}${vis.slice(0,30).map(o=>`<div class="hist"><div class="row"><b>${esc(o.from)} → ${esc(o.to)}</b><div style="display:flex;align-items:center"><span class="st ${o.status}">${stMap[o.status]||o.status}</span><button type="button" class="hist-del" data-a="delHist" data-id="${esc(o.id)}" aria-label="Poz">✕</button></div></div><div class="row mut" style="margin-top:3px"><span>${esc(o.price)} TMT</span><span>${o.rating?stars(o.rating):""}</span></div></div>`).join("")}</div>`:`<div class="card">${hdr}<p class="mut">${T("noHist")}</p></div>`;
  }
 
  function renderP(){
-  setSheet(!picking);
+  const showP=!picking&&!sheetHidden;
+  setSheet(showP);
+  $("#sheet-pill").hidden=!(!picking&&sheetHidden);
+  $("#sheet-pill").textContent=T("openPanel");
   const stMap=T("st");
   const act=orders.find(o=>waiting(o)||withDriver(o)),
    rt=orders.find(o=>o.status==="done"&&!o.rating);
@@ -1168,7 +1221,7 @@ async function start(){
   }else if(rt){
    h=`<div class="card"><h2>${T("rideDone")}</h2><p class="mut" style="margin-bottom:10px">${esc(rt.driverName)} — ${T("rateDriver")}</p><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-id="${rt.id}" data-n="${n}">${n} ★</button>`).join("")}</div></div>`;
   }else{
-   h=`<div class="card"><h2>${T("whereTo")}</h2>
+   h=`<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">${T("whereTo")}</h2><button type="button" class="min-btn" data-a="hideSheet">${T("hideCard")}</button></div>
    <input id="fr" placeholder="${T("fromPh")}" value="${esc(draft.fr)}">
    <input id="to" placeholder="${T("toPh")}" value="${esc(draft.to)}">
    <div style="margin-bottom:4px"><button class="ghost" data-a="gps">${T("myLoc")}</button><button class="ghost" data-a="pick">${T("pickMap")}</button></div>
@@ -1254,7 +1307,10 @@ async function start(){
    }
   }
   if(!act||tab!=="home"){document.body.classList.remove("ride-min");$("#ride-mini").hidden=true;}
-  setSheet(showSheet);
+  const effShow=showSheet&&!sheetHidden;
+  setSheet(effShow);
+  $("#sheet-pill").hidden=!(showSheet&&sheetHidden);
+  $("#sheet-pill").textContent=T("openPanel");
   app.innerHTML=h;
   if(offer){
    if(offerTimerId!==offer.id){
@@ -1404,6 +1460,9 @@ async function start(){
   },
   rejectOffer:d=>upd(d.id,{status:"pending",driverId:null,offeredDriverName:null,rejectedNote:me.name+" ret etdi"}),
   hideRide:()=>{rideHidden=true;renderD()},
+  hideSheet:()=>{sheetHidden=true;me&&me.role==="driver"?renderD():renderP()},
+  delHist:d=>{hiddenHist.add(d.id);try{localStorage.setItem("bt-hid-hist",JSON.stringify([...hiddenHist]))}catch{};me&&me.role==="driver"?renderD():renderP()},
+  clrHist:()=>{const src=me&&me.role==="driver"?mine:orders;src.forEach(o=>{if(o.status==="done"||o.status==="cancelled")hiddenHist.add(o.id)});try{localStorage.setItem("bt-hid-hist",JSON.stringify([...hiddenHist]))}catch{};me&&me.role==="driver"?renderD():renderP()},
   closeEarn:()=>{lastEarned=null;renderD()},
   done:d=>{const o=mine.find(x=>x.id===d.id);if(o)lastEarned={price:o.price,from:o.from,to:o.to};rideHidden=false;upd(d.id,{status:"done",completedAt:serverTimestamp()});if(me&&me.role==="driver")updateDoc(doc(db,"users",me.id),{busy:false}).catch(()=>{})},
   release:d=>{rideHidden=false;upd(d.id,{status:"pending",driverId:null,driverName:null,driverPhone:null,driverCar:null,driverPhoto:null,dLat:null,dLng:null,pLat:null,pLng:null,rejectedNote:me.name+" yzyna berdi"});if(me&&me.role==="driver")updateDoc(doc(db,"users",me.id),{busy:false}).catch(()=>{})},
@@ -1423,6 +1482,7 @@ async function start(){
  $("#pb-ok").onclick=()=>{if(map)setDest(map.getCenter())};
  $("#pb-no").onclick=()=>{setPickingUI(false);renderP()};
  $("#ride-mini").onclick=()=>{rideHidden=false;renderD()};
+ $("#sheet-pill").onclick=()=>{sheetHidden=false;me&&me.role==="driver"?renderD():renderP()};
  A.onAuthStateChanged(auth,u=>{if(u)enter(u);else{stop();me=null;head();$("#map").hidden=true;authView()}});
 }
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
