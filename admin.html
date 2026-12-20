@@ -231,7 +231,7 @@ async function start(){
   function findNearestDriver(order,extraBusy=new Set()){
     const busy=busyDriverIds();
     const tried=new Set(order.triedDrivers||[]);
-    const free=drivers.filter(d=>d.online===true&&!busy.has(d.id)&&!extraBusy.has(d.id)&&!tried.has(d.id));
+    const free=drivers.filter(d=>d.online===true&&d.verified===true&&!busy.has(d.id)&&!extraBusy.has(d.id)&&!tried.has(d.id));
     if(!free.length)return null;
     const withDist=free.map(d=>({
       ...d,
@@ -350,13 +350,17 @@ async function start(){
         const isBusy=busy.has(d.id);
         const cls=isBusy?"busy":(d.online?"on":"off");
         const txt=isBusy?"Başagaý (Ýolda)":(d.online?"Online (Boş)":"Offline");
+        const ver=d.verified===true;
         return `<div class="card drv">
           <div>
-            <div><span class="dot ${cls}"></span><b>${esc(d.name)}</b> <span class="mut">★ ${avg(d)}</span></div>
+            <div><span class="dot ${cls}"></span><b>${esc(d.name)}</b> <span class="mut">★ ${avg(d)}</span> ${ver?'<span class="st accepted">✅ Tassyklanan</span>':'<span class="st pending">⏳ Rugsat gerek</span>'}</div>
             <div class="mut">${d.car?`${esc(d.car.model)} (${esc(d.car.year)}) • ${esc(d.car.plate||"")}`:"Maşyn maglumaty ýok"}</div>
             <div class="mut">${txt}</div>
           </div>
-          <a class="ghost" style="margin:0" href="tel:${esc(d.phone||"")}">📞 Jaň</a>
+          <div style="display:flex;gap:6px;align-items:center">
+            <a class="ghost" style="margin:0" href="tel:${esc(d.phone||"")}">📞</a>
+            <button class="ghost" style="margin:0;border:0;cursor:pointer" data-a="verify" data-id="${esc(d.id)}" data-v="${ver?"0":"1"}">${ver?"❌":"✅"}</button>
+          </div>
         </div>`;
       }).join(""):`<div class="card empty">Heniz hasaba alnan sürüji ýok.</div>`;
     }else if(tab==="cli"){
