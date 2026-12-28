@@ -5,7 +5,8 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1015">
-<title>TM Taxi — Welaýat içi</title>
+<title>TM Taxi</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --accent:#fce000;--accent-ink:#111317;--g:#10b981;
@@ -18,10 +19,9 @@ body.light{
 [hidden]{display:none!important}
 body{font:13.5px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
 
-#mapArea{position:fixed;inset:0;z-index:1;overflow:hidden;background:#12161f;display:grid;place-items:center}
-#tileGrid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);transform:scale(.95)}
-#tileGrid img{width:256px;height:256px;display:block;object-fit:cover;background:#1b202b}
-#mapFallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--bg);padding-bottom:180px}
+#map{position:fixed;inset:0;z-index:1;background:#12161f}
+.leaflet-control-attribution{display:none!important}
+.taxi-ic{font-size:22px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 
 header{
   position:fixed;top:0;left:0;right:0;z-index:15;
@@ -60,8 +60,20 @@ header>*{pointer-events:auto}
   border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
 }
 .reg-btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.addr{background:var(--soft);border-radius:12px;padding:9px 11px;margin-bottom:8px;border:1px solid var(--line)}
-.addr input{width:100%;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:700;outline:none}
+
+.route-box{background:var(--soft);border-radius:14px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line)}
+.rrow{display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.a{background:var(--g)}
+.dot.b{background:var(--accent)}
+.rrow input{flex:1;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:700;outline:none;padding:4px 0}
+.pick-btn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:8px;padding:4px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.pick-btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sep{height:1px;background:var(--line);margin:5px 0}
+
 .fare{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .fare b{font-size:19px;color:var(--accent);white-space:nowrap}
 body.light .fare b{color:#111}
@@ -74,13 +86,7 @@ body.light .fare b{color:#111}
 </head>
 <body>
 
-<div id="mapArea">
-  <div id="tileGrid"></div>
-  <div id="mapFallback" hidden>
-    <b>Oflaýn karta</b>
-    <small id="fbCoord" style="color:var(--mut)"></small>
-  </div>
-</div>
+<div id="map"></div>
 
 <header>
   <button class="hbtn" id="menuBtn" type="button">☰</button>
@@ -91,7 +97,7 @@ body.light .fare b{color:#111}
 <div id="ov" hidden></div>
 <aside id="drw" hidden>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b>Welaýat içi bahalar (TMT)</b><button class="chip" id="closeDrw" type="button">✕</button>
+    <b>Şäher içi bahalar (TMT)</b><button class="chip" id="closeDrw" type="button">✕</button>
   </div>
   <div id="edList"></div>
   <div class="chips" style="margin-top:10px">
@@ -109,14 +115,24 @@ body.light .fare b{color:#111}
 
   <div class="reg-bar hideable" id="regBar"></div>
 
-  <div class="addr hideable">
-    <input id="addrInput" type="text" placeholder="Şäher içi salgy (mysal: 3-nji mkr, bazar...)">
+  <div class="route-box hideable">
+    <div class="rrow">
+      <span class="dot a"></span>
+      <input id="fromInp" type="text" placeholder="Nireden (kartadan saýla ýa-da ýaz)">
+      <button class="pick-btn on" id="pickFrom" type="button">Kartada A</button>
+    </div>
+    <div class="sep"></div>
+    <div class="rrow">
+      <span class="dot b"></span>
+      <input id="toInp" type="text" placeholder="Nirä (kartadan saýla ýa-da ýaz)">
+      <button class="pick-btn" id="pickTo" type="button">Kartada B</button>
+    </div>
   </div>
 
   <div class="fare">
     <div>
       <div id="rTxt" style="font-weight:800">Balkanabat içi</div>
-      <small id="rSub" style="color:var(--mut)">Diňe welaýat içi · 10 TMT</small>
+      <small id="rSub" style="color:var(--mut)">Kartada 4 taksi görünýär · 10 TMT</small>
     </div>
     <b id="fTxt">10 TMT</b>
   </div>
@@ -127,21 +143,24 @@ body.light .fare b{color:#111}
     <button class="chip" data-add="10" type="button">+10</button>
     <button class="chip" data-add="20" type="button">+20</button>
     <button class="chip" id="clrCust" type="button">Awt</button>
+    <button class="chip" id="navBtn" type="button">Nawigator</button>
   </div>
 
   <button class="cta" id="ordBtn" type="button">Taksi çagyr · <span id="bTxt">10 TMT</span></button>
   <div class="status hideable" id="msg" hidden></div>
 </section>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
 const REGIONS = {
-  "Balkan":   { city: "Balkanabat", coords: [39.510, 54.367], base: 10 },
-  "Ahal":     { city: "Änew",       coords: [37.887, 58.532], base: 10 },
-  "Daşoguz":  { city: "Daşoguz",    coords: [41.836, 59.967], base: 10 },
-  "Lebap":    { city: "Türkmenabat",coords: [39.073, 63.578], base: 10 },
-  "Mary":     { city: "Mary",       coords: [37.594, 61.830], base: 10 }
+  "Aşgabat":  { city: "Aşgabat",     coords: [37.960, 58.326], base: 10 },
+  "Balkan":   { city: "Balkanabat",  coords: [39.510, 54.367], base: 10 },
+  "Ahal":     { city: "Änew",        coords: [37.887, 58.532], base: 10 },
+  "Daşoguz":  { city: "Daşoguz",     coords: [41.836, 59.967], base: 10 },
+  "Lebap":    { city: "Türkmenabat", coords: [39.073, 63.578], base: 10 },
+  "Mary":     { city: "Mary",        coords: [37.594, 61.830], base: 10 }
 };
 
 let fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
@@ -151,28 +170,86 @@ try{
 }catch(_){}
 
 let activeReg = "Balkan";
+let pickMode = "A";
+let pointA = null, pointB = null;
+let markerA = null, markerB = null, routeLine = null;
+let taxiMarkers = [];
 let finalFare = fares[activeReg];
+
 const cust = document.getElementById("cust");
+const fromInp = document.getElementById("fromInp");
+const toInp = document.getElementById("toInp");
 
-function lon2t(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
-function lat2t(lat,z){return Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*Math.pow(2,z));}
+// Leaflet OSM Map (ýeňil, donmaýar)
+const map = L.map("map", { zoomControl: false }).setView(REGIONS[activeReg].coords, 13);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
 
-function renderMap(regKey){
-  const { city, coords:[lat,lon] } = REGIONS[regKey];
-  const z=12, cx=lon2t(lon,z), cy=lat2t(lat,z);
-  const grid=document.getElementById("tileGrid"), fb=document.getElementById("mapFallback");
-  grid.innerHTML=""; fb.hidden=true;
-  let loaded=0;
-  for(let dy=-1;dy<=1;dy++){
-    for(let dx=-1;dx<=1;dx++){
-      const img=new Image();
-      img.src=`https://tile.openstreetmap.org/${z}/${cx+dx}/${cy+dy}.png`;
-      img.onload=()=>{loaded++;};
-      img.onerror=()=>{if(loaded===0){fb.hidden=false;document.getElementById("fbCoord").textContent=`${city} (${lat.toFixed(3)}, ${lon.toFixed(3)})`;}};
-      grid.appendChild(img);
-    }
+function distKm(a, b){
+  const R = 6371;
+  const dLat = (b[0]-a[0])*Math.PI/180;
+  const dLon = (b[1]-a[1])*Math.PI/180;
+  const x = Math.sin(dLat/2)**2 + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+}
+
+function drawRoute(){
+  if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
+  if(pointA && pointB){
+    routeLine = L.polyline([pointA, pointB], { color: "#fce000", weight: 5, dashArray: "8,6" }).addTo(map);
+    map.fitBounds(routeLine.getBounds(), { padding: [60, 140] });
   }
 }
+
+function setPoint(mode, latlng){
+  const pt = [latlng.lat, latlng.lng];
+  const txt = `${pt[0].toFixed(4)}, ${pt[1].toFixed(4)}`;
+  if(mode === "A"){
+    pointA = pt;
+    fromInp.value = txt;
+    if(markerA) markerA.setLatLng(pt);
+    else markerA = L.circleMarker(pt, { radius: 8, color: "#fff", weight: 2, fillColor: "#10b981", fillOpacity: 1 }).addTo(map);
+  } else {
+    pointB = pt;
+    toInp.value = txt;
+    if(markerB) markerB.setLatLng(pt);
+    else markerB = L.circleMarker(pt, { radius: 8, color: "#111", weight: 2, fillColor: "#fce000", fillOpacity: 1 }).addTo(map);
+  }
+  drawRoute();
+  updateUI();
+}
+
+map.on("click", e => setPoint(pickMode, e.latlng));
+
+document.getElementById("pickFrom").onclick = () => {
+  pickMode = "A";
+  document.getElementById("pickFrom").classList.add("on");
+  document.getElementById("pickTo").classList.remove("on");
+};
+document.getElementById("pickTo").onclick = () => {
+  pickMode = "B";
+  document.getElementById("pickTo").classList.add("on");
+  document.getElementById("pickFrom").classList.remove("on");
+};
+
+// Ähli taksileri kartada görkezmek (soňra Firebase bilen baglap bolýar)
+function spawnTaxis(center){
+  taxiMarkers.forEach(m => map.removeLayer(m));
+  taxiMarkers = [];
+  const icon = L.divIcon({ className: "taxi-ic", html: "🚕", iconSize: [24,24], iconAnchor: [12,12] });
+  const offsets = [[0.006,0.005],[-0.005,0.007],[0.004,-0.006],[-0.007,-0.004],[0.002,0.009]];
+  offsets.forEach(([dy,dx], i) => {
+    const m = L.marker([center[0]+dy, center[1]+dx], { icon }).addTo(map);
+    m.bindPopup(`Taksi #${i+1} · Boş`);
+    taxiMarkers.push(m);
+  });
+}
+
+setInterval(() => {
+  taxiMarkers.forEach(m => {
+    const p = m.getLatLng();
+    m.setLatLng([p.lat + (Math.random()-0.5)*0.0006, p.lng + (Math.random()-0.5)*0.0006]);
+  });
+}, 3000);
 
 function updateUI(){
   const { city } = REGIONS[activeReg];
@@ -180,9 +257,10 @@ function updateUI(){
   const cv = Number(cust.value);
   finalFare = cv > 0 ? Math.round(cv) : base;
 
+  const km = (pointA && pointB) ? distKm(pointA, pointB) : null;
   document.getElementById("hdrCity").textContent = city;
-  document.getElementById("rTxt").textContent = `${city} içi`;
-  document.getElementById("rSub").textContent = cv > 0 ? `${activeReg} welaýaty · öz bahasyňyz` : `${activeReg} welaýaty · ${base} TMT`;
+  document.getElementById("rTxt").textContent = km ? `${city} · ${km.toFixed(1)} km` : `${city} içi`;
+  document.getElementById("rSub").textContent = `${taxiMarkers.length} taksi görünýär · ${cv > 0 ? "öz bahasyňyz" : base + " TMT"}`;
   document.getElementById("fTxt").textContent = document.getElementById("bTxt").textContent = `${finalFare} TMT`;
 
   document.querySelectorAll(".reg-btn").forEach(b => b.classList.toggle("on", b.dataset.reg === activeReg));
@@ -198,21 +276,44 @@ Object.keys(REGIONS).forEach(reg => {
   b.onclick = () => {
     activeReg = reg;
     cust.value = "";
+    pointA = pointB = null;
+    fromInp.value = toInp.value = "";
+    if(markerA){ map.removeLayer(markerA); markerA = null; }
+    if(markerB){ map.removeLayer(markerB); markerB = null; }
+    if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
+    const c = REGIONS[reg].coords;
+    map.setView(c, 13);
+    spawnTaxis(c);
     updateUI();
-    renderMap(reg);
   };
   regBar.appendChild(b);
 });
 
+// Nawigator düwmesi (OSM/Google ugry bilen açýar)
+document.getElementById("navBtn").onclick = () => {
+  if(pointA && pointB){
+    const url = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${pointA[0]}%2C${pointA[1]}%3B${pointB[0]}%2C${pointB[1]}`;
+    window.open(url, "_blank");
+  } else {
+    const m = document.getElementById("msg");
+    m.hidden = false;
+    m.textContent = "Nawigator üçin ilki kartadan A we B nokatlaryny saýlaň.";
+  }
+};
+
+// Offlaýn keshlemek
+function lon2t(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
+function lat2t(lat,z){return Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*Math.pow(2,z));}
+
 document.getElementById("cacheBtn").onclick = async function(){
   if(!("caches" in window)) return;
   this.textContent = "Ýüklenýär...";
-  const c = await caches.open("tm-taxi-v4");
+  const c = await caches.open("tm-taxi-v5");
   let ok = 0;
   for(const { coords:[lat,lon] } of Object.values(REGIONS)){
-    const z=12, cx=lon2t(lon,z), cy=lat2t(lat,z);
+    const z=13, cx=lon2t(lon,z), cy=lat2t(lat,z);
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-      const u=`https://tile.openstreetmap.org/${z}/${cx+dx}/${cy+dy}.png`;
+      const u=`https://a.tile.openstreetmap.org/${z}/${cx+dx}/${cy+dy}.png`;
       try{const r=await fetch(u,{mode:"cors"});if(r.ok){await c.put(u,r);ok++;}}catch(_){}
     }
   }
@@ -262,14 +363,13 @@ document.getElementById("rstEd").onclick = () => {
 
 document.getElementById("ordBtn").onclick = () => {
   const { city } = REGIONS[activeReg];
-  const addr = document.getElementById("addrInput").value.trim();
   const m = document.getElementById("msg");
   m.hidden = false;
-  m.textContent = `✓ ${city} içi (${activeReg}) · ${finalFare} TMT${addr ? " · " + addr : ""}`;
+  m.textContent = `✓ ${city}: ${fromInp.value || "A"} → ${toInp.value || "B"} · ${finalFare} TMT`;
 };
 
+spawnTaxis(REGIONS[activeReg].coords);
 updateUI();
-renderMap(activeReg);
 </script>
 </body>
 </html>
