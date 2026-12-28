@@ -4,371 +4,380 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0d1015">
-<title>TM Taxi</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta name="theme-color" content="#090b0e">
+<title>TM Taxi — 3D</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{
-  --accent:#fce000;--accent-ink:#111317;--g:#10b981;--r:#ef4444;
-  --bg:#0d1015;--card:#161a22;--soft:#1f2530;--ink:#f8fafc;--mut:#94a3b8;--line:rgba(255,255,255,.1);
-}
-body.light{
-  --bg:#f2f4f7;--card:#ffffff;--soft:#eef1f6;--ink:#111317;--mut:#64748b;--line:rgba(17,19,23,.1);
+  --bg:#090b0e;--panel:rgba(24,27,33,.92);--card:#141820;--line:rgba(255,255,255,.12);
+  --txt:#f8fafc;--mut:#9aa3b2;--g:#10b981;--acc:#fce000;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{font:13.5px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px/1.35 system-ui,-apple-system,sans-serif}
 
-#map{position:fixed;inset:0;z-index:1;background:#181e29}
-.leaflet-control-attribution,.leaflet-control-zoom{display:none!important}
-body:not(.light) .leaflet-tile-pane{filter:brightness(.88) contrast(1.06) saturate(.92)}
-.taxi-ic{font-size:23px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))}
+#map{position:fixed;inset:0;z-index:1}
+#fallbackCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important}
 
-#mapPill{
-  position:fixed;top:calc(56px + env(safe-area-inset-top));right:12px;z-index:12;
-  background:var(--card);border:1px solid var(--line);border-radius:999px;
-  padding:5px 10px;font-size:11px;font-weight:700;color:var(--mut);
+/* Top bar */
+.top{
+  position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;
 }
+.top>*{pointer-events:auto}
+.online-pill{
+  display:flex;align-items:center;gap:12px;height:48px;padding:0 10px 0 16px;
+  border-radius:999px;background:var(--panel);border:1px solid var(--line);
+  backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.45);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.online-pill.on .dot{background:var(--g)}
+.online-lbl{font-weight:700;font-size:15px}
+.sw{
+  width:52px;height:30px;border-radius:999px;background:#3a3f4a;position:relative;
+  border:0;cursor:pointer;transition:.2s;
+}
+.sw::after{
+  content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#fff;transition:.2s;
+}
+.online-pill.on .sw{background:var(--g)}
+.online-pill.on .sw::after{left:25px}
 
-header{
-  position:fixed;top:0;left:0;right:0;z-index:15;
-  padding:calc(10px + env(safe-area-inset-top)) 12px 0;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;
+.top-actions{display:flex;gap:8px}
+.ibtn{
+  width:46px;height:46px;border-radius:14px;border:1px solid var(--line);
+  background:var(--panel);color:var(--txt);display:grid;place-items:center;
+  cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.45);
 }
-header>*{pointer-events:auto}
-.hbtn,.hbrand,.hpill{
-  height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
-  color:var(--ink);display:flex;align-items:center;font:inherit;font-weight:700;cursor:pointer;
-}
-.hbtn{width:38px;justify-content:center}
-.hbrand{padding:0 11px;gap:6px;cursor:default;white-space:nowrap}
-.badge{background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:900;padding:2px 5px;border-radius:5px}
-.hpill{padding:0 12px;gap:7px;white-space:nowrap}
-.hpill.on{background:var(--g);color:#fff;border-color:var(--g)}
+.ibtn.on{border-color:var(--acc);color:var(--acc)}
 
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
-#drw{
-  position:fixed;top:0;bottom:0;left:0;width:min(86vw,320px);z-index:26;
-  background:var(--card);border-right:1px solid var(--line);padding:16px 14px;overflow-y:auto;
+/* Bottom right 3D & GPS */
+.fab-col{
+  position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
+  display:flex;flex-direction:column;gap:10px;
 }
-.erow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
-.erow input{width:76px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:right;font-weight:700}
+.fab{
+  width:54px;height:54px;border-radius:16px;border:1px solid var(--line);
+  background:var(--panel);color:var(--txt);font-weight:800;font-size:15px;
+  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(12px);
+  box-shadow:0 12px 30px rgba(0,0,0,.55);
+}
+.fab.on{background:var(--txt);color:#090b0e}
 
-#sheet{
-  position:fixed;left:0;right:0;bottom:0;z-index:14;max-width:500px;margin:0 auto;
-  background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
-  padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+/* Sheet (Language / Earnings / Profile) */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30}
+.sheet{
+  position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  max-width:480px;margin:0 auto;z-index:31;background:#13171f;
+  border:1px solid var(--line);border-radius:22px;padding:16px;
+  box-shadow:0 20px 50px rgba(0,0,0,.7);
 }
-.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.minbtn{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.reg-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
-.reg-btn{
-  flex:none;border:1px solid var(--line);background:var(--soft);color:var(--ink);
-  border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheet-head b{font-size:16px}
+.xbtn{
+  width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt);font-weight:700;cursor:pointer;
 }
-.reg-btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lang-btn{
+  padding:12px 8px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt);font-weight:700;cursor:pointer;
+}
+.lang-btn.on{border-color:var(--acc);background:rgba(252,224,0,.14);color:var(--acc)}
 
-.route-box{background:var(--soft);border-radius:14px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line)}
-.rrow{display:flex;align-items:center;gap:8px}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-.dot.a{background:var(--g)}
-.dot.b{background:var(--accent)}
-.rrow input{flex:1;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:700;outline:none;padding:4px 0}
-.pick-btn{
-  border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:8px;padding:4px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+.earn-box{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.earn-val{font-size:30px;font-weight:900;color:var(--acc)}
+.earn-sub{font-size:12.5px;color:var(--mut)}
+.btn{
+  width:100%;padding:12px;border-radius:13px;border:0;font-weight:800;font-size:14px;cursor:pointer;
+  background:var(--acc);color:#090b0e;
 }
-.pick-btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.sep{height:1px;background:var(--line);margin:5px 0}
+.btn.sec{background:var(--card);color:var(--txt);border:1px solid var(--line);margin-top:8px}
 
-.fare{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.fare b{font-size:19px;color:var(--accent);white-space:nowrap}
-body.light .fare b{color:#111}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
-.cta{width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
-
-.order-card{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12.5px}
-.order-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.cancel-btn{
-  width:100%;padding:10px;border:1px solid rgba(239,68,68,.45);border-radius:10px;
-  background:rgba(239,68,68,.14);color:#fca5a5;font:inherit;font-weight:800;cursor:pointer;
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.field input,.field select{
+  width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt);font:inherit;outline:none;
 }
-.status{margin-top:8px;padding:8px 11px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--mut)}
-#sheet.min .hideable{display:none!important}
 </style>
 </head>
 <body>
 
 <div id="map"></div>
-<div id="mapPill">OSM · Taýýar</div>
+<canvas id="fallbackCanvas"></canvas>
 
-<header>
-  <button class="hbtn" id="menuBtn" type="button">☰</button>
-  <div class="hbrand"><span class="badge">TM</span><span id="hdrCity">Balkanabat</span></div>
-  <button class="hpill" id="onlineBtn" type="button">Offlaýn</button>
-</header>
-
-<div id="ov" hidden></div>
-<aside id="drw" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b>Şäher içi bahalar (TMT)</b><button class="chip" id="closeDrw" type="button">✕</button>
+<div class="top">
+  <div class="online-pill" id="onlinePill">
+    <span class="dot"></span>
+    <span class="online-lbl" id="onlineTxt">Offline</span>
+    <button class="sw" id="onlineSw" type="button" aria-label="Online"></button>
   </div>
-  <div id="edList"></div>
-  <div class="chips" style="margin-top:10px">
-    <button class="cta" id="saveEd" type="button" style="padding:10px;font-size:13px">Ýatda sakla</button>
-    <button class="chip" id="rstEd" type="button">10 TMT et</button>
+  <div class="top-actions">
+    <button class="ibtn" id="earnBtn" type="button" title="Girdeji">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="3" y="12" width="4" height="9" rx="1.5"/>
+        <rect x="10" y="7" width="4" height="14" rx="1.5"/>
+        <rect x="17" y="4" width="4" height="17" rx="1.5"/>
+      </svg>
+    </button>
+    <button class="ibtn" id="langBtn" type="button" title="Dil">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+      </svg>
+    </button>
+    <button class="ibtn" id="profBtn" type="button" title="Profil">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+      </svg>
+    </button>
   </div>
-</aside>
+</div>
 
-<section id="sheet">
-  <div class="top-bar">
-    <button class="minbtn" id="themeBtn" type="button">◐ Tema</button>
-    <button class="minbtn" id="layerBtn" type="button">🗺️ Stil</button>
-    <button class="minbtn" id="minBtn" type="button">Ýygna</button>
+<div class="fab-col">
+  <button class="fab on" id="btn3d" type="button">3D</button>
+  <button class="fab" id="btnGps" type="button" title="GPS">◎</button>
+</div>
+
+<div class="sheet-bg" id="bg" hidden></div>
+
+<section class="sheet" id="sheetLang" hidden>
+  <div class="sheet-head"><b id="tLangTitle">Dil saýla</b><button class="xbtn" data-close type="button">✕</button></div>
+  <div class="lang-grid">
+    <button class="lang-btn on" data-lang="tk" type="button">Türkmen</button>
+    <button class="lang-btn" data-lang="ru" type="button">Русский</button>
+    <button class="lang-btn" data-lang="en" type="button">English</button>
   </div>
-
-  <div class="reg-bar hideable" id="regBar"></div>
-
-  <div class="route-box hideable">
-    <div class="rrow">
-      <span class="dot a"></span>
-      <input id="fromInp" type="text" placeholder="Nireden (kartada A)">
-      <button class="pick-btn on" id="pickFrom" type="button">A</button>
-    </div>
-    <div class="sep"></div>
-    <div class="rrow">
-      <span class="dot b"></span>
-      <input id="toInp" type="text" placeholder="Nirä (kartada B)">
-      <button class="pick-btn" id="pickTo" type="button">B</button>
-    </div>
-  </div>
-
-  <div class="fare">
-    <div>
-      <div id="rTxt" style="font-weight:800">Balkanabat içi</div>
-      <small id="rSub" style="color:var(--mut)">5 taksi · 10 TMT</small>
-    </div>
-    <b id="fTxt">10 TMT</b>
-  </div>
-
-  <div class="chips hideable">
-    <input id="cust" type="number" min="1" placeholder="Öz baha" style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:96px">
-    <button class="chip" data-add="5" type="button">+5</button>
-    <button class="chip" data-add="10" type="button">+10</button>
-    <button class="chip" id="clrCust" type="button">Awt</button>
-    <button class="chip" id="navBtn" type="button">Nawigator</button>
-  </div>
-
-  <button class="cta" id="ordBtn" type="button">Taksi çagyr · <span id="bTxt">10 TMT</span></button>
-
-  <div class="order-card hideable" id="activeOrder" hidden>
-    <div class="order-top">
-      <div>
-        <b id="ordTitle">Sargyt gözlenýär...</b>
-        <div id="ordMeta" style="font-size:11.5px;color:var(--mut)"></div>
-      </div>
-      <strong id="ordPrice" style="color:var(--accent)">10 TMT</strong>
-    </div>
-    <button class="cancel-btn" id="cancelOrderBtn" type="button">Sargydy ýatyr (Ret et)</button>
-  </div>
-
-  <div class="status hideable" id="msg" hidden></div>
 </section>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+<section class="sheet" id="sheetEarn" hidden>
+  <div class="sheet-head"><b id="tEarnTitle">Gündeki girdeji</b><button class="xbtn" data-close type="button">✕</button></div>
+  <div class="earn-box">
+    <div>
+      <div class="earn-val" id="earnVal">0 TMT</div>
+      <div class="earn-sub" id="earnSub">0 sargyt</div>
+    </div>
+  </div>
+  <button class="btn" id="addTripBtn" type="button">+10 TMT</button>
+  <button class="btn sec" id="resetEarnBtn" type="button">0</button>
+</section>
 
-const REGIONS = {
-  "Aşgabat":  { city: "Aşgabat",     coords: [37.960, 58.326], base: 10 },
-  "Balkan":   { city: "Balkanabat",  coords: [39.510, 54.367], base: 10 },
-  "Ahal":     { city: "Änew",        coords: [37.887, 58.532], base: 10 },
-  "Daşoguz":  { city: "Daşoguz",     coords: [41.836, 59.967], base: 10 },
-  "Lebap":    { city: "Türkmenabat", coords: [39.073, 63.578], base: 10 },
-  "Mary":     { city: "Mary",        coords: [37.594, 61.830], base: 10 }
+<section class="sheet" id="sheetProf" hidden>
+  <div class="sheet-head"><b id="tProfTitle">Profil</b><button class="xbtn" data-close type="button">✕</button></div>
+  <div class="field">
+    <label id="tNameLbl">Sürüji</label>
+    <input id="pName" type="text" placeholder="Didar">
+  </div>
+  <div class="field">
+    <label id="tCarLbl">Awtoulag</label>
+    <input id="pCar" type="text" placeholder="Toyota Corolla">
+  </div>
+  <div class="field">
+    <label id="tCityLbl">Şäher</label>
+    <select id="pCity">
+      <option value="Balkanabat">Balkanabat</option>
+      <option value="Aşgabat">Aşgabat</option>
+      <option value="Änew">Änew</option>
+      <option value="Daşoguz">Daşoguz</option>
+      <option value="Türkmenabat">Türkmenabat</option>
+      <option value="Mary">Mary</option>
+    </select>
+  </div>
+  <button class="btn" id="saveProfBtn" type="button">OK</button>
+</section>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const CITIES = {
+  Balkanabat: [54.367, 39.510],
+  Aşgabat: [58.326, 37.960],
+  Änew: [58.532, 37.887],
+  Daşoguz: [59.967, 41.836],
+  Türkmenabat: [63.578, 39.073],
+  Mary: [61.830, 37.594]
+};
+const I18N = {
+  tk: { on:"Onlaýn", off:"Offlaýn", lang:"Dil saýla", earn:"Gündeki girdeji", trips:"sargyt", prof:"Profil", name:"Sürüji", car:"Awtoulag", city:"Şäher" },
+  ru: { on:"На линии", off:"Offline", lang:"Язык", earn:"Доход за день", trips:"заказов", prof:"Профиль", name:"Водитель", car:"Авто", city:"Город" },
+  en: { on:"Online", off:"Offline", lang:"Language", earn:"Daily earnings", trips:"trips", prof:"Profile", name:"Driver", car:"Car", city:"City" }
 };
 
-const LAYERS = [
-  { name: "OSM",    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" },
-  { name: "Carto",  url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" },
-  { name: "Dark",   url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" }
-];
+let state = {
+  lang: localStorage.getItem("tm_lang") || "tk",
+  online: false,
+  is3d: true,
+  earn: Number(localStorage.getItem("tm_earn") || 0),
+  trips: Number(localStorage.getItem("tm_trips") || 0),
+  name: localStorage.getItem("tm_name") || "Didar",
+  car: localStorage.getItem("tm_car") || "Toyota Corolla",
+  city: localStorage.getItem("tm_city") || "Balkanabat"
+};
 
-let fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
+function applyI18N(){
+  const t = I18N[state.lang] || I18N.tk;
+  document.getElementById("onlineTxt").textContent = state.online ? t.on : t.off;
+  document.getElementById("tLangTitle").textContent = t.lang;
+  document.getElementById("tEarnTitle").textContent = t.earn;
+  document.getElementById("tProfTitle").textContent = t.prof;
+  document.getElementById("tNameLbl").textContent = t.name;
+  document.getElementById("tCarLbl").textContent = t.car;
+  document.getElementById("tCityLbl").textContent = t.city;
+  document.getElementById("earnVal").textContent = `${state.earn} TMT`;
+  document.getElementById("earnSub").textContent = `${state.trips} ${t.trips}`;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("on", b.dataset.lang === state.lang));
+}
+
+// 3D fallback canvas (always renders clean dark blocks/roads if tiles fail)
+const canvas = document.getElementById("fallbackCanvas");
+const ctx = canvas.getContext("2d");
+let panX = 0, panY = 0;
+
+function drawFallback(){
+  const w = canvas.width = innerWidth * devicePixelRatio;
+  const h = canvas.height = innerHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = "#0b0d10";
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+
+  const cell = 110;
+  const ox = ((panX % cell) + cell) % cell;
+  const oy = ((panY % cell) + cell) % cell;
+  const depth = state.is3d ? 14 : 0;
+
+  for(let y = oy - cell; y < innerHeight + cell; y += cell){
+    for(let x = ox - cell; x < innerWidth + cell; x += cell){
+      const bw = cell - 26, bh = cell - 30;
+      const bx = x + 13, by = y + 15;
+      // 3D roof offset
+      ctx.fillStyle = "#14181f";
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = "#202631";
+      ctx.fillRect(bx, by - depth, bw, bh);
+      ctx.strokeStyle = "#2d3544";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by - depth, bw, bh);
+    }
+  }
+}
+drawFallback();
+addEventListener("resize", drawFallback);
+
+// MapLibre 3D setup
+let map = null;
 try{
-  const saved = JSON.parse(localStorage.getItem("tm_reg_fares")||"{}");
-  for(const k of Object.keys(fares)) if(Number(saved[k])>0) fares[k]=Math.round(Number(saved[k]));
+  map = new maplibregl.Map({
+    container: "map",
+    center: CITIES[state.city] || CITIES.Balkanabat,
+    zoom: 15.5,
+    pitch: state.is3d ? 55 : 0,
+    bearing: -18,
+    style: {
+      version: 8,
+      sources: {
+        osm: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"], tileSize: 256 }
+      },
+      layers: [{ id: "osm", type: "raster", source: "osm" }]
+    }
+  });
+  map.on("load", () => { canvas.style.display = "none"; });
+  map.on("error", () => { canvas.style.display = "block"; });
 }catch(_){}
 
-let activeReg = "Balkan", layerIdx = 0, pickMode = "A";
-let pointA = null, pointB = null, markerA = null, markerB = null, routeLine = null;
-let taxiMarkers = [], finalFare = fares[activeReg], currentOrder = null;
+// Touch pan fallback
+let dragging = false, lx = 0, ly = 0;
+canvas.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+addEventListener("pointermove", e => {
+  if(!dragging) return;
+  panX += e.clientX - lx; panY += e.clientY - ly;
+  lx = e.clientX; ly = e.clientY;
+  drawFallback();
+});
+addEventListener("pointerup", () => dragging = false);
 
-const cust = document.getElementById("cust");
-const fromInp = document.getElementById("fromInp");
-const toInp = document.getElementById("toInp");
-const mapPill = document.getElementById("mapPill");
+// Online switch
+document.getElementById("onlineSw").onclick = () => {
+  state.online = !state.online;
+  document.getElementById("onlinePill").classList.toggle("on", state.online);
+  applyI18N();
+};
 
-const map = L.map("map", { zoomControl: false, preferCanvas: true }).setView(REGIONS[activeReg].coords, 13);
-let tileLayer = null;
+// 3D & GPS
+const btn3d = document.getElementById("btn3d");
+btn3d.onclick = () => {
+  state.is3d = !state.is3d;
+  btn3d.classList.toggle("on", state.is3d);
+  if(map) map.easeTo({ pitch: state.is3d ? 55 : 0, duration: 350 });
+  drawFallback();
+};
+document.getElementById("btnGps").onclick = () => {
+  const c = CITIES[state.city] || CITIES.Balkanabat;
+  if(map) map.flyTo({ center: c, zoom: 15.8, pitch: state.is3d ? 55 : 0 });
+  panX = panY = 0; drawFallback();
+};
 
-function setLayer(idx){
-  layerIdx = idx % LAYERS.length;
-  if(tileLayer) map.removeLayer(tileLayer);
-  const cfg = LAYERS[layerIdx];
-  tileLayer = L.tileLayer(cfg.url, { maxZoom: 18, crossOrigin: true }).addTo(map);
-  let errCount = 0;
-  tileLayer.on("tileerror", () => {
-    errCount++;
-    mapPill.textContent = `${cfg.name} · Ätiýaçlyk`;
-    if(errCount > 6 && layerIdx < LAYERS.length - 1) setLayer(layerIdx + 1);
-  });
-  tileLayer.on("load", () => { mapPill.textContent = `${cfg.name} · Arassa`; });
+// Sheets
+const bg = document.getElementById("bg");
+const sheets = {
+  lang: document.getElementById("sheetLang"),
+  earn: document.getElementById("sheetEarn"),
+  prof: document.getElementById("sheetProf")
+};
+function openSheet(key){
+  Object.values(sheets).forEach(s => s.hidden = true);
+  sheets[key].hidden = false;
+  bg.hidden = false;
 }
-setLayer(0);
-document.getElementById("layerBtn").onclick = () => setLayer(layerIdx + 1);
-
-function distKm(a, b){
-  const R = 6371, dLat = (b[0]-a[0])*Math.PI/180, dLon = (b[1]-a[1])*Math.PI/180;
-  const x = Math.sin(dLat/2)**2 + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+function closeSheets(){
+  Object.values(sheets).forEach(s => s.hidden = true);
+  bg.hidden = true;
 }
+bg.onclick = closeSheets;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
 
-function clearRouteLine(){
-  if(routeLine){ map.removeLayer(routeLine); routeLine = null; }
-}
+document.getElementById("langBtn").onclick = () => openSheet("lang");
+document.getElementById("earnBtn").onclick = () => openSheet("earn");
+document.getElementById("profBtn").onclick = () => {
+  document.getElementById("pName").value = state.name;
+  document.getElementById("pCar").value = state.car;
+  document.getElementById("pCity").value = state.city;
+  openSheet("prof");
+};
 
-function drawRoute(){
-  clearRouteLine();
-  if(pointA && pointB){
-    routeLine = L.polyline([pointA, pointB], { color: "#fce000", weight: 5, opacity: .95 }).addTo(map);
-    map.fitBounds(routeLine.getBounds(), { padding: [70, 170] });
-  }
-}
-
-function setPoint(mode, latlng){
-  const pt = [latlng.lat, latlng.lng], txt = `${pt[0].toFixed(4)}, ${pt[1].toFixed(4)}`;
-  if(mode === "A"){
-    pointA = pt; fromInp.value = txt;
-    if(markerA) markerA.setLatLng(pt);
-    else markerA = L.circleMarker(pt, { radius: 8, color: "#fff", weight: 2.5, fillColor: "#10b981", fillOpacity: 1 }).addTo(map);
-  } else {
-    pointB = pt; toInp.value = txt;
-    if(markerB) markerB.setLatLng(pt);
-    else markerB = L.circleMarker(pt, { radius: 8, color: "#111", weight: 2.5, fillColor: "#fce000", fillOpacity: 1 }).addTo(map);
-  }
-  drawRoute();
-  updateUI();
-}
-map.on("click", e => setPoint(pickMode, e.latlng));
-
-document.getElementById("pickFrom").onclick = () => { pickMode = "A"; document.getElementById("pickFrom").classList.add("on"); document.getElementById("pickTo").classList.remove("on"); };
-document.getElementById("pickTo").onclick = () => { pickMode = "B"; document.getElementById("pickTo").classList.add("on"); document.getElementById("pickFrom").classList.remove("on"); };
-
-function spawnTaxis(center){
-  taxiMarkers.forEach(m => map.removeLayer(m));
-  taxiMarkers = [];
-  const icon = L.divIcon({ className: "taxi-ic", html: "🚕", iconSize: [24,24], iconAnchor: [12,12] });
-  [[0.005,0.004],[-0.004,0.006],[0.003,-0.005],[-0.006,-0.003],[0.002,0.008]].forEach(([dy,dx], i) => {
-    taxiMarkers.push(L.marker([center[0]+dy, center[1]+dx], { icon }).addTo(map).bindPopup(`Taksi #${i+1} · Boş`));
-  });
-}
-setInterval(() => {
-  taxiMarkers.forEach(m => {
-    const p = m.getLatLng();
-    m.setLatLng([p.lat + (Math.random()-0.5)*0.0005, p.lng + (Math.random()-0.5)*0.0005]);
-  });
-}, 3000);
-
-function updateUI(){
-  const { city } = REGIONS[activeReg];
-  const base = fares[activeReg];
-  const cv = Number(cust.value);
-  finalFare = cv > 0 ? Math.round(cv) : base;
-  const km = (pointA && pointB) ? distKm(pointA, pointB) : null;
-  document.getElementById("hdrCity").textContent = city;
-  document.getElementById("rTxt").textContent = km ? `${city} · ${km.toFixed(1)} km` : `${city} içi`;
-  document.getElementById("rSub").textContent = `${taxiMarkers.length} taksi · ${cv > 0 ? "öz bahasyňyz" : base + " TMT"}`;
-  document.getElementById("fTxt").textContent = document.getElementById("bTxt").textContent = `${finalFare} TMT`;
-  document.querySelectorAll(".reg-btn").forEach(b => b.classList.toggle("on", b.dataset.reg === activeReg));
-}
-
-const regBar = document.getElementById("regBar");
-Object.keys(REGIONS).forEach(reg => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "reg-btn"; b.dataset.reg = reg; b.textContent = reg;
+document.querySelectorAll(".lang-btn").forEach(b => {
   b.onclick = () => {
-    activeReg = reg; cust.value = ""; pointA = pointB = null; fromInp.value = toInp.value = "";
-    if(markerA){ map.removeLayer(markerA); markerA = null; }
-    if(markerB){ map.removeLayer(markerB); markerB = null; }
-    clearRouteLine();
-    const c = REGIONS[reg].coords; map.setView(c, 13); spawnTaxis(c); updateUI();
+    state.lang = b.dataset.lang;
+    localStorage.setItem("tm_lang", state.lang);
+    applyI18N();
   };
-  regBar.appendChild(b);
 });
 
-document.getElementById("navBtn").onclick = () => {
-  if(pointA && pointB) window.open(`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${pointA[0]}%2C${pointA[1]}%3B${pointB[0]}%2C${pointB[1]}`, "_blank");
+document.getElementById("addTripBtn").onclick = () => {
+  state.earn += 10; state.trips += 1;
+  localStorage.setItem("tm_earn", state.earn);
+  localStorage.setItem("tm_trips", state.trips);
+  applyI18N();
+};
+document.getElementById("resetEarnBtn").onclick = () => {
+  state.earn = 0; state.trips = 0;
+  localStorage.setItem("tm_earn", 0);
+  localStorage.setItem("tm_trips", 0);
+  applyI18N();
 };
 
-cust.oninput = updateUI;
-document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { cust.value = (Number(cust.value) || fares[activeReg]) + Number(b.dataset.add); updateUI(); });
-document.getElementById("clrCust").onclick = () => { cust.value = ""; updateUI(); };
-document.getElementById("minBtn").onclick = function(){ const m = document.getElementById("sheet").classList.toggle("min"); this.textContent = m ? "Aç" : "Ýygna"; };
-document.getElementById("themeBtn").onclick = () => document.body.classList.toggle("light");
-let on = false;
-document.getElementById("onlineBtn").onclick = function(){ on = !on; this.classList.toggle("on", on); this.textContent = on ? "Onlaýn" : "Offlaýn"; };
-
-const drw = document.getElementById("drw"), ov = document.getElementById("ov");
-document.getElementById("menuBtn").onclick = () => {
-  document.getElementById("edList").innerHTML = Object.keys(REGIONS).map(reg =>
-    `<div class="erow"><span>${reg} (${REGIONS[reg].city})</span><input type="number" min="1" data-reg="${reg}" value="${fares[reg]}"></div>`
-  ).join("");
-  drw.hidden = ov.hidden = false;
-};
-ov.onclick = document.getElementById("closeDrw").onclick = () => { drw.hidden = ov.hidden = true; };
-document.getElementById("saveEd").onclick = () => {
-  document.querySelectorAll("#edList input").forEach(i => { const v = Number(i.value); if (v > 0) fares[i.dataset.reg] = Math.round(v); });
-  localStorage.setItem("tm_reg_fares", JSON.stringify(fares)); updateUI(); ov.click();
-};
-document.getElementById("rstEd").onclick = () => {
-  fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
-  localStorage.removeItem("tm_reg_fares"); updateUI(); ov.click();
+document.getElementById("saveProfBtn").onclick = () => {
+  state.name = document.getElementById("pName").value.trim() || "Didar";
+  state.car = document.getElementById("pCar").value.trim() || "Toyota Corolla";
+  state.city = document.getElementById("pCity").value;
+  localStorage.setItem("tm_name", state.name);
+  localStorage.setItem("tm_car", state.car);
+  localStorage.setItem("tm_city", state.city);
+  if(map && CITIES[state.city]) map.flyTo({ center: CITIES[state.city], zoom: 15.5 });
+  closeSheets();
 };
 
-const ordBtn = document.getElementById("ordBtn"), activeOrderBox = document.getElementById("activeOrder"), msgBox = document.getElementById("msg");
-function syncOrderUI(){
-  if(currentOrder && currentOrder.status === "pending"){
-    ordBtn.hidden = true; activeOrderBox.hidden = false;
-    document.getElementById("ordTitle").textContent = `${currentOrder.city} · Sargyt işlenýär`;
-    document.getElementById("ordMeta").textContent = `${currentOrder.from || "A"} → ${currentOrder.to || "B"}`;
-    document.getElementById("ordPrice").textContent = `${currentOrder.fare} TMT`;
-  } else {
-    ordBtn.hidden = false; activeOrderBox.hidden = true;
-  }
-}
-ordBtn.onclick = () => {
-  const { city } = REGIONS[activeReg];
-  currentOrder = { id: "ORD-" + Date.now().toString().slice(-5), city, from: fromInp.value.trim() || "A", to: toInp.value.trim() || "B", fare: finalFare, status: "pending" };
-  localStorage.setItem("tm_active_order", JSON.stringify(currentOrder));
-  msgBox.hidden = false; msgBox.textContent = `✓ Sargyt #${currentOrder.id} ugradyldy (${finalFare} TMT).`;
-  syncOrderUI();
-};
-document.getElementById("cancelOrderBtn").onclick = () => {
-  if(!currentOrder) return;
-  localStorage.removeItem("tm_active_order");
-  clearRouteLine();
-  if(markerB){ map.removeLayer(markerB); markerB = null; }
-  toInp.value = ""; pointB = null;
-  msgBox.hidden = false; msgBox.textContent = `✕ Sargyt #${currentOrder.id} ýatyryldy.`;
-  currentOrder = null; updateUI(); syncOrderUI();
-};
-
-try{ const s = JSON.parse(localStorage.getItem("tm_active_order") || "null"); if(s && s.status === "pending") currentOrder = s; }catch(_){}
-spawnTaxis(REGIONS[activeReg].coords);
-updateUI();
-syncOrderUI();
+applyI18N();
 </script>
 </body>
 </html>
