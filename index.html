@@ -3,195 +3,273 @@
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TM Taxi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1015">
+<title>TM Taxi — Welaýat içi</title>
 <style>
-:root{--a:#fce000;--ai:#111;--bg:#0d1015;--c:#161a22;--s:#1f2530;--t:#f8fafc;--m:#94a3b8;--l:#2b3240;--g:#10b981}
-body.light{--bg:#f2f4f7;--c:#fff;--s:#eef1f6;--t:#111;--m:#64748b;--l:#dce1e8;--ai:#111}
-*{box-sizing:border-box;margin:0}
+:root{
+  --accent:#fce000;--accent-ink:#111317;--g:#10b981;
+  --bg:#0d1015;--card:#161a22;--soft:#1f2530;--ink:#f8fafc;--mut:#94a3b8;--line:rgba(255,255,255,.1);
+}
+body.light{
+  --bg:#f2f4f7;--card:#ffffff;--soft:#eef1f6;--ink:#111317;--mut:#64748b;--line:rgba(17,19,23,.1);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;padding:12px 12px 24px}
-.wrap{max-width:480px;margin:0 auto}
-header{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.b{border:1px solid var(--l);background:var(--c);color:var(--t);border-radius:12px;padding:9px 12px;font:inherit;font-weight:700;cursor:pointer}
-.b.on{background:var(--g);color:#fff;border-color:var(--g)}
-.badge{background:var(--a);color:var(--ai);padding:2px 6px;border-radius:6px;font-size:11px;font-weight:900}
-.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:12px;margin-bottom:10px}
-.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.row:last-child{margin-bottom:0}
-.lbl{width:64px;font-size:12px;color:var(--m);font-weight:700;flex:none}
-select,input{flex:1;background:var(--s);color:var(--t);border:1px solid var(--l);border-radius:10px;padding:9px 10px;font:inherit;font-weight:700;outline:none}
-.fare{display:flex;justify-content:space-between;align-items:center;background:var(--s);border:1.5px solid var(--a);border-radius:14px;padding:12px;margin-bottom:10px}
-.fare b{font-size:20px;color:var(--a)}
+body{font:13.5px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+
+#mapArea{position:fixed;inset:0;z-index:1;overflow:hidden;background:#12161f;display:grid;place-items:center}
+#tileGrid{display:grid;grid-template-columns:repeat(3,256px);grid-template-rows:repeat(3,256px);transform:scale(.95)}
+#tileGrid img{width:256px;height:256px;display:block;object-fit:cover;background:#1b202b}
+#mapFallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--bg);padding-bottom:180px}
+
+header{
+  position:fixed;top:0;left:0;right:0;z-index:15;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;
+}
+header>*{pointer-events:auto}
+.hbtn,.hbrand,.hpill{
+  height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);display:flex;align-items:center;font:inherit;font-weight:700;cursor:pointer;
+}
+.hbtn{width:38px;justify-content:center}
+.hbrand{padding:0 11px;gap:6px;cursor:default;white-space:nowrap}
+.badge{background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:900;padding:2px 5px;border-radius:5px}
+.hpill{padding:0 12px;gap:7px;white-space:nowrap}
+.hpill.on{background:var(--g);color:#fff;border-color:var(--g)}
+
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
+#drw{
+  position:fixed;top:0;bottom:0;left:0;width:min(86vw,320px);z-index:26;
+  background:var(--card);border-right:1px solid var(--line);padding:16px 14px;overflow-y:auto;
+}
+.erow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.erow input{width:76px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:right;font-weight:700}
+
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:14;max-width:500px;margin:0 auto;
+  background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
+  padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.minbtn{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.reg-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.reg-btn{
+  flex:none;border:1px solid var(--line);background:var(--soft);color:var(--ink);
+  border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+.reg-btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.addr{background:var(--soft);border-radius:12px;padding:9px 11px;margin-bottom:8px;border:1px solid var(--line)}
+.addr input{width:100%;background:transparent;border:0;color:var(--ink);font:inherit;font-weight:700;outline:none}
+.fare{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.fare b{font-size:19px;color:var(--accent);white-space:nowrap}
 body.light .fare b{color:#111}
-.cta{width:100%;padding:13px;border:0;border-radius:12px;background:var(--a);color:var(--ai);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{border:1px solid var(--l);background:var(--s);color:var(--t);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20}
-#drw{position:fixed;top:0;bottom:0;left:0;width:min(86vw,320px);background:var(--c);z-index:21;padding:14px;overflow:auto;border-right:1px solid var(--l)}
-.erow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--l);font-size:12.5px}
-.erow input{width:76px;padding:5px 7px;text-align:right;flex:none}
-.map-box{margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--l);background:var(--s);position:relative;height:250px}
-.map-box iframe{width:100%;height:100%;border:0}
-.offline-map{height:100%;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
-.map-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;color:var(--m)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+.cta{width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.status{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--soft);font-size:12px}
+#sheet.min .hideable{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button class="b" id="menuBtn" type="button">☰</button>
-      <span class="badge">TM</span><b>Balkan Taxi</b>
-    </div>
-    <div style="display:flex;gap:6px">
-      <button class="b" id="themeBtn" type="button">◐</button>
-      <button class="b" id="onlineBtn" type="button">Offlaýn</button>
-    </div>
-  </header>
 
-  <div class="card">
-    <div class="row"><span class="lbl">Nireden</span><select id="fromC"></select><button class="chip" id="pA" type="button">📍</button></div>
-    <div class="row"><span class="lbl">Nirä</span><select id="toC"></select><button class="chip" id="pB" type="button">📍</button></div>
-    <div class="row"><span class="lbl">Öz baha</span><input id="cust" type="number" min="1" placeholder="Boş = awtomatik"></div>
-    <div class="chips">
-      <button class="chip" data-add="5" type="button">+5</button>
-      <button class="chip" data-add="10" type="button">+10</button>
-      <button class="chip" data-add="20" type="button">+20</button>
-      <button class="chip" id="clrCust" type="button">10 / Awt</button>
-      <button class="chip" id="cacheMapBtn" type="button">Kartany ýükle</button>
-    </div>
-
-    <div class="map-box" id="mapBox"></div>
-    <div class="map-meta">
-      <span id="netStatus">Ýagdaý barlanýar...</span>
-      <span id="cacheStatus">Kesh: 0 bölek</span>
-    </div>
+<div id="mapArea">
+  <div id="tileGrid"></div>
+  <div id="mapFallback" hidden>
+    <b>Oflaýn karta</b>
+    <small id="fbCoord" style="color:var(--mut)"></small>
   </div>
-
-  <div class="fare">
-    <div><div id="rTxt" style="font-weight:800">Balkanabat içi</div><small id="rSub" style="color:var(--m)">Sabit 10 TMT</small></div>
-    <b id="fTxt">10 TMT</b>
-  </div>
-
-  <button class="cta" id="ordBtn" type="button">Taksi çagyr · <span id="bTxt">10 TMT</span></button>
-  <div class="card" id="msg" style="margin-top:10px" hidden></div>
 </div>
+
+<header>
+  <button class="hbtn" id="menuBtn" type="button">☰</button>
+  <div class="hbrand"><span class="badge">TM</span><span id="hdrCity">Balkanabat</span></div>
+  <button class="hpill" id="onlineBtn" type="button">Offlaýn</button>
+</header>
 
 <div id="ov" hidden></div>
 <aside id="drw" hidden>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b>Şäherara bahalar</b><button class="chip" id="closeDrw" type="button">✕</button>
+    <b>Welaýat içi bahalar (TMT)</b><button class="chip" id="closeDrw" type="button">✕</button>
   </div>
   <div id="edList"></div>
   <div class="chips" style="margin-top:10px">
     <button class="cta" id="saveEd" type="button" style="padding:10px;font-size:13px">Ýatda sakla</button>
-    <button class="chip" id="rstEd" type="button">Aslyna</button>
+    <button class="chip" id="rstEd" type="button">10 TMT et</button>
   </div>
 </aside>
+
+<section id="sheet">
+  <div class="top-bar">
+    <button class="minbtn" id="themeBtn" type="button">◐ Tema</button>
+    <button class="minbtn" id="cacheBtn" type="button">↓ Kartany ýükle</button>
+    <button class="minbtn" id="minBtn" type="button">Ýygna</button>
+  </div>
+
+  <div class="reg-bar hideable" id="regBar"></div>
+
+  <div class="addr hideable">
+    <input id="addrInput" type="text" placeholder="Şäher içi salgy (mysal: 3-nji mkr, bazar...)">
+  </div>
+
+  <div class="fare">
+    <div>
+      <div id="rTxt" style="font-weight:800">Balkanabat içi</div>
+      <small id="rSub" style="color:var(--mut)">Diňe welaýat içi · 10 TMT</small>
+    </div>
+    <b id="fTxt">10 TMT</b>
+  </div>
+
+  <div class="chips hideable">
+    <input id="cust" type="number" min="1" placeholder="Öz baha" style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100px">
+    <button class="chip" data-add="5" type="button">+5</button>
+    <button class="chip" data-add="10" type="button">+10</button>
+    <button class="chip" data-add="20" type="button">+20</button>
+    <button class="chip" id="clrCust" type="button">Awt</button>
+  </div>
+
+  <button class="cta" id="ordBtn" type="button">Taksi çagyr · <span id="bTxt">10 TMT</span></button>
+  <div class="status hideable" id="msg" hidden></div>
+</section>
 
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
-const COORDS={"Balkanabat":[39.51,54.367],"Türkmenbaşy":[40.022,52.985],"Çeleken":[39.763,53.116],"Gumdag":[39.206,54.59],"Gazanjyk":[39.245,55.552],"Gyzylarbat":[38.976,56.277],"Aşgabat":[37.96,58.379]};
-const DEF={"Balkanabat|Türkmenbaşy":120,"Balkanabat|Çeleken":100,"Balkanabat|Gumdag":50,"Balkanabat|Gazanjyk":110,"Balkanabat|Gyzylarbat":170,"Balkanabat|Aşgabat":380,"Türkmenbaşy|Çeleken":90,"Türkmenbaşy|Gumdag":150,"Türkmenbaşy|Gazanjyk":210,"Türkmenbaşy|Gyzylarbat":270,"Türkmenbaşy|Aşgabat":480,"Çeleken|Gumdag":130,"Çeleken|Gazanjyk":190,"Çeleken|Gyzylarbat":250,"Çeleken|Aşgabat":460,"Gumdag|Gazanjyk":70,"Gumdag|Gyzylarbat":130,"Gumdag|Aşgabat":340,"Gazanjyk|Gyzylarbat":70,"Gazanjyk|Aşgabat":280,"Gyzylarbat|Aşgabat":210};
-let pairs={...DEF,...JSON.parse(localStorage.getItem("tm_p")||"{}")};
-const fSel=document.getElementById("fromC"),tSel=document.getElementById("toC"),cust=document.getElementById("cust");
-Object.keys(COORDS).forEach(c=>{fSel.add(new Option(c,c));tSel.add(new Option(c,c));});
-fSel.value=tSel.value="Balkanabat";
-let fare=10;
+const REGIONS = {
+  "Balkan":   { city: "Balkanabat", coords: [39.510, 54.367], base: 10 },
+  "Ahal":     { city: "Änew",       coords: [37.887, 58.532], base: 10 },
+  "Daşoguz":  { city: "Daşoguz",    coords: [41.836, 59.967], base: 10 },
+  "Lebap":    { city: "Türkmenabat",coords: [39.073, 63.578], base: 10 },
+  "Mary":     { city: "Mary",       coords: [37.594, 61.830], base: 10 }
+};
 
-function lon2tile(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
-function lat2tile(lat,z){return Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*Math.pow(2,z));}
+let fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
+try{
+  const saved = JSON.parse(localStorage.getItem("tm_reg_fares")||"{}");
+  for(const k of Object.keys(fares)) if(Number(saved[k])>0) fares[k]=Math.round(Number(saved[k]));
+}catch(_){}
 
-function renderOfflineMap(city){
-  const [lat,lon]=COORDS[city];
-  const a=fSel.value,b=tSel.value;
-  document.getElementById("mapBox").innerHTML=`
-    <div class="offline-map">
-      <div><b>Oflaýn karta</b> · ${city}</div>
-      <div style="font-size:12.5px;color:var(--m)">Koordinata: ${lat.toFixed(3)}, ${lon.toFixed(3)}<br>Ugur: ${a} → ${b}</div>
-      <div style="font-size:12px">Internet ýok wagty hem şäherara bahalar we sargyt işleýär.</div>
-    </div>`;
-}
+let activeReg = "Balkan";
+let finalFare = fares[activeReg];
+const cust = document.getElementById("cust");
 
-function openMap(city){
-  const [lat,lon]=COORDS[city];
-  const netEl=document.getElementById("netStatus");
-  if(!navigator.onLine){
-    netEl.textContent="Internet ýok — oflaýn karta";
-    renderOfflineMap(city);
-    return;
-  }
-  netEl.textContent="Onlaýn karta";
-  document.getElementById("mapBox").innerHTML=
-    `<iframe loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${(lon-.06).toFixed(3)},${(lat-.04).toFixed(3)},${(lon+.06).toFixed(3)},${(lat+.04).toFixed(3)}&layer=mapnik&marker=${lat},${lon}"></iframe>`;
-}
+function lon2t(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
+function lat2t(lat,z){return Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*Math.pow(2,z));}
 
-async function cacheMapTiles(){
-  const btn=document.getElementById("cacheMapBtn");
-  const st=document.getElementById("cacheStatus");
-  if(!("caches" in window)){st.textContent="Kesh goldanok";return;}
-  btn.textContent="Ýüklenýär...";
-  const c=await caches.open("tm-taxi-v2");
-  let ok=0,total=0;
-  for(const [name,[lat,lon]] of Object.entries(COORDS)){
-    for(const z of [10,12]){
-      const x=lon2tile(lon,z),y=lat2tile(lat,z);
-      for(const dx of [-1,0,1]){
-        for(const dy of [-1,0,1]){
-          total++;
-          const url=`https://tile.openstreetmap.org/${z}/${x+dx}/${y+dy}.png`;
-          try{const r=await fetch(url,{mode:"cors"});if(r.ok){await c.put(url,r);ok++;}}catch(_){}
-        }
-      }
+function renderMap(regKey){
+  const { city, coords:[lat,lon] } = REGIONS[regKey];
+  const z=12, cx=lon2t(lon,z), cy=lat2t(lat,z);
+  const grid=document.getElementById("tileGrid"), fb=document.getElementById("mapFallback");
+  grid.innerHTML=""; fb.hidden=true;
+  let loaded=0;
+  for(let dy=-1;dy<=1;dy++){
+    for(let dx=-1;dx<=1;dx++){
+      const img=new Image();
+      img.src=`https://tile.openstreetmap.org/${z}/${cx+dx}/${cy+dy}.png`;
+      img.onload=()=>{loaded++;};
+      img.onerror=()=>{if(loaded===0){fb.hidden=false;document.getElementById("fbCoord").textContent=`${city} (${lat.toFixed(3)}, ${lon.toFixed(3)})`;}};
+      grid.appendChild(img);
     }
   }
-  localStorage.setItem("tm_tiles_ok",String(ok));
-  st.textContent=`Kesh: ${ok}/${total} bölek`;
-  btn.textContent="Kartany ýükle";
 }
 
-function calc(){
-  const a=fSel.value,b=tSel.value,inB=(a==="Balkanabat"&&b==="Balkanabat");
-  const auto=inB?10:(a===b?15:Number(pairs[`${a}|${b}`]??pairs[`${b}|${a}`]??150));
-  const cv=Number(cust.value);fare=cv>0?Math.round(cv):auto;
-  document.getElementById("rTxt").textContent=inB?"Balkanabat içi":`${a} → ${b}`;
-  document.getElementById("rSub").textContent=cv>0?`Öz bahasyňyz (awto: ${auto})`:(inB?"Sabit 10 TMT":"Menýudaky baha");
-  document.getElementById("fTxt").textContent=document.getElementById("bTxt").textContent=`${fare} TMT`;
+function updateUI(){
+  const { city } = REGIONS[activeReg];
+  const base = fares[activeReg];
+  const cv = Number(cust.value);
+  finalFare = cv > 0 ? Math.round(cv) : base;
+
+  document.getElementById("hdrCity").textContent = city;
+  document.getElementById("rTxt").textContent = `${city} içi`;
+  document.getElementById("rSub").textContent = cv > 0 ? `${activeReg} welaýaty · öz bahasyňyz` : `${activeReg} welaýaty · ${base} TMT`;
+  document.getElementById("fTxt").textContent = document.getElementById("bTxt").textContent = `${finalFare} TMT`;
+
+  document.querySelectorAll(".reg-btn").forEach(b => b.classList.toggle("on", b.dataset.reg === activeReg));
 }
 
-fSel.onchange=()=>{calc();openMap(fSel.value);};
-tSel.onchange=()=>{calc();openMap(tSel.value);};
-cust.oninput=calc;
-document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{cust.value=(Number(cust.value)||fare)+Number(b.dataset.add);calc();});
-document.getElementById("clrCust").onclick=()=>{cust.value="";calc();};
-document.getElementById("pA").onclick=()=>openMap(fSel.value);
-document.getElementById("pB").onclick=()=>openMap(tSel.value);
-document.getElementById("cacheMapBtn").onclick=cacheMapTiles;
+const regBar = document.getElementById("regBar");
+Object.keys(REGIONS).forEach(reg => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "reg-btn";
+  b.dataset.reg = reg;
+  b.textContent = reg;
+  b.onclick = () => {
+    activeReg = reg;
+    cust.value = "";
+    updateUI();
+    renderMap(reg);
+  };
+  regBar.appendChild(b);
+});
 
-const drw=document.getElementById("drw"),ov=document.getElementById("ov");
-document.getElementById("menuBtn").onclick=()=>{
-  document.getElementById("edList").innerHTML=Object.keys(DEF).map(k=>`<div class="erow"><span>${k.replace("|"," → ")}</span><input type="number" min="1" data-k="${k}" value="${pairs[k]}"></div>`).join("");
-  drw.hidden=ov.hidden=false;
+document.getElementById("cacheBtn").onclick = async function(){
+  if(!("caches" in window)) return;
+  this.textContent = "Ýüklenýär...";
+  const c = await caches.open("tm-taxi-v4");
+  let ok = 0;
+  for(const { coords:[lat,lon] } of Object.values(REGIONS)){
+    const z=12, cx=lon2t(lon,z), cy=lat2t(lat,z);
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const u=`https://tile.openstreetmap.org/${z}/${cx+dx}/${cy+dy}.png`;
+      try{const r=await fetch(u,{mode:"cors"});if(r.ok){await c.put(u,r);ok++;}}catch(_){}
+    }
+  }
+  this.textContent = `Ýüklendi (${ok})`;
 };
-ov.onclick=document.getElementById("closeDrw").onclick=()=>{drw.hidden=ov.hidden=true;};
-document.getElementById("saveEd").onclick=()=>{
-  document.querySelectorAll("#edList input").forEach(i=>{const v=Number(i.value);if(v>0)pairs[i.dataset.k]=Math.round(v);});
-  localStorage.setItem("tm_p",JSON.stringify(pairs));calc();ov.click();
+
+cust.oninput = updateUI;
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+  cust.value = (Number(cust.value) || fares[activeReg]) + Number(b.dataset.add);
+  updateUI();
+});
+document.getElementById("clrCust").onclick = () => { cust.value = ""; updateUI(); };
+
+document.getElementById("minBtn").onclick = function(){
+  const m = document.getElementById("sheet").classList.toggle("min");
+  this.textContent = m ? "Aç" : "Ýygna";
 };
-document.getElementById("rstEd").onclick=()=>{pairs={...DEF};localStorage.removeItem("tm_p");calc();document.getElementById("menuBtn").click();};
-document.getElementById("themeBtn").onclick=()=>document.body.classList.toggle("light");
-let on=false;document.getElementById("onlineBtn").onclick=function(){on=!on;this.classList.toggle("on",on);this.textContent=on?"Onlaýn":"Offlaýn";};
-document.getElementById("ordBtn").onclick=()=>{const m=document.getElementById("msg");m.hidden=false;m.textContent=`✓ ${fSel.value} → ${tSel.value} · ${fare} TMT`;};
+document.getElementById("themeBtn").onclick = () => document.body.classList.toggle("light");
+let on = false;
+document.getElementById("onlineBtn").onclick = function(){
+  on = !on; this.classList.toggle("on", on); this.textContent = on ? "Onlaýn" : "Offlaýn";
+};
 
-window.addEventListener("online",()=>openMap(fSel.value));
-window.addEventListener("offline",()=>openMap(fSel.value));
+const drw = document.getElementById("drw"), ov = document.getElementById("ov");
+function renderEditor(){
+  document.getElementById("edList").innerHTML = Object.keys(REGIONS).map(reg =>
+    `<div class="erow"><span>${reg} (${REGIONS[reg].city})</span><input type="number" min="1" data-reg="${reg}" value="${fares[reg]}"></div>`
+  ).join("");
+}
+document.getElementById("menuBtn").onclick = () => { renderEditor(); drw.hidden = ov.hidden = false; };
+ov.onclick = document.getElementById("closeDrw").onclick = () => { drw.hidden = ov.hidden = true; };
+document.getElementById("saveEd").onclick = () => {
+  document.querySelectorAll("#edList input").forEach(i => {
+    const v = Number(i.value);
+    if (v > 0) fares[i.dataset.reg] = Math.round(v);
+  });
+  localStorage.setItem("tm_reg_fares", JSON.stringify(fares));
+  updateUI();
+  ov.click();
+};
+document.getElementById("rstEd").onclick = () => {
+  fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
+  localStorage.removeItem("tm_reg_fares");
+  renderEditor();
+  updateUI();
+};
 
-const savedTiles=localStorage.getItem("tm_tiles_ok")||"0";
-document.getElementById("cacheStatus").textContent=`Kesh: ${savedTiles} bölek`;
-calc();
-openMap(fSel.value);
+document.getElementById("ordBtn").onclick = () => {
+  const { city } = REGIONS[activeReg];
+  const addr = document.getElementById("addrInput").value.trim();
+  const m = document.getElementById("msg");
+  m.hidden = false;
+  m.textContent = `✓ ${city} içi (${activeReg}) · ${finalFare} TMT${addr ? " · " + addr : ""}`;
+};
+
+updateUI();
+renderMap(activeReg);
 </script>
 </body>
 </html>
