@@ -1,4 +1,4 @@
-const CACHE = "tm-taxi-v2";
+const CACHE = "tm-taxi-v4";
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -19,7 +19,6 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // OSM tile ýa-da öz faýllarymyz bolsa — keshden ber, bolmasa ýükle we keshle
   if (url.origin === location.origin || url.hostname.includes("tile.openstreetmap.org")) {
     e.respondWith(
       caches.match(req).then(cached => {
