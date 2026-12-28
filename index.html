@@ -4,57 +4,73 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0d1015">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>TM Taxi</title>
+<title>TM Taxi — Yandex Style</title>
 <style>
 :root{
-  --bg:#000000;--card:#141414;--soft:#242424;--ink:#ffffff;--mut:#a3a3a3;
-  --line:#2e2e2e;--accent:#ffffff;--accent-ink:#000000;--g:#10b981;--r:#ef4444;
+  --accent:#fce000;--accent-ink:#111317;--accent-glow:rgba(252,224,0,.28);
+  --g:#10b981;--bg:#0d1015;--card:#161a22;--soft:#1f2530;--ink:#f8fafc;--mut:#94a3b8;
+  --line:rgba(255,255,255,.09);--glass:rgba(22,26,34,.9);--shadow:0 14px 36px rgba(0,0,0,.55);
 }
 body.light{
-  --bg:#f4f5f7;--card:#ffffff;--soft:#eef0f3;--ink:#000000;--mut:#5e5e5e;
-  --line:#e2e5ea;--accent:#000000;--accent-ink:#ffffff;
+  --bg:#f2f4f7;--card:#ffffff;--soft:#eef1f6;--ink:#111317;--mut:#64748b;
+  --line:rgba(17,19,23,.09);--glass:rgba(255,255,255,.92);--shadow:0 10px 30px rgba(17,19,23,.14);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{
-  font:14px/1.38 system-ui,-apple-system,sans-serif;
+  font:13.5px/1.4 system-ui,-apple-system,sans-serif;
   background:var(--bg);color:var(--ink);height:100vh;overflow:hidden;
 }
 
 /* Map Area */
-#map-wrap{position:fixed;inset:0;z-index:1;background:#111}
+#map-wrap{position:fixed;inset:0;z-index:1;background:#12161f}
 #map-frame{width:100%;height:100%;border:0}
 #map-empty{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  background:var(--bg);z-index:2;padding-bottom:180px;
+  background:radial-gradient(circle at 50% 35%,rgba(252,224,0,.16),transparent 55%),var(--bg);
+  z-index:2;padding-bottom:190px;
 }
-#map-empty img{width:64px;height:64px;border-radius:16px}
+#map-empty img{width:68px;height:68px;border-radius:18px;box-shadow:var(--shadow)}
 .pin{
-  position:fixed;left:50%;top:38%;transform:translate(-50%,-100%);z-index:5;
-  font-size:28px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
+  position:fixed;left:50%;top:37%;transform:translate(-50%,-100%);z-index:5;
+  font-size:30px;pointer-events:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.55));
 }
 
-/* Top Bar */
+/* Yandex Top Bar */
 header{
   position:fixed;top:0;left:0;right:0;z-index:15;
   padding:calc(10px + env(safe-area-inset-top)) 12px 0;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  pointer-events:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;
 }
 header>*{pointer-events:auto}
-.cbtn,.spill{
-  height:40px;border-radius:999px;border:1px solid var(--line);
-  background:var(--card);color:var(--ink);font:inherit;font-weight:700;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
-  box-shadow:0 6px 18px rgba(0,0,0,.3);
+.hbtn,.hbrand,.hpill{
+  height:40px;border-radius:14px;border:1px solid var(--line);background:var(--glass);
+  backdrop-filter:blur(14px);color:var(--ink);display:flex;align-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;
 }
-.cbtn{width:40px;font-size:16px}
-.spill{padding:0 14px;white-space:nowrap;font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
-.spill.on .dot{background:var(--g)}
+.hbtn{width:40px;justify-content:center;font-weight:800;font-size:15px}
+.hbrand{padding:0 12px;gap:7px;font-weight:800;font-size:13px;cursor:default;white-space:nowrap}
+.badge{background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px}
+.hpill{padding:0 6px 0 12px;gap:8px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
+.sw{width:36px;height:22px;border-radius:999px;background:#475569;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.hpill.on{border-color:rgba(16,185,129,.55)}
+.hpill.on .sw{background:var(--g)}
+.hpill.on .sw::after{left:16px}
+
+/* Map City Strip */
+#map-bar{
+  position:fixed;top:calc(58px + env(safe-area-inset-top));left:10px;right:10px;z-index:12;
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;
+}
+.mchip{
+  flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+.mchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* Drawer Menu */
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
@@ -75,57 +91,47 @@ header>*{pointer-events:auto}
   background:var(--soft);color:var(--ink);text-align:right;font-weight:700;
 }
 
-/* Map city strip (shows when map is open) */
-#map-bar{
-  position:fixed;top:calc(58px + env(safe-area-inset-top));left:10px;right:10px;z-index:12;
-  display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;
-}
-.mchip{
-  flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
-}
-.mchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-
-/* Bottom Sheet (Uber Style) */
+/* Yandex Bottom Sheet */
 #sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:14;max-width:500px;margin:0 auto;
   background:var(--card);border-radius:24px 24px 0 0;border-top:1px solid var(--line);
-  padding:10px 14px calc(14px + env(safe-area-inset-bottom));
-  box-shadow:0 -10px 30px rgba(0,0,0,.45);
+  padding:10px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:var(--shadow);
 }
 .sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.handle{width:38px;height:4px;border-radius:99px;background:var(--line)}
+.handle{width:38px;height:4px;border-radius:99px;background:var(--mut);opacity:.35}
 .minbtn{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px}
 
-.route-box{background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.search-box{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .r-row{display:flex;align-items:center;gap:8px}
-.r-lbl{font-size:11px;font-weight:700;color:var(--mut);width:54px;flex:none}
+.dot-a{width:9px;height:9px;border-radius:50%;background:var(--g);flex:none}
+.dot-b{width:9px;height:9px;border-radius:2px;background:var(--accent);flex:none}
 select,input[type=text],input[type=number]{
   width:100%;background:transparent;border:0;color:var(--ink);
-  font:inherit;font-weight:700;font-size:14px;outline:none;
+  font:inherit;font-weight:700;font-size:13.5px;outline:none;
 }
 select option{background:var(--card);color:var(--ink)}
 .kbtn{
   border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:8px;padding:4px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
 }
-.sep{height:1px;background:var(--line);margin:7px 0}
+.sep{height:1px;background:var(--line);margin:7px 0 7px 17px}
 
-.ride-card{
+.fare-strip{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;
+  background:var(--soft);border:1.5px solid var(--accent);border-radius:15px;
   padding:10px 12px;margin-bottom:8px;
 }
-.ride-card b{display:block;font-size:14px}
-.ride-card small{color:var(--mut);font-size:11.5px}
-.price{font-size:18px;font-weight:800;white-space:nowrap}
+.fare-strip b{display:block;font-size:14px}
+.fare-strip small{color:var(--mut);font-size:11.5px}
+.fare-amt{font-size:19px;font-weight:900;color:var(--accent);white-space:nowrap}
+body.light .fare-amt{color:#111317}
 
 .opts{display:flex;gap:6px;margin-bottom:8px}
 .obtn{
-  flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);
-  background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  flex:1;padding:8px;border-radius:11px;border:1px solid var(--line);
+  background:var(--soft);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;
 }
-.obtn.on{background:var(--soft);border-color:var(--ink)}
+.obtn.on{border-color:var(--accent);background:var(--accent-glow)}
 
 .extra{background:var(--soft);border-radius:12px;padding:9px 10px;margin-bottom:8px}
 .chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
@@ -135,9 +141,10 @@ select option{background:var(--card);color:var(--ink)}
 }
 
 .cta{
-  width:100%;padding:13px;border:0;border-radius:12px;
+  width:100%;padding:13px;border:0;border-radius:14px;
   background:var(--accent);color:var(--accent-ink);
-  font:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 20px var(--accent-glow);
 }
 .status{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:600}
 #sheet.min .hideable{display:none!important}
@@ -154,13 +161,12 @@ select option{background:var(--card);color:var(--ink)}
 </div>
 
 <div class="pin" id="pin" hidden>📍</div>
-
 <div id="map-bar" hidden></div>
 
 <header>
-  <button class="cbtn" id="menuBtn" type="button" aria-label="Menýu">☰</button>
-  <button class="spill" id="onlineBtn" type="button"><span class="dot"></span><span id="onlineTxt">Offlaýn</span></button>
-  <button class="cbtn" id="themeBtn" type="button" title="Tema">◐</button>
+  <button class="hbtn" id="menuBtn" type="button" aria-label="Menýu">☰</button>
+  <div class="hbrand"><span class="badge">TM</span><span>Balkan Taxi</span></div>
+  <button class="hpill" id="onlineBtn" type="button"><span id="onlineTxt">Offlaýn</span><span class="sw"></span></button>
 </header>
 
 <div id="ov" hidden></div>
@@ -175,31 +181,31 @@ select option{background:var(--card);color:var(--ink)}
 
 <section id="sheet">
   <div class="sheet-top">
-    <span style="width:36px"></span>
+    <button class="minbtn" id="themeBtn" type="button">◐ Tema</button>
     <div class="handle"></div>
     <button class="minbtn" id="minBtn" type="button">Ýygna</button>
   </div>
 
-  <div class="route-box hideable">
+  <div class="search-box hideable">
     <div class="r-row">
-      <span class="r-lbl">Nireden</span>
+      <span class="dot-a"></span>
       <select id="fromCity"></select>
       <button class="kbtn" id="pickFrom" type="button">📍 Karta</button>
     </div>
     <div class="sep"></div>
     <div class="r-row">
-      <span class="r-lbl">Nirä</span>
+      <span class="dot-b"></span>
       <select id="toCity"></select>
       <button class="kbtn" id="pickTo" type="button">📍 Karta</button>
     </div>
   </div>
 
-  <div class="ride-card">
+  <div class="fare-strip">
     <div>
       <b id="rideTitle">Balkanabat içi</b>
       <small id="rideSub">Standart · sabit 10 TMT</small>
     </div>
-    <div class="price" id="fareTxt">10 TMT</div>
+    <div class="fare-amt" id="fareTxt">10 TMT</div>
   </div>
 
   <div class="opts hideable">
@@ -222,7 +228,7 @@ select option{background:var(--card);color:var(--ink)}
     <input id="noteInput" type="text" placeholder="Salgy ýa-da bellik">
   </div>
 
-  <button class="cta" id="orderBtn" type="button">Tassykla · <span id="ctaPrice">10 TMT</span></button>
+  <button class="cta" id="orderBtn" type="button">Taksi çagyr · <span id="ctaPrice">10 TMT</span></button>
   <div class="status hideable" id="statusBox" hidden></div>
 </section>
 
@@ -245,7 +251,7 @@ const DEFAULT_PAIRS = {
   "Gumdag|Gazanjyk":70,"Gumdag|Gyzylarbat":130,"Gumdag|Aşgabat":340,
   "Gazanjyk|Gyzylarbat":70,"Gazanjyk|Aşgabat":280,"Gyzylarbat|Aşgabat":210
 };
-let pairs = { ...DEFAULT_PAIRS, ...JSON.parse(localStorage.getItem("tm_uber_pairs") || "{}") };
+let pairs = { ...DEFAULT_PAIRS, ...JSON.parse(localStorage.getItem("tm_yandex_pairs") || "{}") };
 const CLASSES = [{n:"Standart",m:1},{n:"Komfort",m:1.25},{n:"VIP",m:1.5}];
 
 const cities = Object.keys(COORDS);
@@ -271,13 +277,11 @@ function updateUI(){
 }
 fromSel.onchange = toSel.onchange = () => { if (!customOn) document.getElementById("customInput").value = ""; updateUI(); };
 
-// Collapse / Expand
 document.getElementById("minBtn").onclick = function(){
   const isMin = document.getElementById("sheet").classList.toggle("min");
   this.textContent = isMin ? "Aç" : "Ýygna";
 };
 
-// Map (OpenStreetMap embed — ýeňil, donmaýar)
 const mapFrame = document.getElementById("map-frame");
 const mapBar = document.getElementById("map-bar");
 
@@ -292,19 +296,16 @@ function showMapCity(city){
   (pickTarget === "from" ? fromSel : toSel).value = city;
   updateUI();
 }
-
 cities.forEach(c => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "mchip"; b.textContent = c;
   b.onclick = () => showMapCity(c);
   mapBar.appendChild(b);
 });
-
 document.getElementById("openMapBtn").onclick = () => showMapCity(fromSel.value);
 document.getElementById("pickFrom").onclick = () => { pickTarget = "from"; showMapCity(fromSel.value); };
 document.getElementById("pickTo").onclick = () => { pickTarget = "to"; showMapCity(toSel.value); };
 
-// Drawer Fare Editor
 const drw = document.getElementById("drw"), ov = document.getElementById("ov");
 function renderEditor(){
   document.getElementById("fareEditor").innerHTML = Object.keys(DEFAULT_PAIRS).map(k =>
@@ -315,15 +316,23 @@ document.getElementById("menuBtn").onclick = () => { renderEditor(); drw.classLi
 ov.onclick = () => { drw.classList.remove("open"); ov.hidden = true; };
 document.getElementById("saveFaresBtn").onclick = () => {
   document.querySelectorAll("#fareEditor input").forEach(i => { const v = Number(i.value); if (v > 0) pairs[i.dataset.k] = Math.round(v); });
-  localStorage.setItem("tm_uber_pairs", JSON.stringify(pairs));
+  localStorage.setItem("tm_yandex_pairs", JSON.stringify(pairs));
   updateUI(); ov.click();
 };
 document.getElementById("resetFaresBtn").onclick = () => {
-  pairs = { ...DEFAULT_PAIRS }; localStorage.removeItem("tm_uber_pairs"); renderEditor(); updateUI();
+  pairs = { ...DEFAULT_PAIRS }; localStorage.removeItem("tm_yandex_pairs"); renderEditor(); updateUI();
 };
 
-// Custom fare, class, note
 document.getElementById("btnCustom").onclick = function(){
   customOn = !customOn; this.classList.toggle("on", customOn);
   document.getElementById("customBox").hidden = !customOn;
-  if (customOn && !document.getElementById("customInput").
+  if (customOn && !document.getElementById("customInput").value) document.getElementById("customInput").value = autoFare;
+  updateUI();
+};
+document.getElementById("customInput").oninput = updateUI;
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+  const i = document.getElementById("customInput"); i.value = (Number(i.value) || autoFare) + Number(b.dataset.add); updateUI();
+});
+document.getElementById("resetFareBtn").onclick = () => {
+  customOn = false; document.getElementById("btnCustom").classList.remove("on");
+  document.getElementById("customBox").hidden = true; document.getElementBy
