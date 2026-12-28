@@ -4,132 +4,150 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#090b0e">
-<title>TM Taxi — 3D</title>
+<meta name="theme-color" content="#0b0d11">
+<title>TM Taxi Pro</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{
-  --bg:#090b0e;--panel:rgba(24,27,33,.92);--card:#141820;--line:rgba(255,255,255,.12);
-  --txt:#f8fafc;--mut:#9aa3b2;--g:#10b981;--acc:#fce000;
+  --bg:#0b0d11;--panel:rgba(20,23,30,.92);--card:#181c25;--soft:#222834;
+  --line:rgba(255,255,255,.1);--txt:#f8fafc;--mut:#94a3b8;
+  --g:#10b981;--r:#ef4444;--acc:#fce000;--acc-ink:#111317;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px/1.35 system-ui,-apple-system,sans-serif}
 
-#map{position:fixed;inset:0;z-index:1}
-#fallbackCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block}
+#map{position:fixed;inset:0;z-index:1;background:#0e1117}
 .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important}
 
-/* Top bar */
+/* Top Bar */
 .top{
   position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;z-index:20;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;
 }
 .top>*{pointer-events:auto}
 .online-pill{
-  display:flex;align-items:center;gap:12px;height:48px;padding:0 10px 0 16px;
+  display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 14px;
   border-radius:999px;background:var(--panel);border:1px solid var(--line);
-  backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.45);
+  backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.45);
 }
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
-.online-pill.on .dot{background:var(--g)}
-.online-lbl{font-weight:700;font-size:15px}
+.online-pill.on .dot{background:var(--g);box-shadow:0 0 8px var(--g)}
+.online-lbl{font-weight:700;font-size:14px}
 .sw{
-  width:52px;height:30px;border-radius:999px;background:#3a3f4a;position:relative;
+  width:46px;height:26px;border-radius:999px;background:#3a4150;position:relative;
   border:0;cursor:pointer;transition:.2s;
 }
 .sw::after{
-  content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
   background:#fff;transition:.2s;
 }
 .online-pill.on .sw{background:var(--g)}
-.online-pill.on .sw::after{left:25px}
+.online-pill.on .sw::after{left:23px}
 
-.top-actions{display:flex;gap:8px}
+.top-actions{display:flex;gap:7px}
 .ibtn{
-  width:46px;height:46px;border-radius:14px;border:1px solid var(--line);
+  width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
   background:var(--panel);color:var(--txt);display:grid;place-items:center;
-  cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.45);
+  cursor:pointer;backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.45);
 }
 .ibtn.on{border-color:var(--acc);color:var(--acc)}
 
-/* Bottom right 3D & GPS */
+/* Right FABs */
 .fab-col{
-  position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
-  display:flex;flex-direction:column;gap:10px;
+  position:fixed;right:12px;bottom:calc(180px + env(safe-area-inset-bottom));z-index:18;
+  display:flex;flex-direction:column;gap:8px;transition:bottom .2s ease;
 }
+body.sheet-min .fab-col{bottom:calc(88px + env(safe-area-inset-bottom))}
 .fab{
-  width:54px;height:54px;border-radius:16px;border:1px solid var(--line);
-  background:var(--panel);color:var(--txt);font-weight:800;font-size:15px;
-  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(12px);
-  box-shadow:0 12px 30px rgba(0,0,0,.55);
+  width:48px;height:48px;border-radius:14px;border:1px solid var(--line);
+  background:var(--panel);color:var(--txt);font-weight:800;font-size:14px;
+  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(14px);
+  box-shadow:0 10px 26px rgba(0,0,0,.5);
 }
 .fab.on{background:var(--txt);color:#090b0e}
 
-/* Sheet (Language / Earnings / Profile) */
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30}
-.sheet{
-  position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
-  max-width:480px;margin:0 auto;z-index:31;background:#13171f;
-  border:1px solid var(--line);border-radius:22px;padding:16px;
-  box-shadow:0 20px 50px rgba(0,0,0,.7);
+/* Bottom Sheet */
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:22;max-width:500px;margin:0 auto;
+  background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
+  padding:8px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -12px 40px rgba(0,0,0,.6);
 }
-.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.sheet-head b{font-size:16px}
-.xbtn{
-  width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
-  background:var(--card);color:var(--txt);font-weight:700;cursor:pointer;
+.sh-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.handle{width:36px;height:4px;border-radius:99px;background:rgba(255,255,255,.18)}
+.minbtn{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.reg-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.reg-btn{
+  flex:none;border:1px solid var(--line);background:var(--soft);color:var(--txt);
+  border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
 }
+.reg-btn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+
+.fare-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--soft);border:1px solid var(--line);border-radius:14px;
+  padding:10px 12px;margin-bottom:8px;
+}
+.fare-row b{display:block;font-size:14px}
+.fare-row small{color:var(--mut);font-size:12px}
+.price{font-size:20px;font-weight:900;color:var(--acc)}
+
+.cta{
+  width:100%;padding:13px;border:0;border-radius:13px;
+  background:var(--acc);color:var(--acc-ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer;
+}
+.cancel-btn{
+  width:100%;padding:11px;border:1px solid rgba(239,68,68,.5);border-radius:12px;
+  background:rgba(239,68,68,.15);color:#fca5a5;font:inherit;font-weight:800;cursor:pointer;margin-top:8px;
+}
+body.sheet-min .hideable{display:none!important}
+
+/* Modals (Lang / Earn / Profile) */
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
+.modal{
+  position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  max-width:460px;margin:0 auto;z-index:31;background:#141820;
+  border:1px solid var(--line);border-radius:20px;padding:16px;
+  box-shadow:0 20px 50px rgba(0,0,0,.75);
+}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mhead b{font-size:16px}
+.xbtn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--txt);font-weight:700;cursor:pointer}
 .lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lang-btn{
-  padding:12px 8px;border-radius:14px;border:1px solid var(--line);
-  background:var(--card);color:var(--txt);font-weight:700;cursor:pointer;
-}
-.lang-btn.on{border-color:var(--acc);background:rgba(252,224,0,.14);color:var(--acc)}
-
-.earn-box{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
-.earn-val{font-size:30px;font-weight:900;color:var(--acc)}
-.earn-sub{font-size:12.5px;color:var(--mut)}
-.btn{
-  width:100%;padding:12px;border-radius:13px;border:0;font-weight:800;font-size:14px;cursor:pointer;
-  background:var(--acc);color:#090b0e;
-}
-.btn.sec{background:var(--card);color:var(--txt);border:1px solid var(--line);margin-top:8px}
-
+.lang-btn{padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--txt);font-weight:700;cursor:pointer}
+.lang-btn.on{border-color:var(--acc);color:var(--acc)}
 .field{margin-bottom:10px}
 .field label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
-.field input,.field select{
-  width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
-  background:var(--card);color:var(--txt);font:inherit;outline:none;
-}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--soft);color:var(--txt);font:inherit;outline:none}
+.btn-sec{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--txt);font:inherit;font-weight:700;cursor:pointer;margin-top:8px}
 </style>
 </head>
 <body>
 
 <div id="map"></div>
-<canvas id="fallbackCanvas"></canvas>
 
 <div class="top">
   <div class="online-pill" id="onlinePill">
     <span class="dot"></span>
     <span class="online-lbl" id="onlineTxt">Offline</span>
-    <button class="sw" id="onlineSw" type="button" aria-label="Online"></button>
+    <button class="sw" id="onlineSw" type="button"></button>
   </div>
   <div class="top-actions">
     <button class="ibtn" id="earnBtn" type="button" title="Girdeji">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
         <rect x="3" y="12" width="4" height="9" rx="1.5"/>
         <rect x="10" y="7" width="4" height="14" rx="1.5"/>
         <rect x="17" y="4" width="4" height="17" rx="1.5"/>
       </svg>
     </button>
     <button class="ibtn" id="langBtn" type="button" title="Dil">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
       </svg>
     </button>
     <button class="ibtn" id="profBtn" type="button" title="Profil">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
       </svg>
     </button>
@@ -138,13 +156,34 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 
 <div class="fab-col">
   <button class="fab on" id="btn3d" type="button">3D</button>
-  <button class="fab" id="btnGps" type="button" title="GPS">◎</button>
+  <button class="fab" id="btnGps" type="button">◎</button>
 </div>
 
-<div class="sheet-bg" id="bg" hidden></div>
+<section id="sheet">
+  <div class="sh-top">
+    <span style="width:36px"></span>
+    <div class="handle"></div>
+    <button class="minbtn" id="minBtn" type="button">Ýygna</button>
+  </div>
 
-<section class="sheet" id="sheetLang" hidden>
-  <div class="sheet-head"><b id="tLangTitle">Dil saýla</b><button class="xbtn" data-close type="button">✕</button></div>
+  <div class="reg-bar hideable" id="regBar"></div>
+
+  <div class="fare-row">
+    <div>
+      <b id="cityTitle">Balkanabat içi</b>
+      <small id="citySub">5 taksi · 3D Karta</small>
+    </div>
+    <div class="price" id="priceTxt">10 TMT</div>
+  </div>
+
+  <button class="cta" id="ordBtn" type="button">Taksi çagyr</button>
+  <button class="cancel-btn" id="cancelBtn" type="button" hidden>Sargydy ýatyr (Ret et)</button>
+</section>
+
+<div class="bg" id="bg" hidden></div>
+
+<section class="modal" id="mLang" hidden>
+  <div class="mhead"><b id="tLang">Dil saýla</b><button class="xbtn" data-close type="button">✕</button></div>
   <div class="lang-grid">
     <button class="lang-btn on" data-lang="tk" type="button">Türkmen</button>
     <button class="lang-btn" data-lang="ru" type="button">Русский</button>
@@ -152,30 +191,22 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
   </div>
 </section>
 
-<section class="sheet" id="sheetEarn" hidden>
-  <div class="sheet-head"><b id="tEarnTitle">Gündeki girdeji</b><button class="xbtn" data-close type="button">✕</button></div>
-  <div class="earn-box">
-    <div>
-      <div class="earn-val" id="earnVal">0 TMT</div>
-      <div class="earn-sub" id="earnSub">0 sargyt</div>
-    </div>
+<section class="modal" id="mEarn" hidden>
+  <div class="mhead"><b id="tEarn">Gündeki girdeji</b><button class="xbtn" data-close type="button">✕</button></div>
+  <div style="margin-bottom:12px">
+    <div style="font-size:30px;font-weight:900;color:var(--acc)" id="earnVal">0 TMT</div>
+    <div style="font-size:12.5px;color:var(--mut)" id="earnSub">0 sargyt</div>
   </div>
-  <button class="btn" id="addTripBtn" type="button">+10 TMT</button>
-  <button class="btn sec" id="resetEarnBtn" type="button">0</button>
+  <button class="cta" id="addEarnBtn" type="button">+10 TMT</button>
+  <button class="btn-sec" id="rstEarnBtn" type="button">0</button>
 </section>
 
-<section class="sheet" id="sheetProf" hidden>
-  <div class="sheet-head"><b id="tProfTitle">Profil</b><button class="xbtn" data-close type="button">✕</button></div>
+<section class="modal" id="mProf" hidden>
+  <div class="mhead"><b id="tProf">Profil</b><button class="xbtn" data-close type="button">✕</button></div>
+  <div class="field"><label id="tName">Sürüji</label><input id="pName" type="text"></div>
+  <div class="field"><label id="tCar">Awtoulag</label><input id="pCar" type="text"></div>
   <div class="field">
-    <label id="tNameLbl">Sürüji</label>
-    <input id="pName" type="text" placeholder="Didar">
-  </div>
-  <div class="field">
-    <label id="tCarLbl">Awtoulag</label>
-    <input id="pCar" type="text" placeholder="Toyota Corolla">
-  </div>
-  <div class="field">
-    <label id="tCityLbl">Şäher</label>
+    <label id="tCity">Şäher</label>
     <select id="pCity">
       <option value="Balkanabat">Balkanabat</option>
       <option value="Aşgabat">Aşgabat</option>
@@ -185,7 +216,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
       <option value="Mary">Mary</option>
     </select>
   </div>
-  <button class="btn" id="saveProfBtn" type="button">OK</button>
+  <button class="cta" id="saveProfBtn" type="button">OK</button>
 </section>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -199,185 +230,157 @@ const CITIES = {
   Mary: [61.830, 37.594]
 };
 const I18N = {
-  tk: { on:"Onlaýn", off:"Offlaýn", lang:"Dil saýla", earn:"Gündeki girdeji", trips:"sargyt", prof:"Profil", name:"Sürüji", car:"Awtoulag", city:"Şäher" },
-  ru: { on:"На линии", off:"Offline", lang:"Язык", earn:"Доход за день", trips:"заказов", prof:"Профиль", name:"Водитель", car:"Авто", city:"Город" },
-  en: { on:"Online", off:"Offline", lang:"Language", earn:"Daily earnings", trips:"trips", prof:"Profile", name:"Driver", car:"Car", city:"City" }
+  tk: { on:"Onlaýn", off:"Offline", call:"Taksi çagyr", cancel:"Sargydy ýatyr (Ret et)", lang:"Dil saýla", earn:"Gündeki girdeji", trips:"sargyt", prof:"Profil", name:"Sürüji", car:"Awtoulag", city:"Şäher", hide:"Ýygna", show:"Aç" },
+  ru: { on:"На линии", off:"Offline", call:"Вызвать такси", cancel:"Отменить заказ", lang:"Язык", earn:"Доход за день", trips:"заказов", prof:"Профиль", name:"Водитель", car:"Авто", city:"Город", hide:"Скрыть", show:"Открыть" },
+  en: { on:"Online", off:"Offline", call:"Request taxi", cancel:"Cancel order", lang:"Language", earn:"Daily earnings", trips:"trips", prof:"Profile", name:"Driver", car:"Car", city:"City", hide:"Hide", show:"Open" }
 };
 
-let state = {
+let S = {
   lang: localStorage.getItem("tm_lang") || "tk",
   online: false,
   is3d: true,
+  city: localStorage.getItem("tm_city") || "Balkanabat",
   earn: Number(localStorage.getItem("tm_earn") || 0),
   trips: Number(localStorage.getItem("tm_trips") || 0),
   name: localStorage.getItem("tm_name") || "Didar",
   car: localStorage.getItem("tm_car") || "Toyota Corolla",
-  city: localStorage.getItem("tm_city") || "Balkanabat"
+  ordered: false
 };
 
-function applyI18N(){
-  const t = I18N[state.lang] || I18N.tk;
-  document.getElementById("onlineTxt").textContent = state.online ? t.on : t.off;
-  document.getElementById("tLangTitle").textContent = t.lang;
-  document.getElementById("tEarnTitle").textContent = t.earn;
-  document.getElementById("tProfTitle").textContent = t.prof;
-  document.getElementById("tNameLbl").textContent = t.name;
-  document.getElementById("tCarLbl").textContent = t.car;
-  document.getElementById("tCityLbl").textContent = t.city;
-  document.getElementById("earnVal").textContent = `${state.earn} TMT`;
-  document.getElementById("earnSub").textContent = `${state.trips} ${t.trips}`;
-  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("on", b.dataset.lang === state.lang));
+function ui(){
+  const t = I18N[S.lang] || I18N.tk;
+  document.getElementById("onlineTxt").textContent = S.online ? t.on : t.off;
+  document.getElementById("onlinePill").classList.toggle("on", S.online);
+  document.getElementById("ordBtn").textContent = t.call;
+  document.getElementById("ordBtn").hidden = S.ordered;
+  document.getElementById("cancelBtn").textContent = t.cancel;
+  document.getElementById("cancelBtn").hidden = !S.ordered;
+  document.getElementById("cityTitle").textContent = `${S.city} içi`;
+  document.getElementById("tLang").textContent = t.lang;
+  document.getElementById("tEarn").textContent = t.earn;
+  document.getElementById("tProf").textContent = t.prof;
+  document.getElementById("tName").textContent = t.name;
+  document.getElementById("tCar").textContent = t.car;
+  document.getElementById("tCity").textContent = t.city;
+  document.getElementById("earnVal").textContent = `${S.earn} TMT`;
+  document.getElementById("earnSub").textContent = `${S.trips} ${t.trips}`;
+  document.getElementById("minBtn").textContent = document.body.classList.contains("sheet-min") ? t.show : t.hide;
+  document.querySelectorAll(".reg-btn").forEach(b => b.classList.toggle("on", b.dataset.city === S.city));
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("on", b.dataset.lang === S.lang));
 }
 
-// 3D fallback canvas (always renders clean dark blocks/roads if tiles fail)
-const canvas = document.getElementById("fallbackCanvas");
-const ctx = canvas.getContext("2d");
-let panX = 0, panY = 0;
+// Region Buttons
+const regBar = document.getElementById("regBar");
+Object.keys(CITIES).forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "reg-btn"; b.dataset.city = c; b.textContent = c;
+  b.onclick = () => {
+    S.city = c; localStorage.setItem("tm_city", c);
+    if(map) map.flyTo({ center: CITIES[c], zoom: 15.6, pitch: S.is3d ? 58 : 0 });
+    ui();
+  };
+  regBar.appendChild(b);
+});
 
-function drawFallback(){
-  const w = canvas.width = innerWidth * devicePixelRatio;
-  const h = canvas.height = innerHeight * devicePixelRatio;
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  ctx.fillStyle = "#0b0d10";
-  ctx.fillRect(0, 0, innerWidth, innerHeight);
+// Real 3D Vector Map (OpenFreeMap Dark)
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/dark",
+  center: CITIES[S.city] || CITIES.Balkanabat,
+  zoom: 15.6,
+  pitch: 58,
+  bearing: -18
+});
 
-  const cell = 110;
-  const ox = ((panX % cell) + cell) % cell;
-  const oy = ((panY % cell) + cell) % cell;
-  const depth = state.is3d ? 14 : 0;
+map.on("load", () => {
+  // 3D jaýlary has anyk we beýik edip görkezmek
+  try {
+    const layers = map.getStyle().layers;
+    const labelLayerId = layers.find(l => l.type === "symbol" && l.layout && l.layout["text-field"])?.id;
+    map.addLayer({
+      id: "3d-buildings-pro",
+      source: "openmaptiles",
+      "source-layer": "building",
+      type: "fill-extrusion",
+      minzoom: 14,
+      paint: {
+        "fill-extrusion-color": "#262d3d",
+        "fill-extrusion-height": ["coalesce", ["get", "render_height"], 12],
+        "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+        "fill-extrusion-opacity": 0.9
+      }
+    }, labelLayerId);
+  } catch (_) {}
+});
 
-  for(let y = oy - cell; y < innerHeight + cell; y += cell){
-    for(let x = ox - cell; x < innerWidth + cell; x += cell){
-      const bw = cell - 26, bh = cell - 30;
-      const bx = x + 13, by = y + 15;
-      // 3D roof offset
-      ctx.fillStyle = "#14181f";
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = "#202631";
-      ctx.fillRect(bx, by - depth, bw, bh);
-      ctx.strokeStyle = "#2d3544";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx, by - depth, bw, bh);
-    }
-  }
-}
-drawFallback();
-addEventListener("resize", drawFallback);
-
-// MapLibre 3D setup
-let map = null;
-try{
-  map = new maplibregl.Map({
-    container: "map",
-    center: CITIES[state.city] || CITIES.Balkanabat,
-    zoom: 15.5,
-    pitch: state.is3d ? 55 : 0,
-    bearing: -18,
-    style: {
+// Fallback if OpenFreeMap is blocked
+map.on("error", () => {
+  if (!window._fellBack) {
+    window._fellBack = true;
+    map.setStyle({
       version: 8,
       sources: {
-        osm: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"], tileSize: 256 }
+        carto: { type: "raster", tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"], tileSize: 256 }
       },
-      layers: [{ id: "osm", type: "raster", source: "osm" }]
-    }
-  });
-  map.on("load", () => { canvas.style.display = "none"; });
-  map.on("error", () => { canvas.style.display = "block"; });
-}catch(_){}
-
-// Touch pan fallback
-let dragging = false, lx = 0, ly = 0;
-canvas.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
-addEventListener("pointermove", e => {
-  if(!dragging) return;
-  panX += e.clientX - lx; panY += e.clientY - ly;
-  lx = e.clientX; ly = e.clientY;
-  drawFallback();
+      layers: [{ id: "carto", type: "raster", source: "carto" }]
+    });
+  }
 });
-addEventListener("pointerup", () => dragging = false);
 
-// Online switch
-document.getElementById("onlineSw").onclick = () => {
-  state.online = !state.online;
-  document.getElementById("onlinePill").classList.toggle("on", state.online);
-  applyI18N();
-};
-
-// 3D & GPS
-const btn3d = document.getElementById("btn3d");
-btn3d.onclick = () => {
-  state.is3d = !state.is3d;
-  btn3d.classList.toggle("on", state.is3d);
-  if(map) map.easeTo({ pitch: state.is3d ? 55 : 0, duration: 350 });
-  drawFallback();
+// Controls
+document.getElementById("onlineSw").onclick = () => { S.online = !S.online; ui(); };
+document.getElementById("btn3d").onclick = function(){
+  S.is3d = !S.is3d; this.classList.toggle("on", S.is3d);
+  map.easeTo({ pitch: S.is3d ? 58 : 0, duration: 350 });
 };
 document.getElementById("btnGps").onclick = () => {
-  const c = CITIES[state.city] || CITIES.Balkanabat;
-  if(map) map.flyTo({ center: c, zoom: 15.8, pitch: state.is3d ? 55 : 0 });
-  panX = panY = 0; drawFallback();
+  map.flyTo({ center: CITIES[S.city], zoom: 16, pitch: S.is3d ? 58 : 0 });
 };
+document.getElementById("minBtn").onclick = () => {
+  document.body.classList.toggle("sheet-min"); ui();
+};
+document.getElementById("ordBtn").onclick = () => { S.ordered = true; ui(); };
+document.getElementById("cancelBtn").onclick = () => { S.ordered = false; ui(); };
 
-// Sheets
+// Modals
 const bg = document.getElementById("bg");
-const sheets = {
-  lang: document.getElementById("sheetLang"),
-  earn: document.getElementById("sheetEarn"),
-  prof: document.getElementById("sheetProf")
-};
-function openSheet(key){
-  Object.values(sheets).forEach(s => s.hidden = true);
-  sheets[key].hidden = false;
-  bg.hidden = false;
-}
-function closeSheets(){
-  Object.values(sheets).forEach(s => s.hidden = true);
-  bg.hidden = true;
-}
-bg.onclick = closeSheets;
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
+const modals = { lang: document.getElementById("mLang"), earn: document.getElementById("mEarn"), prof: document.getElementById("mProf") };
+function openM(k){ Object.values(modals).forEach(m => m.hidden = true); modals[k].hidden = false; bg.hidden = false; }
+function closeM(){ Object.values(modals).forEach(m => m.hidden = true); bg.hidden = true; }
+bg.onclick = closeM;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeM);
 
-document.getElementById("langBtn").onclick = () => openSheet("lang");
-document.getElementById("earnBtn").onclick = () => openSheet("earn");
+document.getElementById("langBtn").onclick = () => openM("lang");
+document.getElementById("earnBtn").onclick = () => openM("earn");
 document.getElementById("profBtn").onclick = () => {
-  document.getElementById("pName").value = state.name;
-  document.getElementById("pCar").value = state.car;
-  document.getElementById("pCity").value = state.city;
-  openSheet("prof");
+  document.getElementById("pName").value = S.name;
+  document.getElementById("pCar").value = S.car;
+  document.getElementById("pCity").value = S.city;
+  openM("prof");
 };
-
-document.querySelectorAll(".lang-btn").forEach(b => {
-  b.onclick = () => {
-    state.lang = b.dataset.lang;
-    localStorage.setItem("tm_lang", state.lang);
-    applyI18N();
-  };
+document.querySelectorAll(".lang-btn").forEach(b => b.onclick = () => {
+  S.lang = b.dataset.lang; localStorage.setItem("tm_lang", S.lang); ui();
 });
-
-document.getElementById("addTripBtn").onclick = () => {
-  state.earn += 10; state.trips += 1;
-  localStorage.setItem("tm_earn", state.earn);
-  localStorage.setItem("tm_trips", state.trips);
-  applyI18N();
+document.getElementById("addEarnBtn").onclick = () => {
+  S.earn += 10; S.trips += 1;
+  localStorage.setItem("tm_earn", S.earn); localStorage.setItem("tm_trips", S.trips); ui();
 };
-document.getElementById("resetEarnBtn").onclick = () => {
-  state.earn = 0; state.trips = 0;
-  localStorage.setItem("tm_earn", 0);
-  localStorage.setItem("tm_trips", 0);
-  applyI18N();
+document.getElementById("rstEarnBtn").onclick = () => {
+  S.earn = 0; S.trips = 0;
+  localStorage.setItem("tm_earn", 0); localStorage.setItem("tm_trips", 0); ui();
 };
-
 document.getElementById("saveProfBtn").onclick = () => {
-  state.name = document.getElementById("pName").value.trim() || "Didar";
-  state.car = document.getElementById("pCar").value.trim() || "Toyota Corolla";
-  state.city = document.getElementById("pCity").value;
-  localStorage.setItem("tm_name", state.name);
-  localStorage.setItem("tm_car", state.car);
-  localStorage.setItem("tm_city", state.city);
-  if(map && CITIES[state.city]) map.flyTo({ center: CITIES[state.city], zoom: 15.5 });
-  closeSheets();
+  S.name = document.getElementById("pName").value.trim() || "Didar";
+  S.car = document.getElementById("pCar").value.trim() || "Toyota Corolla";
+  S.city = document.getElementById("pCity").value;
+  localStorage.setItem("tm_name", S.name);
+  localStorage.setItem("tm_car", S.car);
+  localStorage.setItem("tm_city", S.city);
+  map.flyTo({ center: CITIES[S.city], zoom: 15.6 });
+  ui(); closeM();
 };
 
-applyI18N();
+ui();
 </script>
 </body>
 </html>
