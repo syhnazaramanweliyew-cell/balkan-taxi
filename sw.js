@@ -1,4 +1,4 @@
-const CACHE = "tm-taxi-v4";
+const CACHE = "tm-taxi-v5";
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -19,7 +19,11 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  if (url.origin === location.origin || url.hostname.includes("tile.openstreetmap.org")) {
+  if (
+    url.origin === location.origin ||
+    url.hostname.includes("tile.openstreetmap.org") ||
+    url.hostname.includes("unpkg.com")
+  ) {
     e.respondWith(
       caches.match(req).then(cached => {
         const net = fetch(req).then(res => {
