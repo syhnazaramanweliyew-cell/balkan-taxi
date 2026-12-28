@@ -4,256 +4,227 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#ff6b00">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<title>TM Taxi — Mini App</title>
+<title>TM Taxi</title>
 <style>
 :root{
-  --brand:#ff6b00;--brand-soft:rgba(255,107,0,.12);
-  --g:#07c160;--r:#fa5151;
-  --bg:#f5f6f8;--card:#ffffff;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;
+  --bg:#000000;--card:#141414;--soft:#242424;--ink:#ffffff;--mut:#a3a3a3;
+  --line:#2e2e2e;--accent:#ffffff;--accent-ink:#000000;--g:#10b981;--r:#ef4444;
+}
+body.light{
+  --bg:#f4f5f7;--card:#ffffff;--soft:#eef0f3;--ink:#000000;--mut:#5e5e5e;
+  --line:#e2e5ea;--accent:#000000;--accent-ink:#ffffff;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{
-  font:14px/1.4 system-ui,-apple-system,sans-serif;
-  background:var(--bg);color:var(--ink);
-  padding-top:56px;padding-bottom:74px;min-height:100vh;
+  font:14px/1.38 system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);height:100vh;overflow:hidden;
 }
+
+/* Map Area */
+#map-wrap{position:fixed;inset:0;z-index:1;background:#111}
+#map-frame{width:100%;height:100%;border:0}
+#map-empty{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:var(--bg);z-index:2;padding-bottom:180px;
+}
+#map-empty img{width:64px;height:64px;border-radius:16px}
+.pin{
+  position:fixed;left:50%;top:38%;transform:translate(-50%,-100%);z-index:5;
+  font-size:28px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+
+/* Top Bar */
 header{
-  position:fixed;top:0;left:0;right:0;height:54px;z-index:20;
-  background:var(--card);border-bottom:1px solid var(--line);
-  padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  position:fixed;top:0;left:0;right:0;z-index:15;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  pointer-events:none;
 }
-.h-left{display:flex;align-items:center;gap:8px}
-.icon-b{
-  width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
-  background:var(--bg);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;
+header>*{pointer-events:auto}
+.cbtn,.spill{
+  height:40px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 6px 18px rgba(0,0,0,.3);
 }
-.logo{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
-.logo i{
-  display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;
-  background:var(--brand);color:#fff;font-style:normal;font-size:11px;font-weight:900;
-}
-.st-pill{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
-}
-.st-pill.on{background:var(--g);color:#fff;border-color:var(--g)}
-
-main{max-width:480px;margin:0 auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.card h3{font-size:13px;color:var(--mut);margin-bottom:8px;font-weight:700}
-
-.field{margin-bottom:10px}
-.field-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.field-top label{font-size:11.5px;color:var(--mut);font-weight:700}
-.pick-mini{
-  border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);
-  border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;
-}
-select,input{
-  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
-  background:var(--bg);color:var(--ink);font:inherit;font-weight:600;outline:none;
-}
-select:focus,input:focus{border-color:var(--brand)}
-
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
-}
-.fare-row{
-  display:flex;justify-content:space-between;align-items:center;
-  background:var(--brand-soft);border:1px solid var(--brand);
-  border-radius:12px;padding:12px;margin-bottom:10px;
-}
-.fare-row b{font-size:20px;color:var(--brand)}
-.btn{
-  width:100%;padding:13px;border:0;border-radius:11px;
-  background:var(--brand);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;
-}
-.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-.btn.g{background:var(--g)}
-.btn.r{background:var(--r)}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.row>*{flex:1}
-
-/* Map selector */
-.map-wrap{position:relative;width:100%;height:56vh;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e5e7eb}
-.map-wrap iframe{width:100%;height:100%;border:0}
-.map-pin{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);
-  font-size:30px;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4));
-}
-.city-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.city-bar button{
-  flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
-}
-.city-bar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cbtn{width:40px;font-size:16px}
+.spill{padding:0 14px;white-space:nowrap;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.spill.on .dot{background:var(--g)}
 
 /* Drawer Menu */
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
-#menu{
-  position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);z-index:31;
-  background:var(--card);padding:66px 14px 18px;overflow-y:auto;
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
+#drw{
+  position:fixed;top:0;bottom:0;left:0;width:min(86vw,330px);z-index:26;
+  background:var(--card);border-right:1px solid var(--line);
+  padding:calc(16px + env(safe-area-inset-top)) 14px 20px;overflow-y:auto;
   transform:translateX(-105%);transition:transform .2s ease;
 }
-#menu.open{transform:none}
-.fare-edit-row{
+#drw.open{transform:none}
+.drw-title{font-size:15px;font-weight:800;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.fare-edit{
   display:flex;justify-content:space-between;align-items:center;gap:8px;
-  padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px;
+  padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;
 }
-.fare-edit-row input{width:84px;padding:6px 8px;text-align:right}
+.fare-edit input{
+  width:78px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);
+  background:var(--soft);color:var(--ink);text-align:right;font-weight:700;
+}
 
-/* Driver offer */
-.offer{border:2px solid var(--brand)}
-.timer{font-size:18px;font-weight:900;color:var(--r)}
+/* Map city strip (shows when map is open) */
+#map-bar{
+  position:fixed;top:calc(58px + env(safe-area-inset-top));left:10px;right:10px;z-index:12;
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;
+}
+.mchip{
+  flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+.mchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
-nav{
-  position:fixed;bottom:0;left:0;right:0;height:62px;z-index:20;
-  background:var(--card);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);
-  padding-bottom:env(safe-area-inset-bottom);
+/* Bottom Sheet (Uber Style) */
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:14;max-width:500px;margin:0 auto;
+  background:var(--card);border-radius:24px 24px 0 0;border-top:1px solid var(--line);
+  padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 30px rgba(0,0,0,.45);
 }
-nav button{
-  border:0;background:transparent;color:var(--mut);font:inherit;font-size:11px;font-weight:700;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;
+.sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.handle{width:38px;height:4px;border-radius:99px;background:var(--line)}
+.minbtn{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px}
+
+.route-box{background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.r-row{display:flex;align-items:center;gap:8px}
+.r-lbl{font-size:11px;font-weight:700;color:var(--mut);width:54px;flex:none}
+select,input[type=text],input[type=number]{
+  width:100%;background:transparent;border:0;color:var(--ink);
+  font:inherit;font-weight:700;font-size:14px;outline:none;
 }
-nav button.on{color:var(--brand)}
-nav span{font-size:18px;line-height:1}
+select option{background:var(--card);color:var(--ink)}
+.kbtn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:8px;padding:4px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.sep{height:1px;background:var(--line);margin:7px 0}
+
+.ride-card{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;
+  padding:10px 12px;margin-bottom:8px;
+}
+.ride-card b{display:block;font-size:14px}
+.ride-card small{color:var(--mut);font-size:11.5px}
+.price{font-size:18px;font-weight:800;white-space:nowrap}
+
+.opts{display:flex;gap:6px;margin-bottom:8px}
+.obtn{
+  flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+.obtn.on{background:var(--soft);border-color:var(--ink)}
+
+.extra{background:var(--soft);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.chip{
+  padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+
+.cta{
+  width:100%;padding:13px;border:0;border-radius:12px;
+  background:var(--accent);color:var(--accent-ink);
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer;
+}
+.status{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--soft);font-size:12px;font-weight:600}
+#sheet.min .hideable{display:none!important}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="h-left">
-    <button class="icon-b" id="menuBtn" type="button" aria-label="Menýu">☰</button>
-    <div class="logo"><i>TM</i> Taxi</div>
+<div id="map-wrap">
+  <iframe id="map-frame" title="Karta" hidden></iframe>
+  <div id="map-empty">
+    <img src="icon-192.png" alt="TM Taxi">
+    <button class="mchip on" id="openMapBtn" type="button">Kartany aç</button>
   </div>
-  <button class="st-pill" id="onlineBtn" type="button">Offlaýn</button>
+</div>
+
+<div class="pin" id="pin" hidden>📍</div>
+
+<div id="map-bar" hidden></div>
+
+<header>
+  <button class="cbtn" id="menuBtn" type="button" aria-label="Menýu">☰</button>
+  <button class="spill" id="onlineBtn" type="button"><span class="dot"></span><span id="onlineTxt">Offlaýn</span></button>
+  <button class="cbtn" id="themeBtn" type="button" title="Tema">◐</button>
 </header>
 
 <div id="ov" hidden></div>
-<aside id="menu">
-  <div class="card">
-    <h3>Şäherara bahalary üýtget (TMT)</h3>
-    <div id="fareEditor"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn g" id="saveFaresBtn" type="button">Ýatda sakla</button>
-      <button class="btn sec" id="resetFaresBtn" type="button">Aslyna</button>
-    </div>
+<aside id="drw">
+  <div class="drw-title">Şäherara bahalar (TMT)</div>
+  <div id="fareEditor"></div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="cta" id="saveFaresBtn" type="button" style="padding:10px;font-size:13px">Ýatda sakla</button>
+    <button class="obtn" id="resetFaresBtn" type="button">Aslyna</button>
   </div>
 </aside>
 
-<main>
-  <section id="tab-ride">
-    <div class="card">
-      <div class="field">
-        <div class="field-top">
-          <label>Nireden</label>
-          <button class="pick-mini" id="pickFromBtn" type="button">📍 Kartadan saýla</button>
-        </div>
-        <select id="fromCity"></select>
-        <div id="fromCoord" style="font-size:11px;color:var(--mut);margin-top:3px"></div>
-      </div>
+<section id="sheet">
+  <div class="sheet-top">
+    <span style="width:36px"></span>
+    <div class="handle"></div>
+    <button class="minbtn" id="minBtn" type="button">Ýygna</button>
+  </div>
 
-      <div class="field">
-        <div class="field-top">
-          <label>Nirä</label>
-          <button class="pick-mini" id="pickToBtn" type="button">📍 Kartadan saýla</button>
-        </div>
-        <select id="toCity"></select>
-        <div id="toCoord" style="font-size:11px;color:var(--mut);margin-top:3px"></div>
-      </div>
-
-      <div class="field">
-        <label>Öz baham (hökmany däl, TMT)</label>
-        <input id="customFare" type="number" min="1" placeholder="Awtomatik bahany ulanmak üçin boş goý">
-        <div class="chips">
-          <button class="chip" data-add="5" type="button">+5 TMT</button>
-          <button class="chip" data-add="10" type="button">+10 TMT</button>
-          <button class="chip" data-add="20" type="button">+20 TMT</button>
-          <button class="chip" id="resetFare" type="button">Awtomatik</button>
-        </div>
-      </div>
-
-      <div class="field" style="margin-bottom:0">
-        <label>Salgy / Bellik</label>
-        <input id="note" placeholder="Mysal: 3-nji mikroraýon, wokzal">
-      </div>
+  <div class="route-box hideable">
+    <div class="r-row">
+      <span class="r-lbl">Nireden</span>
+      <select id="fromCity"></select>
+      <button class="kbtn" id="pickFrom" type="button">📍 Karta</button>
     </div>
-
-    <div class="fare-row">
-      <div>
-        <div id="routeTxt" style="font-weight:800">Balkanabat içi</div>
-        <small id="fareSub" style="color:var(--mut)">Sabit 10 TMT</small>
-      </div>
-      <b id="fareVal">10 TMT</b>
+    <div class="sep"></div>
+    <div class="r-row">
+      <span class="r-lbl">Nirä</span>
+      <select id="toCity"></select>
+      <button class="kbtn" id="pickTo" type="button">📍 Karta</button>
     </div>
+  </div>
 
-    <button class="btn" id="orderBtn" type="button">Taksi çagyr</button>
-    <div id="orderMsg" class="card" style="margin-top:10px" hidden></div>
-  </section>
-
-  <section id="tab-map" hidden>
-    <div class="city-bar" id="cityBar"></div>
-    <div class="card" style="padding:8px">
-      <div class="map-wrap">
-        <iframe id="mapFrame" title="Karta"></iframe>
-        <div class="map-pin">📍</div>
-      </div>
-      <div style="font-size:12px;color:var(--mut);margin:8px 0">
-        Saýlanýan ugur: <b id="pickTargetLbl" style="color:var(--ink)">Nireden</b> ·
-        <span id="pickCityLbl">Balkanabat</span>
-      </div>
-      <button class="btn g" id="confirmPickBtn" type="button">Şu şäheri / nokady saýla</button>
+  <div class="ride-card">
+    <div>
+      <b id="rideTitle">Balkanabat içi</b>
+      <small id="rideSub">Standart · sabit 10 TMT</small>
     </div>
-  </section>
+    <div class="price" id="fareTxt">10 TMT</div>
+  </div>
 
-  <section id="tab-driver" hidden>
-    <div class="card">
-      <div class="row">
-        <div>
-          <small style="color:var(--mut)">Ýagdaý</small>
-          <div id="drvStatus" style="font-weight:800">Offlaýn</div>
-        </div>
-        <div style="text-align:right">
-          <small style="color:var(--mut)">Tizlik</small>
-          <div style="font-weight:800">0 km/s</div>
-        </div>
-      </div>
-    </div>
-    <div id="offerBox" class="card offer" hidden>
-      <div class="row" style="margin-bottom:8px">
-        <b id="offRoute">Balkanabat içi</b>
-        <span class="timer" id="offTimer" style="text-align:right">15s</span>
-      </div>
-      <div id="offFare" style="font-size:18px;font-weight:800;color:var(--brand);margin-bottom:10px">10 TMT</div>
-      <div class="row">
-        <button class="btn g" id="accBtn" type="button">Kabul et</button>
-        <button class="btn r" id="decBtn" type="button">Ret et</button>
-      </div>
-    </div>
-    <button class="btn" id="simBtn" type="button">Synag sargydyny al (15 sek)</button>
-  </section>
+  <div class="opts hideable">
+    <button class="obtn" id="btnCustom" type="button">Öz baham</button>
+    <button class="obtn" id="btnClass" type="button">Standart</button>
+    <button class="obtn" id="btnNote" type="button">Bellik</button>
+  </div>
 
-  <section id="tab-history" hidden>
-    <div class="card">
-      <h3>Soňky sargytlar</h3>
-      <div id="histList" style="color:var(--mut)">Heniz sargyt ýok.</div>
+  <div class="extra hideable" id="customBox" hidden>
+    <input id="customInput" type="number" min="1" step="1" placeholder="Öz bahany ýaz (TMT)">
+    <div class="chips">
+      <button class="chip" data-add="5" type="button">+5</button>
+      <button class="chip" data-add="10" type="button">+10</button>
+      <button class="chip" data-add="20" type="button">+20</button>
+      <button class="chip" id="resetFareBtn" type="button">Awtomatik</button>
     </div>
-  </section>
-</main>
+  </div>
 
-<nav>
-  <button class="on" data-tab="ride" type="button"><span>🚕</span>Sargyt</button>
-  <button data-tab="map" type="button"><span>🗺️</span>Karta</button>
-  <button data-tab="driver" type="button"><span>🚘</span>Sürüji</button>
-  <button data-tab="history" type="button"><span>🕒</span>Taryh</button>
-</nav>
+  <div class="extra hideable" id="noteBox" hidden>
+    <input id="noteInput" type="text" placeholder="Salgy ýa-da bellik">
+  </div>
+
+  <button class="cta" id="orderBtn" type="button">Tassykla · <span id="ctaPrice">10 TMT</span></button>
+  <div class="status hideable" id="statusBox" hidden></div>
+</section>
 
 <script>
 const COORDS = {
@@ -274,154 +245,85 @@ const DEFAULT_PAIRS = {
   "Gumdag|Gazanjyk":70,"Gumdag|Gyzylarbat":130,"Gumdag|Aşgabat":340,
   "Gazanjyk|Gyzylarbat":70,"Gazanjyk|Aşgabat":280,"Gyzylarbat|Aşgabat":210
 };
-let pairs = { ...DEFAULT_PAIRS, ...JSON.parse(localStorage.getItem("tm_pairs_v1") || "{}") };
+let pairs = { ...DEFAULT_PAIRS, ...JSON.parse(localStorage.getItem("tm_uber_pairs") || "{}") };
+const CLASSES = [{n:"Standart",m:1},{n:"Komfort",m:1.25},{n:"VIP",m:1.5}];
 
 const cities = Object.keys(COORDS);
 const fromSel = document.getElementById("fromCity");
 const toSel = document.getElementById("toCity");
-const customInp = document.getElementById("customFare");
 cities.forEach(c => { fromSel.add(new Option(c,c)); toSel.add(new Option(c,c)); });
 fromSel.value = toSel.value = "Balkanabat";
 
-let pickTarget = "from", activeMapCity = "Balkanabat", picked = { from: null, to: null };
-let autoFare = 10, finalFare = 10;
+let cIdx = 0, customOn = false, pickTarget = "from", autoFare = 10, finalFare = 10;
 
-function getPairFare(a, b){
-  if (a === "Balkanabat" && b === "Balkanabat") return 10;
-  if (a === b) return 15;
-  return Number(pairs[`${a}|${b}`] ?? pairs[`${b}|${a}`] ?? 150);
-}
-
-function calc(){
+function updateUI(){
   const a = fromSel.value, b = toSel.value;
-  autoFare = getPairFare(a, b);
-  const cv = Number(customInp.value);
-  finalFare = cv > 0 ? Math.round(cv) : autoFare;
-  document.getElementById("routeTxt").textContent = (a === "Balkanabat" && b === "Balkanabat") ? "Balkanabat içi" : `${a} → ${b}`;
-  document.getElementById("fareSub").textContent = cv > 0 ? `Öz bahasyňyz (awtomatik: ${autoFare} TMT)` : "Menýudaky şäherara baha";
-  document.getElementById("fareVal").textContent = `${finalFare} TMT`;
-  document.getElementById("fromCoord").textContent = picked.from ? `Karta: ${picked.from}` : "";
-  document.getElementById("toCoord").textContent = picked.to ? `Karta: ${picked.to}` : "";
-}
-fromSel.onchange = toSel.onchange = calc;
-customInp.oninput = calc;
-document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
-  customInp.value = (Number(customInp.value) || autoFare) + Number(b.dataset.add); calc();
-});
-document.getElementById("resetFare").onclick = () => { customInp.value = ""; calc(); };
+  const inside = a === "Balkanabat" && b === "Balkanabat";
+  const base = inside ? 10 : (a === b ? 15 : Number(pairs[`${a}|${b}`] ?? pairs[`${b}|${a}`] ?? 150));
+  autoFare = inside ? 10 : Math.round(base * CLASSES[cIdx].m);
+  const cv = Number(document.getElementById("customInput").value);
+  finalFare = (customOn && cv > 0) ? Math.round(cv) : autoFare;
 
-// Tabs & Map pick
-function showTab(t){
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["ride","map","driver","history"].forEach(id => document.getElementById("tab-"+id).hidden = id !== t);
+  document.getElementById("rideTitle").textContent = inside ? "Balkanabat içi" : `${a} → ${b}`;
+  document.getElementById("rideSub").textContent = `${CLASSES[cIdx].n} · ${customOn ? "öz bahasyňyz" : (inside ? "sabit 10 TMT" : "menýudaky baha")}`;
+  document.getElementById("fareTxt").textContent = document.getElementById("ctaPrice").textContent = `${finalFare} TMT`;
+  document.getElementById("btnClass").textContent = CLASSES[cIdx].n;
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+fromSel.onchange = toSel.onchange = () => { if (!customOn) document.getElementById("customInput").value = ""; updateUI(); };
 
-function setMapCity(city){
-  activeMapCity = city;
-  document.getElementById("pickCityLbl").textContent = city;
-  document.querySelectorAll("#cityBar button").forEach(b => b.classList.toggle("on", b.textContent === city));
+// Collapse / Expand
+document.getElementById("minBtn").onclick = function(){
+  const isMin = document.getElementById("sheet").classList.toggle("min");
+  this.textContent = isMin ? "Aç" : "Ýygna";
+};
+
+// Map (OpenStreetMap embed — ýeňil, donmaýar)
+const mapFrame = document.getElementById("map-frame");
+const mapBar = document.getElementById("map-bar");
+
+function showMapCity(city){
   const [lat, lon] = COORDS[city];
-  document.getElementById("mapFrame").src =
-    `https://www.openstreetmap.org/export/embed.html?bbox=${(lon-0.06).toFixed(3)},${(lat-0.04).toFixed(3)},${(lon+0.06).toFixed(3)},${(lat+0.04).toFixed(3)}&layer=mapnik&marker=${lat},${lon}`;
+  document.getElementById("map-empty").hidden = true;
+  document.getElementById("pin").hidden = false;
+  mapFrame.hidden = false;
+  mapBar.hidden = false;
+  mapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${(lon-0.06).toFixed(3)},${(lat-0.04).toFixed(3)},${(lon+0.06).toFixed(3)},${(lat+0.04).toFixed(3)}&layer=mapnik&marker=${lat},${lon}`;
+  document.querySelectorAll("#map-bar .mchip").forEach(b => b.classList.toggle("on", b.textContent === city));
+  (pickTarget === "from" ? fromSel : toSel).value = city;
+  updateUI();
 }
 
-const cityBar = document.getElementById("cityBar");
 cities.forEach(c => {
   const b = document.createElement("button");
-  b.type = "button"; b.textContent = c;
-  b.onclick = () => setMapCity(c);
-  cityBar.appendChild(b);
+  b.type = "button"; b.className = "mchip"; b.textContent = c;
+  b.onclick = () => showMapCity(c);
+  mapBar.appendChild(b);
 });
 
-function openMapFor(target){
-  pickTarget = target;
-  document.getElementById("pickTargetLbl").textContent = target === "from" ? "Nireden" : "Nirä";
-  setMapCity(target === "from" ? fromSel.value : toSel.value);
-  showTab("map");
-}
-document.getElementById("pickFromBtn").onclick = () => openMapFor("from");
-document.getElementById("pickToBtn").onclick = () => openMapFor("to");
+document.getElementById("openMapBtn").onclick = () => showMapCity(fromSel.value);
+document.getElementById("pickFrom").onclick = () => { pickTarget = "from"; showMapCity(fromSel.value); };
+document.getElementById("pickTo").onclick = () => { pickTarget = "to"; showMapCity(toSel.value); };
 
-document.getElementById("confirmPickBtn").onclick = () => {
-  const [lat, lon] = COORDS[activeMapCity];
-  if (pickTarget === "from") { fromSel.value = activeMapCity; picked.from = `${activeMapCity} (${lat.toFixed(2)}, ${lon.toFixed(2)})`; }
-  else { toSel.value = activeMapCity; picked.to = `${activeMapCity} (${lat.toFixed(2)}, ${lon.toFixed(2)})`; }
-  calc();
-  showTab("ride");
-};
-
-// Menu fare editor
-const menu = document.getElementById("menu"), ov = document.getElementById("ov");
-function renderFareEditor(){
-  const keys = Object.keys(DEFAULT_PAIRS);
-  document.getElementById("fareEditor").innerHTML = keys.map(k =>
-    `<div class="fare-edit-row">
-      <span>${k.replace("|"," → ")}</span>
-      <input type="number" min="1" data-k="${k}" value="${pairs[k]}">
-    </div>`
+// Drawer Fare Editor
+const drw = document.getElementById("drw"), ov = document.getElementById("ov");
+function renderEditor(){
+  document.getElementById("fareEditor").innerHTML = Object.keys(DEFAULT_PAIRS).map(k =>
+    `<div class="fare-edit"><span>${k.replace("|"," → ")}</span><input type="number" min="1" data-k="${k}" value="${pairs[k]}"></div>`
   ).join("");
 }
-document.getElementById("menuBtn").onclick = () => { renderFareEditor(); menu.classList.add("open"); ov.hidden = false; };
-ov.onclick = () => { menu.classList.remove("open"); ov.hidden = true; };
+document.getElementById("menuBtn").onclick = () => { renderEditor(); drw.classList.add("open"); ov.hidden = false; };
+ov.onclick = () => { drw.classList.remove("open"); ov.hidden = true; };
 document.getElementById("saveFaresBtn").onclick = () => {
-  document.querySelectorAll("#fareEditor input").forEach(inp => {
-    const v = Number(inp.value);
-    if (v > 0) pairs[inp.dataset.k] = Math.round(v);
-  });
-  localStorage.setItem("tm_pairs_v1", JSON.stringify(pairs));
-  calc();
-  ov.click();
+  document.querySelectorAll("#fareEditor input").forEach(i => { const v = Number(i.value); if (v > 0) pairs[i.dataset.k] = Math.round(v); });
+  localStorage.setItem("tm_uber_pairs", JSON.stringify(pairs));
+  updateUI(); ov.click();
 };
 document.getElementById("resetFaresBtn").onclick = () => {
-  pairs = { ...DEFAULT_PAIRS };
-  localStorage.removeItem("tm_pairs_v1");
-  renderFareEditor();
-  calc();
+  pairs = { ...DEFAULT_PAIRS }; localStorage.removeItem("tm_uber_pairs"); renderEditor(); updateUI();
 };
 
-// Online & History & 15s offer
-let online = false;
-document.getElementById("onlineBtn").onclick = function(){
-  online = !online; this.classList.toggle("on", online);
-  this.textContent = online ? "Onlaýn" : "Offlaýn";
-  document.getElementById("drvStatus").textContent = online ? "Onlaýn — sargyt garaşylýar" : "Offlaýn";
-};
-const hist = JSON.parse(localStorage.getItem("tm_mini_hist") || "[]");
-function renderHist(){
-  const el = document.getElementById("histList");
-  if (!hist.length) { el.textContent = "Heniz sargyt ýok."; return; }
-  el.innerHTML = hist.map(h =>
-    `<div style="padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between"><span>${h.r}</span><b>${h.p} TMT</b></div>`
-  ).join("");
-}
-renderHist();
-
-document.getElementById("orderBtn").onclick = () => {
-  const r = `${fromSel.value} → ${toSel.value}`;
-  const m = document.getElementById("orderMsg");
-  m.hidden = false;
-  m.textContent = `✓ Sargyt ugradyldy: ${r} · ${finalFare} TMT`;
-  hist.unshift({ r, p: finalFare });
-  localStorage.setItem("tm_mini_hist", JSON.stringify(hist.slice(0, 15)));
-  renderHist();
-};
-
-let tId = null;
-function stopOffer(){ clearInterval(tId); document.getElementById("offerBox").hidden = true; }
-document.getElementById("simBtn").onclick = () => {
-  let s = 15;
-  document.getElementById("offRoute").textContent = `${fromSel.value} → ${toSel.value}`;
-  document.getElementById("offFare").textContent = `${finalFare} TMT`;
-  document.getElementById("offTimer").textContent = `${s}s`;
-  document.getElementById("offerBox").hidden = false;
-  clearInterval(tId);
-  tId = setInterval(() => { s--; document.getElementById("offTimer").textContent = `${s}s`; if (s <= 0) stopOffer(); }, 1000);
-};
-document.getElementById("accBtn").onclick = stopOffer;
-document.getElementById("decBtn").onclick = stopOffer;
-
-calc();
-</script>
-</body>
-</html>
+// Custom fare, class, note
+document.getElementById("btnCustom").onclick = function(){
+  customOn = !customOn; this.classList.toggle("on", customOn);
+  document.getElementById("customBox").hidden = !customOn;
+  if (customOn && !document.getElementById("customInput").
