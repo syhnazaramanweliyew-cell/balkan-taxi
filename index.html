@@ -19,9 +19,16 @@ body.light{
 [hidden]{display:none!important}
 body{font:13.5px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
 
-#map{position:fixed;inset:0;z-index:1;background:#12161f}
-.leaflet-control-attribution{display:none!important}
-.taxi-ic{font-size:22px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#map{position:fixed;inset:0;z-index:1;background:#181e29}
+.leaflet-control-attribution,.leaflet-control-zoom{display:none!important}
+body:not(.light) .leaflet-tile-pane{filter:brightness(.88) contrast(1.06) saturate(.92)}
+.taxi-ic{font-size:23px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))}
+
+#mapPill{
+  position:fixed;top:calc(56px + env(safe-area-inset-top));right:12px;z-index:12;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:5px 10px;font-size:11px;font-weight:700;color:var(--mut);
+}
 
 header{
   position:fixed;top:0;left:0;right:0;z-index:15;
@@ -87,10 +94,6 @@ body.light .fare b{color:#111}
   width:100%;padding:10px;border:1px solid rgba(239,68,68,.45);border-radius:10px;
   background:rgba(239,68,68,.14);color:#fca5a5;font:inherit;font-weight:800;cursor:pointer;
 }
-body.light .cancel-btn{color:#b91c1c;background:rgba(239,68,68,.1)}
-.reasons{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
-.rchip{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:4px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
-.rchip.on{border-color:var(--r);color:var(--ink)}
 .status{margin-top:8px;padding:8px 11px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--mut)}
 #sheet.min .hideable{display:none!important}
 </style>
@@ -98,6 +101,7 @@ body.light .cancel-btn{color:#b91c1c;background:rgba(239,68,68,.1)}
 <body>
 
 <div id="map"></div>
+<div id="mapPill">OSM · Taýýar</div>
 
 <header>
   <button class="hbtn" id="menuBtn" type="button">☰</button>
@@ -120,7 +124,7 @@ body.light .cancel-btn{color:#b91c1c;background:rgba(239,68,68,.1)}
 <section id="sheet">
   <div class="top-bar">
     <button class="minbtn" id="themeBtn" type="button">◐ Tema</button>
-    <button class="minbtn" id="cacheBtn" type="button">↓ Kartany ýükle</button>
+    <button class="minbtn" id="layerBtn" type="button">🗺️ Stil</button>
     <button class="minbtn" id="minBtn" type="button">Ýygna</button>
   </div>
 
@@ -129,30 +133,29 @@ body.light .cancel-btn{color:#b91c1c;background:rgba(239,68,68,.1)}
   <div class="route-box hideable">
     <div class="rrow">
       <span class="dot a"></span>
-      <input id="fromInp" type="text" placeholder="Nireden (kartadan saýla ýa-da ýaz)">
-      <button class="pick-btn on" id="pickFrom" type="button">Kartada A</button>
+      <input id="fromInp" type="text" placeholder="Nireden (kartada A)">
+      <button class="pick-btn on" id="pickFrom" type="button">A</button>
     </div>
     <div class="sep"></div>
     <div class="rrow">
       <span class="dot b"></span>
-      <input id="toInp" type="text" placeholder="Nirä (kartadan saýla ýa-da ýaz)">
-      <button class="pick-btn" id="pickTo" type="button">Kartada B</button>
+      <input id="toInp" type="text" placeholder="Nirä (kartada B)">
+      <button class="pick-btn" id="pickTo" type="button">B</button>
     </div>
   </div>
 
   <div class="fare">
     <div>
       <div id="rTxt" style="font-weight:800">Balkanabat içi</div>
-      <small id="rSub" style="color:var(--mut)">Kartada 5 taksi görünýär · 10 TMT</small>
+      <small id="rSub" style="color:var(--mut)">5 taksi · 10 TMT</small>
     </div>
     <b id="fTxt">10 TMT</b>
   </div>
 
   <div class="chips hideable">
-    <input id="cust" type="number" min="1" placeholder="Öz baha" style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100px">
+    <input id="cust" type="number" min="1" placeholder="Öz baha" style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:96px">
     <button class="chip" data-add="5" type="button">+5</button>
     <button class="chip" data-add="10" type="button">+10</button>
-    <button class="chip" data-add="20" type="button">+20</button>
     <button class="chip" id="clrCust" type="button">Awt</button>
     <button class="chip" id="navBtn" type="button">Nawigator</button>
   </div>
@@ -166,11 +169,6 @@ body.light .cancel-btn{color:#b91c1c;background:rgba(239,68,68,.1)}
         <div id="ordMeta" style="font-size:11.5px;color:var(--mut)"></div>
       </div>
       <strong id="ordPrice" style="color:var(--accent)">10 TMT</strong>
-    </div>
-    <div class="reasons" id="reasonsBar">
-      <button class="rchip on" type="button">Sürüji gijikdi</button>
-      <button class="rchip" type="button">Ýalňyş nokat</button>
-      <button class="rchip" type="button">Meýilnama üýtgedi</button>
     </div>
     <button class="cancel-btn" id="cancelOrderBtn" type="button">Sargydy ýatyr (Ret et)</button>
   </div>
@@ -191,23 +189,45 @@ const REGIONS = {
   "Mary":     { city: "Mary",        coords: [37.594, 61.830], base: 10 }
 };
 
+const LAYERS = [
+  { name: "OSM",    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" },
+  { name: "Carto",  url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" },
+  { name: "Dark",   url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" }
+];
+
 let fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
 try{
   const saved = JSON.parse(localStorage.getItem("tm_reg_fares")||"{}");
   for(const k of Object.keys(fares)) if(Number(saved[k])>0) fares[k]=Math.round(Number(saved[k]));
 }catch(_){}
 
-let activeReg = "Balkan", pickMode = "A";
+let activeReg = "Balkan", layerIdx = 0, pickMode = "A";
 let pointA = null, pointB = null, markerA = null, markerB = null, routeLine = null;
-let taxiMarkers = [], finalFare = fares[activeReg];
-let currentOrder = null, cancelReason = "Sürüji gijikdi";
+let taxiMarkers = [], finalFare = fares[activeReg], currentOrder = null;
 
 const cust = document.getElementById("cust");
 const fromInp = document.getElementById("fromInp");
 const toInp = document.getElementById("toInp");
+const mapPill = document.getElementById("mapPill");
 
-const map = L.map("map", { zoomControl: false }).setView(REGIONS[activeReg].coords, 13);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
+const map = L.map("map", { zoomControl: false, preferCanvas: true }).setView(REGIONS[activeReg].coords, 13);
+let tileLayer = null;
+
+function setLayer(idx){
+  layerIdx = idx % LAYERS.length;
+  if(tileLayer) map.removeLayer(tileLayer);
+  const cfg = LAYERS[layerIdx];
+  tileLayer = L.tileLayer(cfg.url, { maxZoom: 18, crossOrigin: true }).addTo(map);
+  let errCount = 0;
+  tileLayer.on("tileerror", () => {
+    errCount++;
+    mapPill.textContent = `${cfg.name} · Ätiýaçlyk`;
+    if(errCount > 6 && layerIdx < LAYERS.length - 1) setLayer(layerIdx + 1);
+  });
+  tileLayer.on("load", () => { mapPill.textContent = `${cfg.name} · Arassa`; });
+}
+setLayer(0);
+document.getElementById("layerBtn").onclick = () => setLayer(layerIdx + 1);
 
 function distKm(a, b){
   const R = 6371, dLat = (b[0]-a[0])*Math.PI/180, dLon = (b[1]-a[1])*Math.PI/180;
@@ -222,8 +242,8 @@ function clearRouteLine(){
 function drawRoute(){
   clearRouteLine();
   if(pointA && pointB){
-    routeLine = L.polyline([pointA, pointB], { color: "#fce000", weight: 5, dashArray: "8,6" }).addTo(map);
-    map.fitBounds(routeLine.getBounds(), { padding: [60, 160] });
+    routeLine = L.polyline([pointA, pointB], { color: "#fce000", weight: 5, opacity: .95 }).addTo(map);
+    map.fitBounds(routeLine.getBounds(), { padding: [70, 170] });
   }
 }
 
@@ -232,42 +252,32 @@ function setPoint(mode, latlng){
   if(mode === "A"){
     pointA = pt; fromInp.value = txt;
     if(markerA) markerA.setLatLng(pt);
-    else markerA = L.circleMarker(pt, { radius: 8, color: "#fff", weight: 2, fillColor: "#10b981", fillOpacity: 1 }).addTo(map);
+    else markerA = L.circleMarker(pt, { radius: 8, color: "#fff", weight: 2.5, fillColor: "#10b981", fillOpacity: 1 }).addTo(map);
   } else {
     pointB = pt; toInp.value = txt;
     if(markerB) markerB.setLatLng(pt);
-    else markerB = L.circleMarker(pt, { radius: 8, color: "#111", weight: 2, fillColor: "#fce000", fillOpacity: 1 }).addTo(map);
+    else markerB = L.circleMarker(pt, { radius: 8, color: "#111", weight: 2.5, fillColor: "#fce000", fillOpacity: 1 }).addTo(map);
   }
   drawRoute();
   updateUI();
 }
 map.on("click", e => setPoint(pickMode, e.latlng));
 
-document.getElementById("pickFrom").onclick = () => {
-  pickMode = "A";
-  document.getElementById("pickFrom").classList.add("on");
-  document.getElementById("pickTo").classList.remove("on");
-};
-document.getElementById("pickTo").onclick = () => {
-  pickMode = "B";
-  document.getElementById("pickTo").classList.add("on");
-  document.getElementById("pickFrom").classList.remove("on");
-};
+document.getElementById("pickFrom").onclick = () => { pickMode = "A"; document.getElementById("pickFrom").classList.add("on"); document.getElementById("pickTo").classList.remove("on"); };
+document.getElementById("pickTo").onclick = () => { pickMode = "B"; document.getElementById("pickTo").classList.add("on"); document.getElementById("pickFrom").classList.remove("on"); };
 
 function spawnTaxis(center){
   taxiMarkers.forEach(m => map.removeLayer(m));
   taxiMarkers = [];
   const icon = L.divIcon({ className: "taxi-ic", html: "🚕", iconSize: [24,24], iconAnchor: [12,12] });
-  const offsets = [[0.006,0.005],[-0.005,0.007],[0.004,-0.006],[-0.007,-0.004],[0.002,0.009]];
-  offsets.forEach(([dy,dx], i) => {
-    const m = L.marker([center[0]+dy, center[1]+dx], { icon }).addTo(map).bindPopup(`Taksi #${i+1} · Boş`);
-    taxiMarkers.push(m);
+  [[0.005,0.004],[-0.004,0.006],[0.003,-0.005],[-0.006,-0.003],[0.002,0.008]].forEach(([dy,dx], i) => {
+    taxiMarkers.push(L.marker([center[0]+dy, center[1]+dx], { icon }).addTo(map).bindPopup(`Taksi #${i+1} · Boş`));
   });
 }
 setInterval(() => {
   taxiMarkers.forEach(m => {
     const p = m.getLatLng();
-    m.setLatLng([p.lat + (Math.random()-0.5)*0.0006, p.lng + (Math.random()-0.5)*0.0006]);
+    m.setLatLng([p.lat + (Math.random()-0.5)*0.0005, p.lng + (Math.random()-0.5)*0.0005]);
   });
 }, 3000);
 
@@ -279,7 +289,7 @@ function updateUI(){
   const km = (pointA && pointB) ? distKm(pointA, pointB) : null;
   document.getElementById("hdrCity").textContent = city;
   document.getElementById("rTxt").textContent = km ? `${city} · ${km.toFixed(1)} km` : `${city} içi`;
-  document.getElementById("rSub").textContent = `${taxiMarkers.length} taksi görünýär · ${cv > 0 ? "öz bahasyňyz" : base + " TMT"}`;
+  document.getElementById("rSub").textContent = `${taxiMarkers.length} taksi · ${cv > 0 ? "öz bahasyňyz" : base + " TMT"}`;
   document.getElementById("fTxt").textContent = document.getElementById("bTxt").textContent = `${finalFare} TMT`;
   document.querySelectorAll(".reg-btn").forEach(b => b.classList.toggle("on", b.dataset.reg === activeReg));
 }
@@ -299,46 +309,24 @@ Object.keys(REGIONS).forEach(reg => {
 });
 
 document.getElementById("navBtn").onclick = () => {
-  if(pointA && pointB){
-    window.open(`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${pointA[0]}%2C${pointA[1]}%3B${pointB[0]}%2C${pointB[1]}`, "_blank");
-  } else {
-    const m = document.getElementById("msg"); m.hidden = false; m.textContent = "Nawigator üçin A we B nokatlaryny saýlaň.";
-  }
-};
-
-function lon2t(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z));}
-function lat2t(lat,z){return Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*Math.pow(2,z));}
-document.getElementById("cacheBtn").onclick = async function(){
-  if(!("caches" in window)) return;
-  this.textContent = "Ýüklenýär...";
-  const c = await caches.open("tm-taxi-v5");
-  let ok = 0;
-  for(const { coords:[lat,lon] } of Object.values(REGIONS)){
-    const z=13, cx=lon2t(lon,z), cy=lat2t(lat,z);
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-      const u=`https://a.tile.openstreetmap.org/${z}/${cx+dx}/${cy+dy}.png`;
-      try{const r=await fetch(u,{mode:"cors"});if(r.ok){await c.put(u,r);ok++;}}catch(_){}
-    }
-  }
-  this.textContent = `Ýüklendi (${ok})`;
+  if(pointA && pointB) window.open(`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${pointA[0]}%2C${pointA[1]}%3B${pointB[0]}%2C${pointB[1]}`, "_blank");
 };
 
 cust.oninput = updateUI;
 document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { cust.value = (Number(cust.value) || fares[activeReg]) + Number(b.dataset.add); updateUI(); });
 document.getElementById("clrCust").onclick = () => { cust.value = ""; updateUI(); };
-
 document.getElementById("minBtn").onclick = function(){ const m = document.getElementById("sheet").classList.toggle("min"); this.textContent = m ? "Aç" : "Ýygna"; };
 document.getElementById("themeBtn").onclick = () => document.body.classList.toggle("light");
 let on = false;
 document.getElementById("onlineBtn").onclick = function(){ on = !on; this.classList.toggle("on", on); this.textContent = on ? "Onlaýn" : "Offlaýn"; };
 
 const drw = document.getElementById("drw"), ov = document.getElementById("ov");
-function renderEditor(){
+document.getElementById("menuBtn").onclick = () => {
   document.getElementById("edList").innerHTML = Object.keys(REGIONS).map(reg =>
     `<div class="erow"><span>${reg} (${REGIONS[reg].city})</span><input type="number" min="1" data-reg="${reg}" value="${fares[reg]}"></div>`
   ).join("");
-}
-document.getElementById("menuBtn").onclick = () => { renderEditor(); drw.hidden = ov.hidden = false; };
+  drw.hidden = ov.hidden = false;
+};
 ov.onclick = document.getElementById("closeDrw").onclick = () => { drw.hidden = ov.hidden = true; };
 document.getElementById("saveEd").onclick = () => {
   document.querySelectorAll("#edList input").forEach(i => { const v = Number(i.value); if (v > 0) fares[i.dataset.reg] = Math.round(v); });
@@ -346,74 +334,38 @@ document.getElementById("saveEd").onclick = () => {
 };
 document.getElementById("rstEd").onclick = () => {
   fares = Object.fromEntries(Object.entries(REGIONS).map(([k,v])=>[k,v.base]));
-  localStorage.removeItem("tm_reg_fares"); renderEditor(); updateUI();
+  localStorage.removeItem("tm_reg_fares"); updateUI(); ov.click();
 };
 
-// Reasons
-document.querySelectorAll("#reasonsBar .rchip").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("#reasonsBar .rchip").forEach(x => x.classList.remove("on"));
-    btn.classList.add("on");
-    cancelReason = btn.textContent;
-  };
-});
-
-// Create & Cancel Order
-const ordBtn = document.getElementById("ordBtn");
-const activeOrderBox = document.getElementById("activeOrder");
-const msgBox = document.getElementById("msg");
-
+const ordBtn = document.getElementById("ordBtn"), activeOrderBox = document.getElementById("activeOrder"), msgBox = document.getElementById("msg");
 function syncOrderUI(){
   if(currentOrder && currentOrder.status === "pending"){
-    ordBtn.hidden = true;
-    activeOrderBox.hidden = false;
+    ordBtn.hidden = true; activeOrderBox.hidden = false;
     document.getElementById("ordTitle").textContent = `${currentOrder.city} · Sargyt işlenýär`;
     document.getElementById("ordMeta").textContent = `${currentOrder.from || "A"} → ${currentOrder.to || "B"}`;
     document.getElementById("ordPrice").textContent = `${currentOrder.fare} TMT`;
   } else {
-    ordBtn.hidden = false;
-    activeOrderBox.hidden = true;
+    ordBtn.hidden = false; activeOrderBox.hidden = true;
   }
 }
-
 ordBtn.onclick = () => {
   const { city } = REGIONS[activeReg];
-  currentOrder = {
-    id: "ORD-" + Date.now().toString().slice(-5),
-    region: activeReg,
-    city,
-    from: fromInp.value.trim() || "A",
-    to: toInp.value.trim() || "B",
-    fare: finalFare,
-    status: "pending"
-  };
+  currentOrder = { id: "ORD-" + Date.now().toString().slice(-5), city, from: fromInp.value.trim() || "A", to: toInp.value.trim() || "B", fare: finalFare, status: "pending" };
   localStorage.setItem("tm_active_order", JSON.stringify(currentOrder));
-  msgBox.hidden = false;
-  msgBox.textContent = `✓ Sargyt #${currentOrder.id} ugradyldy (${finalFare} TMT).`;
+  msgBox.hidden = false; msgBox.textContent = `✓ Sargyt #${currentOrder.id} ugradyldy (${finalFare} TMT).`;
   syncOrderUI();
 };
-
 document.getElementById("cancelOrderBtn").onclick = () => {
   if(!currentOrder) return;
-  currentOrder.status = "cancelled";
-  currentOrder.reason = cancelReason;
-  localStorage.setItem("tm_active_order", JSON.stringify(currentOrder));
+  localStorage.removeItem("tm_active_order");
   clearRouteLine();
   if(markerB){ map.removeLayer(markerB); markerB = null; }
-  toInp.value = "";
-  pointB = null;
-  msgBox.hidden = false;
-  msgBox.textContent = `✕ Klient sargyt #${currentOrder.id}-i ýatyrdy (${cancelReason}).`;
-  currentOrder = null;
-  updateUI();
-  syncOrderUI();
+  toInp.value = ""; pointB = null;
+  msgBox.hidden = false; msgBox.textContent = `✕ Sargyt #${currentOrder.id} ýatyryldy.`;
+  currentOrder = null; updateUI(); syncOrderUI();
 };
 
-try{
-  const savedOrd = JSON.parse(localStorage.getItem("tm_active_order") || "null");
-  if(savedOrd && savedOrd.status === "pending") currentOrder = savedOrd;
-}catch(_){}
-
+try{ const s = JSON.parse(localStorage.getItem("tm_active_order") || "null"); if(s && s.status === "pending") currentOrder = s; }catch(_){}
 spawnTaxis(REGIONS[activeReg].coords);
 updateUI();
 syncOrderUI();
